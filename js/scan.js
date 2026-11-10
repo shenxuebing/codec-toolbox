@@ -1078,7 +1078,10 @@ if (typeof module !== 'undefined' && module.exports) {
         scanDetectBoundsV2: scanDetectBoundsV2,
         scanDetectBoundsV3: scanDetectBoundsV3,
         scanDetectBoundsV5: scanDetectBoundsV5,
-        scanDetectBoundsV4: scanDetectBoundsV4
+        scanTraceQuadPoly: scanTraceQuadPoly,
+        scanGradAt: scanGradAt,
+        scanDetectBoundsV4: scanDetectBoundsV4,
+        scanExpandQuad: scanExpandQuad
     };
 }
 
@@ -1296,7 +1299,20 @@ function scanApply() {
 
     try {
         var imgData = scanCtx.getImageData(0, 0, scanW, scanH);
-        var cropped = scanPerspectiveCrop(imgData, scanCorners, size.w, size.h);
+        // 外扩模式（默认开）：纸张弯曲或角点略偏内时，直线四边形会截掉
+        // 凸出内容（国徽/边缘文字）。将四角从质心向外扩 6% 后再做透视矫正，
+        // 矫正对出界区域自动填白，保证内容完整。确定性方案，不依赖弱边缘检测
+        var curvedEl = document.getElementById('scan-curve');
+        var useCurve = !curvedEl || curvedEl.checked;
+        var cropped;
+        var usedCurve = false;
+        var cropQuad = scanCorners;
+        if (useCurve) {
+            cropQuad = scanExpandQuad(scanCorners, 0.06);
+            usedCurve = true;
+        }
+        var cropSize = scanOutputSize(cropQuad);
+        cropped = scanPerspectiveCrop(imgData, cropQuad, cropSize.w, cropSize.h);
         var result = scanEnhance(cropped, mode);
 
         var outCanvas = document.createElement('canvas');
@@ -1310,7 +1326,7 @@ function scanApply() {
                 showNotification('❌ 生成失败：当前浏览器不支持该格式编码');
                 return;
             }
-            scanShowResult(blob, result.width, result.height, mode, format);
+            scanShowResult(blob, result.width, result.height, mode, format, usedCurve);
         };
         // JPEG 传质量 0.92（扫描件以文字为主，稍高质量避免字迹毛边）；PNG 无损不传质量
         if (typeof outCanvas.toBlob === 'function') {
@@ -1323,8 +1339,134 @@ function scanApply() {
     }
 }
 
+// 四角从质心向外扩 ratio 比例（0.06 = 外扩 6%），用于弯曲纸张内容保护
+function scanExpandQuad(quad, ratio) {
+    var cx = 0, cy = 0;
+    var keys = ['tl', 'tr', 'br', 'bl'];
+    keys.forEach(function (k) { cx += quad[k].x; cy += quad[k].y; });
+    cx /= 4; cy /= 4;
+    var out = {};
+    keys.forEach(function (k) {
+        out[k] = { x: cx + (quad[k].x - cx) * (1 + ratio), y: cy + (quad[k].y - cy) * (1 + ratio) };
+    });
+    return out;
+}
+
+// ---------- 曲边裁剪（沿实际纸张边缘，处理纸张弯曲/边缘外扩） ----------
+
+// 单点梯度幅值（灰度图上，x/y 为整数坐标，出界返回 0）
+function scanGradAt(gray, w, h, x, y) {
+    if (x < 1 || x >= w - 1 || y < 1 || y >= h - 1) { return 0; }
+    var i = y * w + x;
+    var gx = gray[i + 1] - gray[i - 1];
+    var gy = gray[i + w] - gray[i - w];
+    return Math.sqrt(gx * gx + gy * gy);
+}
+
+// 沿一条角点到角点的直线，在两侧各 band 像素带宽内由外侧向内侧扫描，
+// 找第一个强梯度位置（即纸张实际边界）——曲线边缘逐采样点追踪
+// 返回边界点数组 [{x,y}...]（与采样顺序一致）
+function scanTraceEdge(p1, p2, gray, w, h, band, dir) {
+    // dir: {x,y} = 从 p1 出发"朝外"的方向（垂直于 p1→p2 连线，指向背景侧）
+    var dx = p2.x - p1.x, dy = p2.y - p1.y;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    // 连线方向单位向量
+    var ux = dx / len, uy = dy / len;
+    // 采样步长 4px
+    var steps = Math.max(4, Math.floor(len / 4));
+    var pts = [];
+    // 采样点：直线插值 + 朝外偏移
+    for (var s = 0; s <= steps; s++) {
+        var t = s / steps;
+        var bx = p1.x + dx * t, by = p1.y + dy * t;
+        var found = null;
+        // 从外向内扫描：offset 从 band 递减到 -band*0.3（允许略越过直线）
+        for (var off = band; off >= -Math.floor(band * 0.3); off--) {
+            var sx = Math.round(bx - uy * off), sy = Math.round(by + ux * off);
+            if (sx < 1 || sx >= w - 1 || sy < 1 || sy >= h - 1) { continue; }
+            var m = scanGradAt(gray, w, h, sx, sy);
+            if (m > 25) {
+                // 局部峰值确认（±2px 内是最大值，避免在渐变带中间停住）
+                var isPeak = m >= scanGradAt(gray, w, h, sx, sy - 1) && m >= scanGradAt(gray, w, h, sx, sy + 1)
+                          || m >= scanGradAt(gray, w, h, sx - 1, sy) && m >= scanGradAt(gray, w, h, sx + 1, sy);
+                if (isPeak || off === -Math.floor(band * 0.3)) {
+                    found = { x: sx, y: sy };
+                    break;
+                }
+            }
+        }
+        // 该采样位置没找到边界 → 用直线位置兜底（保持四边形连续性）
+        if (!found) {
+            found = { x: Math.round(bx), y: Math.round(by) };
+        }
+        pts.push(found);
+    }
+    void dir;
+    return pts;
+}
+
+// 四条边追踪 → 曲边多边形（顶点顺序 tl→top…→tr→right…→br→bottom…→bl→left…→tl）
+function scanTraceQuadPoly(gray, w, h, quad) {
+    var band = Math.round(Math.min(w, h) * 0.10);   // 搜索带宽：短边 10%
+    var tl = quad.tl, tr = quad.tr, br = quad.br, bl = quad.bl;
+    // 各边朝外的法线方向（四边形外侧）
+    // top: 外=上；right: 外=右；bottom: 外=下；left: 外=左
+    var topPts = scanTraceEdge(tl, tr, gray, w, h, band, { x: 0, y: -1 });
+    var rightPts = scanTraceEdge(tr, br, gray, w, h, band, { x: 1, y: 0 });
+    var botPts = scanTraceEdge(br, bl, gray, w, h, band, { x: 0, y: 1 });
+    var leftPts = scanTraceEdge(bl, tl, gray, w, h, band, { x: -1, y: 0 });
+    // 组装多边形：top 全部 → right 去头 → bottom 倒序去头尾 → left 倒序去头尾
+    var poly = topPts.slice();
+    var rr = rightPts.slice(1, -1);
+    for (var i = 0; i < rr.length; i++) { poly.push(rr[i]); }
+    var bb = botPts.slice().reverse().slice(1, -1);
+    for (i = 0; i < bb.length; i++) { poly.push(bb[i]); }
+    var ll = leftPts.slice().reverse().slice(1, -1);
+    for (i = 0; i < ll.length; i++) { poly.push(ll[i]); }
+    poly.push(topPts[topPts.length - 1]);   // 闭合回 tr
+    void bl; void tl;
+    return poly;
+}
+
+// 多边形裁剪：输出画布 = 多边形包围盒，白底填充 + clip 路径绘制原图
+// 返回 ImageData 形态 {data:{...下标访问}, width, height}（scanEnhance 兼容）
+function scanCropByPolygon(imgData, poly) {
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    poly.forEach(function (p) {
+        if (p.x < minX) { minX = p.x; }
+        if (p.y < minY) { minY = p.y; }
+        if (p.x > maxX) { maxX = p.x; }
+        if (p.y > maxY) { maxY = p.y; }
+    });
+    minX = Math.max(0, Math.floor(minX)); minY = Math.max(0, Math.floor(minY));
+    maxX = Math.min(imgData.width - 1, Math.ceil(maxX)); maxY = Math.min(imgData.height - 1, Math.ceil(maxY));
+    var outW = maxX - minX + 1, outH = maxY - minY + 1;
+
+    var tmpCanvas = document.createElement('canvas');
+    tmpCanvas.width = outW; tmpCanvas.height = outH;
+    var tctx = tmpCanvas.getContext('2d');
+    // 白底（JPEG 无透明）
+    tctx.fillStyle = '#ffffff';
+    tctx.fillRect(0, 0, outW, outH);
+    // 临时 canvas 绘制原图，按偏移平移后 clip 绘制
+    var srcCanvas = document.createElement('canvas');
+    srcCanvas.width = imgData.width; srcCanvas.height = imgData.height;
+    var sctx = srcCanvas.getContext('2d');
+    sctx.putImageData(scanToRealImageData(sctx, imgData), 0, 0);
+    tctx.save();
+    tctx.translate(-minX, -minY);
+    tctx.beginPath();
+    tctx.moveTo(poly[0].x, poly[0].y);
+    for (var i = 1; i < poly.length; i++) { tctx.lineTo(poly[i].x, poly[i].y); }
+    tctx.closePath();
+    tctx.clip();
+    tctx.drawImage(srcCanvas, 0, 0);
+    tctx.restore();
+    return { data: tctx.getImageData(0, 0, outW, outH), width: outW, height: outH };
+}
+
 // 填充结果区：预览图 + 输出尺寸/大小（+增强方式与原图尺寸对照）
-function scanShowResult(blob, w, h, mode, format) {
+function scanShowResult(blob, w, h, mode, format, curved) {
     scanClearResult();
     scanResultBlob = blob;
     scanResultUrl = URL.createObjectURL(blob);
@@ -1335,9 +1477,10 @@ function scanShowResult(blob, w, h, mode, format) {
     preview.style.display = '';
 
     var modeText = mode === 'auto' ? '自动增强（白底拉伸）' : mode === 'bw' ? '黑白文档（二值化）' : '原图（不增强）';
+    var cropText = curved ? '｜曲边裁剪（沿实际边缘）' : '';
     document.getElementById('scan-result-info').textContent =
         '输出尺寸：' + w + ' × ' + h + ' 像素　|　大小：' + formatFileSize(blob.size) +
-        '　|　' + modeText + '　|　原图 ' + scanOrigW + ' × ' + scanOrigH;
+        '　|　' + modeText + cropText + '　|　原图 ' + scanOrigW + ' × ' + scanOrigH;
     showNotification('✅ 扫描完成，可点击"下载"保存');
 }
 
