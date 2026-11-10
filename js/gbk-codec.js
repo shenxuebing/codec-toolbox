@@ -30,28 +30,28 @@ function initGbkTables() {
       }
     }
   }
-  
+
   // 创建编码表
   encodeTable = new Uint16Array(65536)
   encodeTable.fill(0xFFFF)
 
   // 使用浏览器原生TextDecoder生成字符串
   const str = new TextDecoder('gbk').decode(codes)
-  
+
   // 创建解码表（GBK -> Unicode）
   decodeTable = new Map()
-  
+
   for (let i = 0; i < str.length; i++) {
     const unicode = str.charCodeAt(i)
     const gbkCode = codes[i]
-    
+
     // Unicode -> GBK (编码)
     encodeTable[unicode] = gbkCode
-    
+
     // GBK -> Unicode (解码)
     decodeTable.set(gbkCode, unicode)
   }
-  
+
   console.log(`GBK表已初始化: ${decodeTable.size} 个字符映射`)
 }
 
@@ -60,7 +60,7 @@ export function str2gbk(str, opt = {}) {
   if (!encodeTable) {
     initGbkTables()
   }
-  
+
   const onAlloc = opt.onAlloc || ((len) => new Uint8Array(len))
   const onError = opt.onError || (() => 63)  // '?'
 
@@ -69,13 +69,13 @@ export function str2gbk(str, opt = {}) {
 
   for (let i = 0; i < str.length; i++) {
     const code = str.charCodeAt(i)
-    
+
     // ASCII字符直接输出
     if (code < 0x80) {
       buf[n++] = code
       continue
     }
-    
+
     const gbk = encodeTable[code]
 
     if (gbk !== 0xFFFF) {
@@ -106,32 +106,32 @@ export function gbk2str(bytes) {
   if (!decodeTable) {
     initGbkTables()
   }
-  
+
   const result = []
   let i = 0
-  
+
   while (i < bytes.length) {
     const byte1 = bytes[i]
-    
+
     // ASCII字符
     if (byte1 < 0x80) {
       result.push(String.fromCharCode(byte1))
       i++
       continue
     }
-    
+
     // 特殊处理：欧元符号
     if (byte1 === 0x80) {
       result.push('€')
       i++
       continue
     }
-    
+
     // GBK双字节字符
     if (i + 1 < bytes.length) {
       const byte2 = bytes[i + 1]
       const gbkCode = (byte2 << 8) | byte1
-      
+
       const unicode = decodeTable.get(gbkCode)
       if (unicode !== undefined) {
         result.push(String.fromCharCode(unicode))
@@ -139,16 +139,14 @@ export function gbk2str(bytes) {
         continue
       }
     }
-    
+
     // 无法解码的字符
     result.push('?')
     i++
   }
-  
+
   return result.join('')
 }
 
 // 默认导出编码函数（保持兼容性）
 export default str2gbk
-
-
