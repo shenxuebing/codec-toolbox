@@ -233,6 +233,28 @@ function pdfResetState() {
     pdf2imgClearResults();
     var textResult = document.getElementById('pdf-text-result');
     if (textResult) textResult.textContent = '';
+    // Section 8 压缩结果也依赖主文件，清空避免旧结果误下载
+    PDF_CMP_STATE.bytes = null;
+    PDF_CMP_STATE.srcName = '';
+    var cmpResult = document.getElementById('pdfcmp-result');
+    if (cmpResult) cmpResult.textContent = '基于第 1 节选择的文件压缩，完成后此处显示结果';
+    var cmpDl = document.getElementById('pdfcmp-download-btn');
+    if (cmpDl) cmpDl.style.display = 'none';
+}
+
+// 清空主 PDF 文件及所有依赖它的结果（Section 1/2/3/4/6/8）
+function pdfClearAll() {
+    pdfResetState();
+    var infoEl = document.getElementById('pdf-info');
+    if (infoEl) infoEl.textContent = '选择文件后此处显示页数、元数据与首页尺寸';
+    var thumbsEl = document.getElementById('pdf-thumbs');
+    if (thumbsEl) thumbsEl.innerHTML = '';
+    var fileInput = document.getElementById('pdf-file');
+    if (fileInput) fileInput.value = '';
+    var dropZone = document.getElementById('pdf-drop');
+    if (dropZone) dropZone.classList.remove('dragover');
+    // Section 4/6 输入保持为用户填写值，但清空不会影响；提供明确反馈
+    showNotification('已清空 PDF 文件与相关结果');
 }
 
 // 处理拖拽/点击选中的 PDF 文件：读字节 → 复位状态 → 解析信息与缩略图
@@ -337,9 +359,15 @@ function pdf2imgClearResults() {
     PDF2IMG_STATE.items = [];
     PDF2IMG_STATE.urls = [];
     var el = document.getElementById('pdf2img-result');
-    if (el) el.innerHTML = '';
+    if (el) el.innerHTML = '每页转换完成后此处显示逐页下载按钮';
     var prog = document.getElementById('pdf2img-progress');
     if (prog) prog.textContent = '';
+}
+
+// 用户主动清空转图片结果
+function pdf2imgClear() {
+    pdf2imgClearResults();
+    showNotification('已清空转图片结果');
 }
 
 // 主流程：pdfjs 逐页 render（scale = DPI/72）→ toBlob → 逐页下载按钮 + 待打包列表
@@ -499,6 +527,14 @@ function pdfTextToWord() {
     pdfDownloadBlob(new Blob(['\ufeff' + html], { type: 'application/msword' }), base + '_文本.doc');
 }
 
+// 清空提取文本结果
+function pdfTextClear() {
+    PDF_TEXT_RESULT = '';
+    var resultEl = document.getElementById('pdf-text-result');
+    if (resultEl) resultEl.textContent = '';
+    showNotification('已清空提取文本结果');
+}
+
 // ---------------- Section 4：页面操作（pdf-lib，纯函数可对拍） ----------------
 
 // 对给定字节执行页面操作，返回操作后 save() 的新字节（不改 PDF_STATE）。
@@ -616,6 +652,13 @@ function pdfMergeRun() {
     }).catch(function (err) {
         pdfShowError('合并 PDF', err);
     });
+}
+
+// 清空合并文件选择
+function pdfMergeClear() {
+    var input = document.getElementById('pdfmerge-files');
+    if (input) input.value = '';
+    showNotification('已清空合并文件选择');
 }
 
 // 每页拆分为单独的单页 PDF，打包 ZIP 下载（文件名 = 原名_p页码.pdf）
@@ -1291,6 +1334,17 @@ function pdfCmpDownload() {
     }
     pdfDownloadBlob(new Blob([PDF_CMP_STATE.bytes], { type: 'application/pdf' }),
         pdfBuildDocName('_compressed'));
+}
+
+// 清空压缩结果（不影响主文件）
+function pdfCmpClear() {
+    PDF_CMP_STATE.bytes = null;
+    PDF_CMP_STATE.srcName = '';
+    var resultEl = document.getElementById('pdfcmp-result');
+    if (resultEl) resultEl.textContent = '基于第 1 节选择的文件压缩，完成后此处显示结果';
+    var dlBtn = document.getElementById('pdfcmp-download-btn');
+    if (dlBtn) dlBtn.style.display = 'none';
+    showNotification('已清空压缩结果');
 }
 
 // Section 8 初始化：质量滑块 input 事件同步数值显示；模式单选初始可见性对齐

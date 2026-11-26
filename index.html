@@ -2220,6 +2220,7 @@
                         <label style="margin-right: 20px; font-weight: bold; color: #333;">输出格式：</label>
                         <label><input type="radio" name="scan-out-format" value="image/jpeg" checked><span>JPEG</span></label>
                         <label><input type="radio" name="scan-out-format" value="image/png"><span>PNG</span></label>
+                        <label><input type="radio" name="scan-out-format" value="application/pdf"><span>PDF（单页）</span></label>
                     </div>
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="scanApply()">矫正并生成</button>
@@ -2227,10 +2228,12 @@
                     <div class="input-group">
                         <label>扫描结果</label>
                         <img id="scan-result-img" alt="扫描结果预览" style="max-width:100%;max-height:420px;display:none;">
+                        <div id="scan-result-pdf-hint" class="result-area gm-oneline" style="display:none;color:#495057;">PDF 已生成，下方可直接下载；上方为导出前的预览图。</div>
                         <div id="scan-result-info" class="result-area gm-oneline">点击"矫正并生成"后此处显示输出尺寸与大小</div>
                     </div>
                     <div class="button-group">
                         <button type="button" class="btn btn-secondary" onclick="scanDownload()">下载</button>
+                        <button type="button" class="btn btn-secondary" onclick="scanClearResult()">清空结果</button>
                     </div>
                     <p class="tool-hint">💡 自动检测 = Otsu 二值化 + 行列投影法（自适应"白底暗文档 / 黑底亮文档"场景）；矫正 = 单应变换逆映射 + 双线性插值（高斯消元自实现，零依赖）；增强"自动"按 2%~98% 百分位拉伸白底但保留彩色，"黑白"为 Otsu 二值化。长边超 4000px 的大图先等比缩至 2000px 处理，全程不上传。</p>
                 </div>
@@ -2249,6 +2252,9 @@
                         <div id="pdf-drop" class="file-drop-zone">
                             拖拽 PDF 到此处，或点击选择文件
                             <input type="file" id="pdf-file" accept=".pdf" style="display:none;">
+                        </div>
+                        <div class="button-group" style="margin-top:8px;">
+                            <button type="button" class="btn btn-secondary" onclick="pdfClearAll()">清空文件与结果</button>
                         </div>
                         <!-- 解析信息（页数/加密/元数据/首页尺寸），由 JS 用 textContent 填充 -->
                         <div id="pdf-info" style="font-size:12px;color:#495057;background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:8px 12px;word-break:break-all;line-height:1.6;white-space:pre-wrap;">选择文件后此处显示页数、元数据与首页尺寸</div>
@@ -2282,6 +2288,7 @@
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="pdf2imgRun()">转图片</button>
                         <button type="button" class="btn btn-secondary" onclick="pdf2imgDownloadZip()">打包下载 ZIP</button>
+                        <button type="button" class="btn btn-secondary" onclick="pdf2imgClear()">清空结果</button>
                     </div>
                     <!-- 进度文本：第 N/M 页（由 JS 更新） -->
                     <div id="pdf2img-progress" class="pdf-progress"></div>
@@ -2298,6 +2305,7 @@
                         <button type="button" class="btn btn-primary" onclick="pdfTextRun()">提取文本</button>
                         <button type="button" class="btn btn-secondary" onclick="pdfTextDownload()">下载 .txt</button>
                         <button type="button" class="btn btn-secondary" onclick="pdfTextToWord()">导出 Word（.doc）</button>
+                        <button type="button" class="btn btn-secondary" onclick="pdfTextClear()">清空结果</button>
                     </div>
                     <div class="input-group">
                         <label>提取结果（按页拼接）</label>
@@ -2341,6 +2349,7 @@
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="pdfMergeRun()">合并并下载 merged.pdf</button>
                         <button type="button" class="btn btn-secondary" onclick="pdfSplitEach()">每页拆分为单独 PDF（ZIP）</button>
+                        <button type="button" class="btn btn-secondary" onclick="pdfMergeClear()">清空选择</button>
                     </div>
                     <p class="tool-hint">💡 合并不依赖第 1 节选择的文件；"每页拆分"则基于第 1 节选择的文件，把每一页导出为独立的单页 PDF 并打包。</p>
                 </div>
@@ -2443,6 +2452,7 @@
                         <button type="button" class="btn btn-primary" onclick="pdfCompressRun()">开始压缩</button>
                         <!-- 压缩成功后才显示（由 JS 控制可见性） -->
                         <button type="button" class="btn btn-secondary" id="pdfcmp-download-btn" style="display:none;" onclick="pdfCmpDownload()">下载压缩后 PDF</button>
+                        <button type="button" class="btn btn-secondary" onclick="pdfCmpClear()">清空结果</button>
                     </div>
                     <!-- 进度与结果共用一行区（由 JS textContent 填充：进度"第 k 轮：第 i/N 页"→ 最终统计） -->
                     <div id="pdfcmp-result" class="result-area gm-oneline">基于第 1 节选择的文件压缩，完成后此处显示结果</div>
@@ -2652,8 +2662,6 @@
     <script src="js/textkit.js"></script>
     <!-- 图片压缩页脚本（canvas 离屏重绘，自包含无依赖） -->
     <script src="js/imgcompress.js"></script>
-    <!-- 文档扫描页脚本（投影法自动裁边 + 单应透视矫正 + 扫描增强，自包含无依赖） -->
-    <script src="js/scan.js"></script>
     <!-- SQL 格式化页：第三方库 sql-formatter 15.4.5（本地化，全局暴露 sqlFormatter）必须先于页面脚本加载 -->
     <script src="js/vendor/sql-formatter.min.js"></script>
     <script src="js/sql.js"></script>
@@ -2665,6 +2673,8 @@
     <script src="js/vendor/fflate.umd.js"></script>
     <!-- OpenCV.js（文档扫描 V5 检测算法依赖，wasm 内嵌，按需初始化） -->
     <script src="js/vendor/opencv.js"></script>
+    <!-- 文档扫描页脚本（投影法自动裁边 + 单应透视矫正 + 扫描增强；PDF 导出依赖 pdf-lib） -->
+    <script src="js/scan.js"></script>
     <!-- PDF 工具页脚本（信息预览/转图片/提取文本/页面操作/合并拆分/去水印） -->
     <script src="js/pdftool.js"></script>
 </body>

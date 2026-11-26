@@ -16,7 +16,8 @@ var scanOrigH = 0;            // 原图高
 var scanCorners = null;       // 当前角点 {tl:{x,y}, tr, br, bl}（图像坐标系，可为小数）
 var scanDragging = null;      // 正在拖拽的角点名（null = 未拖拽）
 var scanResultBlob = null;    // 生成结果 Blob（下载用）
-var scanResultUrl = '';       // 结果 objectURL（预览用，更换时释放）
+var scanResultUrl = '';       // 结果 objectURL（下载用，更换时释放）
+var scanResultPreviewUrl = ''; // 结果预览 URL（图片格式与下载同源；PDF 导出时为 canvas dataURL）
 var scanResultExt = 'jpg';    // 结果扩展名（按实际输出 MIME 决定）
 
 // ============================================================
@@ -1282,7 +1283,66 @@ function scanToRealImageData(ctx, obj) {
     return real;
 }
 
-// 主流程：取画布像素 → 透视矫正 → 增强 → 离屏 canvas → toBlob → 预览 + 信息
+// canvas → Blob（Promise），兼容无 toBlob 的环境
+function scanCanvasToBlob(canvas, mime, quality) {
+    return new Promise(function (resolve, reject) {
+        if (typeof canvas.toBlob === 'function') {
+            canvas.toBlob(function (b) {
+                if (b) resolve(b);
+                else reject(new Error('canvas 导出失败'));
+            }, mime, quality);
+            return;
+        }
+        try {
+            var dataUrl = canvas.toDataURL(mime, quality);
+            var parts = dataUrl.split(',');
+            var bin = atob(parts[1]);
+            var arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: mime }));
+        } catch (e) {
+            reject(e);
+        }
+    });
+}
+
+// Blob → Uint8Array（兼容无 arrayBuffer 的旧环境）
+function scanBlobToBytes(blob) {
+    if (blob && typeof blob.arrayBuffer === 'function') {
+        return blob.arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+    }
+    return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function (e) { resolve(new Uint8Array(e.target.result)); };
+        reader.onerror = function () { reject(new Error('读取图像数据失败')); };
+        reader.readAsArrayBuffer(blob);
+    });
+}
+
+// 将扫描结果封装为单页 PDF（页面尺寸 = 图片像素尺寸，1px = 1pt）
+function scanBuildPdfBlob(outCanvas) {
+    if (typeof PDFLib === 'undefined' || !PDFLib.PDFDocument) {
+        return Promise.reject(new Error('PDF 库未加载，请刷新页面后重试'));
+    }
+    // 用 JPEG 嵌入以控制体积；扫描件文字/纹理 JPEG 0.92 足够
+    return scanCanvasToBlob(outCanvas, 'image/jpeg', 0.92).then(function (jpgBlob) {
+        return scanBlobToBytes(jpgBlob).then(function (jpgBytes) {
+            return { jpgBytes: jpgBytes, width: outCanvas.width, height: outCanvas.height };
+        });
+    }).then(function (img) {
+        return PDFLib.PDFDocument.create().then(function (pdfDoc) {
+            return pdfDoc.embedJpg(img.jpgBytes).then(function (embedded) {
+                var page = pdfDoc.addPage([img.width, img.height]);
+                page.drawImage(embedded, { x: 0, y: 0, width: img.width, height: img.height });
+                return pdfDoc.save();
+            });
+        });
+    }).then(function (pdfBytes) {
+        return new Blob([pdfBytes], { type: 'application/pdf' });
+    });
+}
+
+// 主流程：取画布像素 → 透视矫正 → 增强 → 离屏 canvas → 预览 + 信息（支持 PNG/JPEG/PDF）
 function scanApply() {
     if (!scanLoaded || !scanCorners) {
         showNotification('请先选择图片');
@@ -1304,15 +1364,12 @@ function scanApply() {
         // 矫正对出界区域自动填白，保证内容完整。确定性方案，不依赖弱边缘检测
         var curvedEl = document.getElementById('scan-curve');
         var useCurve = !curvedEl || curvedEl.checked;
-        var cropped;
-        var usedCurve = false;
         var cropQuad = scanCorners;
         if (useCurve) {
             cropQuad = scanExpandQuad(scanCorners, 0.06);
-            usedCurve = true;
         }
         var cropSize = scanOutputSize(cropQuad);
-        cropped = scanPerspectiveCrop(imgData, cropQuad, cropSize.w, cropSize.h);
+        var cropped = scanPerspectiveCrop(imgData, cropQuad, cropSize.w, cropSize.h);
         var result = scanEnhance(cropped, mode);
 
         var outCanvas = document.createElement('canvas');
@@ -1321,19 +1378,45 @@ function scanApply() {
         var ctx = outCanvas.getContext('2d');
         ctx.putImageData(scanToRealImageData(ctx, result), 0, 0);
 
-        var onBlob = function (blob) {
-            if (!blob) {
-                showNotification('❌ 生成失败：当前浏览器不支持该格式编码');
-                return;
-            }
-            scanShowResult(blob, result.width, result.height, mode, format, usedCurve);
+        var showError = function (e) {
+            showNotification('❌ 生成失败：' + (e && e.message ? e.message : e));
         };
-        // JPEG 传质量 0.92（扫描件以文字为主，稍高质量避免字迹毛边）；PNG 无损不传质量
-        if (typeof outCanvas.toBlob === 'function') {
-            outCanvas.toBlob(onBlob, format, format === 'image/png' ? undefined : 0.92);
-        } else {
-            onBlob(null);
+
+        if (format === 'application/pdf') {
+            // PDF 导出：用 canvas 生成预览图，同时构建单页 PDF Blob
+            var previewUrl = '';
+            try { previewUrl = outCanvas.toDataURL('image/jpeg', 0.82); } catch (e) { previewUrl = ''; }
+            scanBuildPdfBlob(outCanvas).then(function (blob) {
+                scanClearResult();
+                scanResultBlob = blob;
+                scanResultUrl = URL.createObjectURL(blob);
+                scanResultPreviewUrl = previewUrl;
+                scanResultExt = 'pdf';
+                var preview = document.getElementById('scan-result-img');
+                if (previewUrl) {
+                    preview.src = previewUrl;
+                    preview.style.display = '';
+                } else {
+                    preview.removeAttribute('src');
+                    preview.style.display = 'none';
+                }
+                var pdfHint = document.getElementById('scan-result-pdf-hint');
+                if (pdfHint) pdfHint.style.display = previewUrl ? '' : 'none';
+                var modeText = mode === 'auto' ? '自动增强（白底拉伸）' : mode === 'bw' ? '黑白文档（二值化）' : '原图（不增强）';
+                var cropText = useCurve ? '｜曲边裁剪（沿实际边缘）' : '';
+                document.getElementById('scan-result-info').textContent =
+                    '输出尺寸：' + result.width + ' × ' + result.height + ' 像素　|　大小：' + formatFileSize(blob.size) +
+                    '　|　' + modeText + cropText + '　|　PDF　|　原图 ' + scanOrigW + ' × ' + scanOrigH;
+                showNotification('✅ 扫描完成，可点击"下载"保存 PDF');
+            }).catch(showError);
+            return;
         }
+
+        // JPEG/PNG 导出
+        var outMime = format === 'image/png' ? 'image/png' : 'image/jpeg';
+        scanCanvasToBlob(outCanvas, outMime, outMime === 'image/png' ? undefined : 0.92).then(function (blob) {
+            scanShowResult(blob, result.width, result.height, mode, outMime, useCurve);
+        }).catch(showError);
     } catch (e) {
         showNotification('❌ 扫描失败：' + (e && e.message ? e.message : e));
     }
@@ -1470,17 +1553,28 @@ function scanShowResult(blob, w, h, mode, format, curved) {
     scanClearResult();
     scanResultBlob = blob;
     scanResultUrl = URL.createObjectURL(blob);
-    scanResultExt = format === 'image/png' ? 'png' : 'jpg';
+    if (format === 'application/pdf') {
+        scanResultExt = 'pdf';
+    } else {
+        scanResultExt = format === 'image/png' ? 'png' : 'jpg';
+    }
 
     var preview = document.getElementById('scan-result-img');
-    preview.src = scanResultUrl;
-    preview.style.display = '';
+    if (format === 'application/pdf') {
+        // PDF 无法直接作为 img src 预览；用最近一次生成的 PNG 预览图（由调用方传入）
+        preview.removeAttribute('src');
+        preview.style.display = 'none';
+    } else {
+        preview.src = scanResultUrl;
+        preview.style.display = '';
+    }
 
     var modeText = mode === 'auto' ? '自动增强（白底拉伸）' : mode === 'bw' ? '黑白文档（二值化）' : '原图（不增强）';
     var cropText = curved ? '｜曲边裁剪（沿实际边缘）' : '';
+    var formatText = format === 'application/pdf' ? '　|　PDF' : '';
     document.getElementById('scan-result-info').textContent =
         '输出尺寸：' + w + ' × ' + h + ' 像素　|　大小：' + formatFileSize(blob.size) +
-        '　|　' + modeText + cropText + '　|　原图 ' + scanOrigW + ' × ' + scanOrigH;
+        '　|　' + modeText + cropText + formatText + '　|　原图 ' + scanOrigW + ' × ' + scanOrigH;
     showNotification('✅ 扫描完成，可点击"下载"保存');
 }
 
@@ -1489,10 +1583,13 @@ function scanClearResult() {
     if (scanResultUrl) URL.revokeObjectURL(scanResultUrl);
     scanResultBlob = null;
     scanResultUrl = '';
+    scanResultPreviewUrl = '';
     scanResultExt = 'jpg';
     var preview = document.getElementById('scan-result-img');
     preview.removeAttribute('src');
     preview.style.display = 'none';
+    var pdfHint = document.getElementById('scan-result-pdf-hint');
+    if (pdfHint) pdfHint.style.display = 'none';
     document.getElementById('scan-result-info').textContent = '点击"矫正并生成"后此处显示输出尺寸与大小';
 }
 
