@@ -1373,3 +1373,486 @@ if (typeof document !== 'undefined') {
 if (typeof module !== 'undefined' && module.exports) {
     module.exports.pdfCmpBinarySearchQuality = pdfCmpBinarySearchQuality;
 }
+
+// ---------------- Section 3 扩展：PDF → Word（版面还原 / 图片版） ----------------
+// 两者都是 HTML 包装的伪 .doc（Word/WPS 可直接打开），但版式能力分两档：
+// ① 版面还原：pdfjs getTextContent 拿到每个文本项的 transform（坐标矩阵），经
+//    pdfjsLib.Util.transform 映射到视口坐标（自动处理页面 /Rotate 旋转），按基线 y
+//    聚类成行、行内按 x 排序，以绝对定位 div 重建版面——段落位置/字号/行序保留，
+//    文字仍可编辑；图片、表格线、颜色、字体无法在浏览器端还原。
+// ② 图片版：逐页 2x 渲染 canvas → JPEG dataURL 整页内嵌——像素级保真，但文字不可编辑。
+
+// 文本项行聚类（纯函数）：基线 y 差 ≤ max(3pt, 字号×0.4) 视为同一行（PDF 同一行内
+// 各文本项基线一致；跨行差异通常大于字号的一半，3pt 兜底小字号密集排版场景）
+function pdfWordGroupLines(items) {
+    var lines = [];
+    items.forEach(function (it) {
+        if (!it.str) return; // 完全空串的定位标记项跳过；纯空格项保留以免行内单词粘连
+        var x = it.x, y = it.y, size = it.size || 12;
+        var line = null;
+        for (var i = 0; i < lines.length; i++) {
+            if (Math.abs(lines[i].y - y) <= Math.max(3, size * 0.4)) { line = lines[i]; break; }
+        }
+        if (!line) {
+            line = { y: y, items: [] };
+            lines.push(line);
+        }
+        line.items.push({ x: x, str: it.str, size: size });
+    });
+    lines.forEach(function (l) {
+        l.items.sort(function (a, b) { return a.x - b.x; }); // 行内按 x 从左到右拼接
+        l.xMin = l.items[0].x;
+        l.size = 0;
+        l.items.forEach(function (it) { if (it.size > l.size) l.size = it.size; }); // 行字号取最大
+    });
+    lines.sort(function (a, b) { return a.y - b.y; }); // 视口坐标 y 向下，自上而下输出
+    return lines;
+}
+
+// 把原始 items 归一为 {x, y, size, str}（经视口变换映射，处理页面旋转）
+function pdfWordNormalizeItems(page, tc) {
+    var vp = page.getViewport({ scale: 1 });
+    return (tc.items || []).map(function (it) {
+        var t = pdfjsLib.Util.transform(vp.transform, it.transform);
+        return {
+            x: t[4],
+            y: t[5], // 基线在视口坐标系的 y（向下增长）
+            size: Math.hypot(t[2], t[3]) || 12,
+            str: it.str
+        };
+    });
+}
+
+// ① 版面还原：按坐标逐行绝对定位重建版面，导出可编辑的伪 .doc
+function pdfWordLayout() {
+    if (!pdfEnsureFile()) return;
+    var resultEl = document.getElementById('pdf-text-result');
+    resultEl.textContent = '⏳ 版面还原中…';
+    pdfGetJsDoc().then(function (doc) {
+        var pages = [];
+        for (var i = 1; i <= doc.numPages; i++) pages.push(i);
+        var parts = [];
+        return pdfSequence(pages, function (no, idx) {
+            resultEl.textContent = '⏳ 版面还原中：第 ' + (idx + 1) + '/' + pages.length + ' 页';
+            return doc.getPage(no).then(function (page) {
+                return page.getTextContent();
+            }).then(function (tc) {
+                var vp = page.getViewport({ scale: 1 });
+                var lines = pdfWordGroupLines(pdfWordNormalizeItems(page, tc));
+                var html = '<div style="position:relative;overflow:hidden;width:' +
+                    vp.width.toFixed(1) + 'pt;height:' + vp.height.toFixed(1) +
+                    'pt;page-break-after:always;">';
+                lines.forEach(function (l) {
+                    var text = '';
+                    l.items.forEach(function (it) { text += it.str; });
+                    if (!text.trim()) return; // 整行空白不输出
+                    // 基线 y → 文本盒顶部（近似 ascent ≈ 0.85×字号）；字号最小 1pt 防退化
+                    var top = l.y - Math.max(1, l.size) * 0.85;
+                    // 全内联 style：WPS 对 <style> 里的 class 支持不稳，内联最保险
+                    html += '<div style="position:absolute;white-space:pre;left:' + l.xMin.toFixed(1) +
+                        'pt;top:' + top.toFixed(1) + 'pt;font-size:' + Math.max(1, l.size).toFixed(1) +
+                        'pt;">' + pdfEscapeHtml(text) + '</div>';
+                });
+                html += '</div>';
+                parts.push(html);
+            });
+        }).then(function () {
+            var docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+                'xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">' +
+                '<title>' + pdfEscapeHtml(PDF_STATE.name) + '</title>' +
+                '<style>body{margin:0;font-family:"Microsoft YaHei","SimSun",sans-serif;}</style>' +
+                '</head><body>' + parts.join('') + '</body></html>';
+            var base = PDF_STATE.name.replace(/\.[^.]*$/, '') || 'pdf';
+            // 前置 \ufeff（BOM）让 Word 按 UTF-8 识别中文
+            pdfDownloadBlob(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }),
+                base + '_版面还原.doc');
+            resultEl.textContent = '✅ 版面还原 Word 已生成并开始下载（' + pages.length +
+                ' 页）。\n说明：按 PDF 内部坐标逐行绝对定位重建版面，保留段落位置/字号/行序，文字可编辑；' +
+                '图片、表格线、颜色与原字体无法在浏览器端还原，Word 缺字体时回退系统字体。需要像素级保真请用"图片版"。';
+        });
+    }).catch(function (err) {
+        resultEl.textContent = '❌ ' + (pdfIsPasswordError(err)
+            ? 'PDF 已加密，本工具暂不支持口令 PDF'
+            : (err && err.message ? err.message : err));
+        pdfShowError('转 Word（版面还原）', err);
+    });
+}
+
+// ② 图片版：逐页 2x 渲染 → JPEG dataURL 整页内嵌（页数上限沿用转图片节的 50 页保护，
+// 防 dataURL 拼接撑爆内存）
+function pdfWordImage() {
+    if (!pdfEnsureFile()) return;
+    var resultEl = document.getElementById('pdf-text-result');
+    resultEl.textContent = '⏳ 渲染页面中…';
+    pdfGetJsDoc().then(function (doc) {
+        var pages = [];
+        for (var i = 1; i <= doc.numPages; i++) pages.push(i);
+        if (pages.length > PDF2IMG_MAX_PAGES) {
+            throw new Error('图片版单次最多 ' + PDF2IMG_MAX_PAGES +
+                ' 页（本次 ' + pages.length + ' 页），请先用"页面操作-提取"拆分后再转');
+        }
+        var parts = [];
+        return pdfSequence(pages, function (no, idx) {
+            resultEl.textContent = '⏳ 渲染中：第 ' + (idx + 1) + '/' + pages.length + ' 页';
+            return doc.getPage(no).then(function (page) {
+                var vp = page.getViewport({ scale: 2 });
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.floor(vp.width);
+                canvas.height = Math.floor(vp.height);
+                return page.render({
+                    canvasContext: canvas.getContext('2d'),
+                    viewport: vp
+                }).promise.then(function () {
+                    // scale=2 渲染后换算回 pt 尺寸（÷2）；JPEG 0.9 质量兼顾体积与清晰度
+                    var wPt = vp.width / 2, hPt = vp.height / 2;
+                    parts.push('<div style="width:' + wPt.toFixed(1) + 'pt;height:' + hPt.toFixed(1) +
+                        'pt;page-break-after:always;"><img src="' + canvas.toDataURL('image/jpeg', 0.9) +
+                        '" style="width:100%;height:100%;"></div>');
+                });
+            });
+        }).then(function () {
+            var docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+                'xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">' +
+                '<title>' + pdfEscapeHtml(PDF_STATE.name) + '</title>' +
+                '<style>body{margin:0;}</style></head><body>' + parts.join('') + '</body></html>';
+            var base = PDF_STATE.name.replace(/\.[^.]*$/, '') || 'pdf';
+            pdfDownloadBlob(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }),
+                base + '_图片版.doc');
+            resultEl.textContent = '✅ 图片版 Word 已生成并开始下载（' + pages.length +
+                ' 页，2x 渲染 JPEG 内嵌）。\n说明：每页整图嵌入，版面/图片/表格/配色像素级保真；' +
+                '文字不可编辑、不可选中。需要可编辑文字请用"版面还原"。';
+        });
+    }).catch(function (err) {
+        resultEl.textContent = '❌ ' + (pdfIsPasswordError(err)
+            ? 'PDF 已加密，本工具暂不支持口令 PDF'
+            : (err && err.message ? err.message : err));
+        pdfShowError('转 Word（图片版）', err);
+    });
+}
+
+// ---------------- Section 9：SVG 转图片 / PDF ----------------
+// 浏览器原生 <img> 渲染 SVG（file:// 下经 Blob URL 加载，零外部依赖）→ canvas 按倍率
+// 栅格化；转 PDF 用 pdf-lib embedPng 组页（固定 2x 高清栅格化，页尺寸 = SVG 固有尺寸，
+// 1px = 1pt，与"图片转 PDF"节的口径一致）。
+// 局限：引用外部图片/字体的 SVG 出于安全策略无法加载外部资源；web 字体回退系统字体。
+
+var SVG_STATE = { files: [], items: [], urls: [] };
+// 转换进行中标志：svg2imgRun/svg2pdfRun 共用，防止用户快速连点造成两轮
+// pdfSequence 并行清写 SVG_STATE.items 的竞态（真实踩坑：结果区文案与 items 错位）
+var SVG_RUNNING = false;
+
+// Section 9 转换入口共用的防重入检查：进行中时提示并拒绝新请求
+function svgCheckNotRunning() {
+    if (SVG_RUNNING) {
+        showNotification('转换进行中，请等当前转换完成后再操作');
+        return false;
+    }
+    SVG_RUNNING = true;
+    return true;
+}
+
+// 读取 SVG 文本（FileReader，与 pdfReadFileBytes 风格一致）
+function svgReadText(file) {
+    return new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onload = function (e) { resolve(String(e.target.result)); };
+        r.onerror = function () { reject(new Error('文件 ' + file.name + ' 读取失败')); };
+        r.readAsText(file, 'utf-8');
+    });
+}
+
+// 从 SVG 源码解析固有尺寸：width/height 属性（数值+可选 px/pt 单位）优先，
+// 其次 viewBox 宽高，兜底 300×150（浏览器对无尺寸 SVG 的默认视口）。
+// 百分比宽度（width="100%"）无法确定实际值，按缺失处理走 viewBox/兜底
+function svgParseSize(text) {
+    var m = text.match(/<svg[^>]*>/i);
+    var tag = m ? m[0] : '';
+    var pick = function (attr) {
+        var r = tag.match(new RegExp('\\b' + attr + '\\s*=\\s*["\']\\s*([\\d.]+)(px|pt)?\\s*["\']', 'i'));
+        if (!r) return null;
+        var v = parseFloat(r[1]);
+        return isFinite(v) && v > 0 ? v : null;
+    };
+    var w = pick('width'), h = pick('height');
+    if (!w || !h) {
+        var vb = tag.match(/viewBox\s*=\s*["']\s*([-\d.eE\s,]+)["']/i);
+        if (vb) {
+            var p = vb[1].trim().split(/[\s,]+/).map(parseFloat);
+            if (p.length === 4 && p[2] > 0 && p[3] > 0) {
+                if (!w) w = p[2];
+                if (!h) h = p[3];
+            }
+        }
+    }
+    if (!w || !h) {
+        w = w || 300;
+        h = h || 150;
+    }
+    return { w: Math.ceil(w), h: Math.ceil(h) };
+}
+
+// 文本 → <img> 加载（Blob URL；file:// 页面里 blob:null 同源可用），加载完即 revoke
+function svgLoadImage(text) {
+    return new Promise(function (resolve, reject) {
+        var blob = new Blob([text], { type: 'image/svg+xml;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        img.onload = function () {
+            URL.revokeObjectURL(url);
+            resolve(img);
+        };
+        img.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error('SVG 解析/渲染失败（格式非法，或引用了外部图片/字体等无法加载的资源）'));
+        };
+        img.src = url;
+    });
+}
+
+// 单个 SVG → canvas：scale 倍栅格化；JPEG 先铺白底（无透明通道），PNG 保持透明。
+// 用固定尺寸 drawImage 强制缩放——无固有尺寸的 SVG 在部分浏览器 img.naturalWidth 为 0
+function svgRenderCanvas(entry, scale, mime) {
+    return svgLoadImage(entry.text).then(function (img) {
+        var cw = Math.max(1, Math.round(entry.size.w * scale));
+        var ch = Math.max(1, Math.round(entry.size.h * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        if (mime === 'image/jpeg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, cw, ch);
+        }
+        ctx.drawImage(img, 0, 0, cw, ch);
+        return canvas;
+    });
+}
+
+// 处理拖拽/点击选中的 SVG 文件：按扩展名/MIME 过滤 → 读文本 + 预解析尺寸 → 追加列表
+function svgHandleFiles(fileList) {
+    var arr = Array.prototype.slice.call(fileList || []);
+    var picked = [];
+    arr.forEach(function (f) {
+        if (/\.svg$/i.test(f.name) || f.type === 'image/svg+xml') picked.push(f);
+    });
+    if (!picked.length) {
+        showNotification('未选择 SVG 文件（仅支持 .svg）');
+        return;
+    }
+    var entries = picked.map(function (f) {
+        return { file: f, name: f.name, text: '', size: null };
+    });
+    pdfSequence(entries, function (entry) {
+        return svgReadText(entry.file).then(function (text) {
+            entry.text = text;
+            entry.size = svgParseSize(text);
+        });
+    }).then(function () {
+        SVG_STATE.files = SVG_STATE.files.concat(entries);
+        svgRenderList();
+        showNotification('已添加 ' + entries.length + ' 个 SVG 文件');
+    }).catch(function (err) {
+        pdfShowError('读取 SVG', err);
+    });
+}
+
+// 列表渲染：序号 + 名称 + 解析出的固有尺寸 + 移除（每次全量重建，简单可靠）
+function svgRenderList() {
+    var box = document.getElementById('svg-list');
+    box.innerHTML = '';
+    SVG_STATE.files.forEach(function (entry, idx) {
+        var row = document.createElement('div');
+        row.className = 'pdfimg-row';
+        var label = document.createElement('span');
+        label.textContent = (idx + 1) + '. ' + entry.name +
+            '（' + entry.size.w + '×' + entry.size.h + '）';
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-secondary';
+        del.textContent = '移除';
+        del.addEventListener('click', function () {
+            SVG_STATE.files.splice(idx, 1);
+            svgRenderList();
+        });
+        row.appendChild(label);
+        row.appendChild(del);
+        box.appendChild(row);
+    });
+}
+
+// 清空转图片结果（列表保留）
+function svgClearResults() {
+    SVG_STATE.items = [];
+    SVG_STATE.urls.forEach(function (u) { URL.revokeObjectURL(u); });
+    SVG_STATE.urls = [];
+    var rows = document.getElementById('svg-result-rows');
+    if (rows) rows.innerHTML = '';
+}
+
+// 转图片（PNG/JPEG）：逐个渲染 → 逐行追加下载按钮；完成后可打包 ZIP
+function svg2imgRun(mime) {
+    if (!SVG_STATE.files.length) {
+        showNotification('请先选择 SVG 文件');
+        return;
+    }
+    if (!svgCheckNotRunning()) return;
+    var scale = parseInt(pdfRadio('svg-scale'), 10) || 2;
+    var ext = mime === 'image/jpeg' ? 'jpg' : 'png';
+    var resultEl = document.getElementById('svg-result');
+    svgClearResults();
+    var total = SVG_STATE.files.length;
+    pdfSequence(SVG_STATE.files, function (entry, idx) {
+        resultEl.textContent = '⏳ 渲染中：' + (idx + 1) + '/' + total +
+            '（' + entry.name + '，' + scale + 'x）';
+        // 嵌套而非链式：svgAppendRow 需要引用同一作用域的 canvas 尺寸，
+        // 链式写法里 canvas 在外层 then 已出作用域（真实踩坑：ReferenceError）
+        return svgRenderCanvas(entry, scale, mime).then(function (canvas) {
+            return pdfCanvasToBlob(canvas, mime).then(function (blob) {
+                var name = entry.name.replace(/\.svg$/i, '') + '_' + scale + 'x.' + ext;
+                SVG_STATE.items.push({ name: name, blob: blob });
+                svgAppendRow(name, blob, canvas.width + '×' + canvas.height);
+            });
+        });
+    }).then(function () {
+        resultEl.textContent = '✅ 转换完成：共 ' + SVG_STATE.items.length +
+            ' 个（' + ext.toUpperCase() + '，' + scale + 'x），可逐个下载或打包 ZIP';
+    }).catch(function (err) {
+        resultEl.textContent = '❌ ' + (err && err.message ? err.message : err);
+        pdfShowError('SVG 转图片', err);
+    }).then(function () {
+        // 成功/失败都要复位标志（放链尾保证 finally 语义）
+        SVG_RUNNING = false;
+    });
+}
+
+// 结果区追加一行：文件名 + 像素尺寸 + 下载按钮（DOM API 构建，样式复用转图片节）
+function svgAppendRow(name, blob, sizeText) {
+    var box = document.getElementById('svg-result-rows');
+    var row = document.createElement('div');
+    row.className = 'pdf-img-item';
+    var label = document.createElement('span');
+    label.textContent = name + '（' + sizeText + '）';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary';
+    btn.textContent = '下载';
+    var url = URL.createObjectURL(blob);
+    SVG_STATE.urls.push(url);
+    btn.addEventListener('click', function () {
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    });
+    row.appendChild(label);
+    row.appendChild(btn);
+    box.appendChild(row);
+}
+
+// 全部转出的图片打包 ZIP（fflate zipSync，与转图片节同口径）
+function svg2imgZip() {
+    if (!SVG_STATE.items.length) {
+        showNotification('请先点击"全部转 PNG/JPEG"生成结果');
+        return;
+    }
+    var entries = {};
+    pdfSequence(SVG_STATE.items, function (item) {
+        return pdfBlobToBytes(item.blob).then(function (bytes) {
+            entries[item.name] = bytes;
+        });
+    }).then(function () {
+        var zipped = fflate.zipSync(entries);
+        pdfDownloadBlob(new Blob([zipped], { type: 'application/zip' }), 'SVG转图片.zip');
+    }).catch(function (err) {
+        pdfShowError('打包 ZIP', err);
+    });
+}
+
+// 全部转 PDF：固定 2x 栅格化 PNG 嵌入，页尺寸 = SVG 固有尺寸（1px = 1pt）
+function svg2pdfRun() {
+    if (!SVG_STATE.files.length) {
+        showNotification('请先选择 SVG 文件');
+        return;
+    }
+    if (!svgCheckNotRunning()) return;
+    var resultEl = document.getElementById('svg-result');
+    var total = SVG_STATE.files.length;
+    PDFLib.PDFDocument.create().then(function (outDoc) {
+        return pdfSequence(SVG_STATE.files, function (entry, idx) {
+            resultEl.textContent = '⏳ 处理中：' + (idx + 1) + '/' + total + '（' + entry.name + '）';
+            return svgRenderCanvas(entry, 2, 'image/png').then(function (canvas) {
+                return pdfCanvasToBlob(canvas, 'image/png');
+            }).then(pdfBlobToBytes).then(function (bytes) {
+                return outDoc.embedPng(bytes);
+            }).then(function (img) {
+                // 页尺寸 = SVG 固有尺寸（1px = 1pt）；2x 栅格图铺满页面保证高清
+                var page = outDoc.addPage([entry.size.w, entry.size.h]);
+                page.drawImage(img, {
+                    x: 0, y: 0,
+                    width: entry.size.w, height: entry.size.h
+                });
+            });
+        }).then(function () {
+            return outDoc.save();
+        });
+    }).then(function (bytes) {
+        pdfDownloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'SVG转换.pdf');
+        resultEl.textContent = '✅ 已生成 PDF（' + total +
+            ' 页，2x 高清栅格化，页尺寸 = SVG 尺寸）并开始下载';
+    }).catch(function (err) {
+        resultEl.textContent = '❌ ' + (err && err.message ? err.message : err);
+        pdfShowError('SVG 转 PDF', err);
+    }).then(function () {
+        // 成功/失败都要复位标志（放链尾保证 finally 语义）
+        SVG_RUNNING = false;
+    });
+}
+
+// 清空列表与全部结果
+function svgClear() {
+    SVG_STATE.files = [];
+    svgClearResults();
+    svgRenderList();
+    var resultEl = document.getElementById('svg-result');
+    if (resultEl) resultEl.textContent = '选择 SVG 后点击上方按钮，完成后此处显示结果';
+    showNotification('已清空 SVG 列表与结果');
+}
+
+// Section 9 初始化：拖拽/点击二合一选文件（写法同第 7 节 pdfImgInit）
+function svgInit() {
+    var dropZone = document.getElementById('svg-drop');
+    var fileInput = document.getElementById('svg-files');
+    if (!dropZone || !fileInput) return;
+    dropZone.addEventListener('click', function (event) {
+        event.stopPropagation();
+        fileInput.click();
+    });
+    dropZone.addEventListener('dragover', function (event) {
+        event.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', function (event) {
+        event.preventDefault();
+        dropZone.classList.remove('dragover');
+    });
+    dropZone.addEventListener('drop', function (event) {
+        event.preventDefault();
+        dropZone.classList.remove('dragover');
+        svgHandleFiles(event.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', function () {
+        svgHandleFiles(fileInput.files);
+        fileInput.value = ''; // 允许重复选择同一文件
+    });
+}
+
+// Section 9 自己的 readyState 绑定（追加块独立于头部 pdfInit，互不影响）
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', svgInit);
+    } else {
+        svgInit();
+    }
+}

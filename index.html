@@ -2298,13 +2298,15 @@
                     </div>
                 </div>
 
-                <!-- Section 3：PDF 提取文本（pdfjs getTextContent，逐页拼接） -->
+                <!-- Section 3：PDF 提取文本 / 转 Word（pdfjs getTextContent，逐页拼接） -->
                 <div class="section">
-                    <h2>📝 PDF 提取文本</h2>
+                    <h2>📝 PDF 提取文本 / 转 Word</h2>
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="pdfTextRun()">提取文本</button>
                         <button type="button" class="btn btn-secondary" onclick="pdfTextDownload()">下载 .txt</button>
-                        <button type="button" class="btn btn-secondary" onclick="pdfTextToWord()">导出 Word（.doc）</button>
+                        <button type="button" class="btn btn-secondary" onclick="pdfTextToWord()">导出 Word（纯文本）</button>
+                        <button type="button" class="btn btn-primary" onclick="pdfWordLayout()">转 Word（版面还原）</button>
+                        <button type="button" class="btn btn-primary" onclick="pdfWordImage()">转 Word（图片版）</button>
                         <button type="button" class="btn btn-secondary" onclick="pdfTextClear()">清空结果</button>
                     </div>
                     <div class="input-group">
@@ -2314,7 +2316,7 @@
                             <button class="copy-btn" onclick="copyToClipboard('pdf-text-result')">复制</button>
                         </div>
                     </div>
-                    <p class="tool-hint">💡 扫描版 PDF 无文字层，提取结果为空；"导出 Word"是 HTML 包装的伪 .doc（Word/WPS 可直接打开编辑），并非真正的 OOXML 格式，仅作轻量导出通道。</p>
+                    <p class="tool-hint">💡 扫描版 PDF 无文字层，提取结果为空；"导出 Word（纯文本）"是 HTML 包装的伪 .doc，只有文字流没有版式。<b>转 Word（版面还原）</b>：按 PDF 内部坐标逐行绝对定位重建版面，保留段落位置/字号/行序，文字仍可编辑（图片、表格线、颜色不还原）。<b>转 Word（图片版）</b>：每页整图嵌入，版面像素级保真（图片/表格/配色全保留），但文字不可编辑。均为 HTML 包装的伪 .doc（Word/WPS 可直接打开），并非 OOXML。</p>
                 </div>
 
                 <!-- Section 4：PDF 页面操作（pdf-lib：旋转/删页/提取/倒序） -->
@@ -2456,6 +2458,38 @@
                     </div>
                     <!-- 进度与结果共用一行区（由 JS textContent 填充：进度"第 k 轮：第 i/N 页"→ 最终统计） -->
                     <div id="pdfcmp-result" class="result-area gm-oneline">基于第 1 节选择的文件压缩，完成后此处显示结果</div>
+                </div>
+
+                <!-- Section 9：SVG 转图片 / PDF（浏览器原生 <img> 渲染 SVG + canvas 栅格化 + pdf-lib 组页） -->
+                <div class="section">
+                    <h3 class="pdfimg-title">🎨 SVG 转图片 / PDF</h3>
+                    <div class="input-group">
+                        <label>选择 SVG 文件（可多选、可分批追加）</label>
+                        <!-- 拖拽/点击二合一的多选区：隐藏 input 负责弹出文件选择框（写法同第 7 节） -->
+                        <div id="svg-drop" class="file-drop-zone">
+                            拖拽 SVG 到此处，或点击选择文件（支持多选、分批追加）
+                            <input type="file" id="svg-files" multiple accept=".svg,image/svg+xml" style="display:none;">
+                        </div>
+                        <!-- 已选 SVG 列表：名称 + 解析出的固有尺寸 + 移除（由 JS 用 DOM API 渲染） -->
+                        <div id="svg-list"></div>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">栅格化倍率：</label>
+                        <label><input type="radio" name="svg-scale" value="1"><span>1x</span></label>
+                        <label><input type="radio" name="svg-scale" value="2" checked><span>2x（推荐）</span></label>
+                        <label><input type="radio" name="svg-scale" value="4"><span>4x（高清）</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="svg2imgRun('image/png')">全部转 PNG（透明底）</button>
+                        <button type="button" class="btn btn-primary" onclick="svg2imgRun('image/jpeg')">全部转 JPEG（白底）</button>
+                        <button type="button" class="btn btn-secondary" onclick="svg2imgZip()">打包 ZIP</button>
+                        <button type="button" class="btn btn-secondary" onclick="svg2pdfRun()">全部转 PDF（每文件一页）</button>
+                        <button type="button" class="btn btn-secondary" onclick="svgClear()">清空</button>
+                    </div>
+                    <!-- 转图片结果区：每行一个文件 + 下载按钮（由 JS 渲染，样式复用转图片节） -->
+                    <div id="svg-result-rows"></div>
+                    <div id="svg-result" class="result-area gm-oneline">选择 SVG 后点击上方按钮，完成后此处显示结果</div>
+                    <p class="tool-hint">💡 用浏览器原生 SVG 渲染引擎 + canvas 栅格化，转 PDF 时按 2x 高清栅格化嵌入（页尺寸 = SVG 尺寸，1px = 1pt，与"图片转 PDF"一致）。<b>局限：</b>引用外部图片/外部字体的 SVG 出于安全策略无法加载这些资源（会按缺失处理）；特殊字体回退为系统字体；JPEG 无透明通道故铺白底。</p>
                 </div>
 
             </div>
