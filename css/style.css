@@ -975,7 +975,9 @@ body {
 }
 
 /* 语言下拉框：select 的既有样式只作用于 .input-group 内，这里补齐同款风格 */
-#gh-language {
+#gh-language,
+#trans-source-lang,
+#trans-target-lang {
     padding: 4px 10px;
     border: 1px solid #e9ecef;
     border-radius: 4px;
@@ -985,11 +987,44 @@ body {
     color: #495057;
     cursor: pointer;
     transition: border-color 0.3s;
+    max-width: 100%;
 }
 
-#gh-language:focus {
+#gh-language:focus,
+#trans-source-lang:focus,
+#trans-target-lang:focus {
     outline: none;
     border-color: #667eea;
+}
+
+/* 翻译页：服务配置块与输入框 */
+.trans-provider-config {
+    margin: 8px 0 12px;
+}
+
+#page-translate .input-group input[type="text"],
+#page-translate .input-group input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#page-translate .input-group input[type="text"]:focus,
+#page-translate .input-group input[type="password"]:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+#page-translate textarea {
+    min-height: 150px;
+}
+
+#page-translate .result-container textarea {
+    width: 100%;
+    resize: vertical;
 }
 
 /* 状态行：获取中 / 结果统计为深灰小字，错误时由 gh-status-error 变红 */

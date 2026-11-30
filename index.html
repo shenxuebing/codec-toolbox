@@ -52,6 +52,7 @@
             <button type="button" class="menu-item" data-page="page-age"><span class="menu-icon">🎂</span><span class="menu-text">年龄计算</span></button>
             <button type="button" class="menu-item" data-page="page-qrcode"><span class="menu-icon">📡</span><span class="menu-text">二维码工具</span></button>
             <button type="button" class="menu-item" data-page="page-github"><span class="menu-icon">🔥</span><span class="menu-text">GitHub 热榜</span></button>
+            <button type="button" class="menu-item" data-page="page-translate"><span class="menu-icon">🌐</span><span class="menu-text">文本翻译</span></button>
         </nav>
     </aside>
 
@@ -2393,8 +2394,8 @@
                         <label>选择图片（可多选、可分批追加；列表顺序即页序，每张图一页）</label>
                         <!-- 拖拽/点击二合一的多选图片区：隐藏 input 实际负责弹出文件选择框（写法同第 1 节，multiple） -->
                         <div id="pdfimg-drop" class="file-drop-zone">
-                            拖拽图片到此处，或点击选择文件（支持多选、分批追加）
-                            <input type="file" id="pdfimg-files" multiple accept="image/*" style="display:none;">
+                            拖拽图片/SVG 到此处，或点击选择文件（支持多选、分批追加）
+                            <input type="file" id="pdfimg-files" multiple accept="image/*,.svg" style="display:none;">
                         </div>
                         <!-- 已选图片列表：每行 = 缩略图 + 序号/名称/大小 + 上移/下移/移除（由 JS 用 DOM API 渲染，样式见 .pdfimg-row） -->
                         <div id="pdfimg-list"></div>
@@ -2414,7 +2415,7 @@
                     </div>
                     <!-- 结果统计行：N 张图片 → X 页 PDF，大小 Y（由 JS textContent 填充） -->
                     <div id="pdfimg-result" class="result-area gm-oneline">选择图片并点击"生成 PDF"后此处显示结果</div>
-                    <p class="tool-hint">💡 JPEG/PNG 按原字节直接嵌入（无重编码损耗）；BMP/GIF/WebP 等其他格式经浏览器 canvas 重绘归一为 PNG 后嵌入（GIF 只取首帧）。EXIF 旋转方向不做矫正，以浏览器渲染方向为准。"按图片尺寸"模式下页面大小 = 图片像素尺寸（1px = 1pt）；边距仅 A4 模式生效。</p>
+                    <p class="tool-hint">💡 JPEG/PNG 按原字节直接嵌入（无重编码损耗）；SVG/BMP/GIF/WebP 等其他格式经浏览器渲染后归一为 PNG 嵌入（SVG 会按视图尺寸高清栅格化；GIF 只取首帧）。EXIF 旋转方向不做矫正，以浏览器渲染方向为准。"按图片尺寸"模式下页面大小 = 图片像素尺寸（1px = 1pt）；边距仅 A4 模式生效。</p>
                 </div>
 
                 <!-- Section 8：PDF 压缩（栅格化重编码：pdfjs 逐页渲染位图 + pdf-lib embedJpg 重新封装） -->
@@ -2486,7 +2487,7 @@
                         <button type="button" class="btn btn-secondary" onclick="svg2pdfRun()">全部转 PDF（每文件一页）</button>
                         <button type="button" class="btn btn-secondary" onclick="svgClear()">清空</button>
                     </div>
-                    <!-- 转图片结果区：每行一个文件 + 下载按钮（由 JS 渲染，样式复用转图片节） -->
+                    <!-- 转图片结果区：每行一个文件 + 下载按钮（由 JS 渲染，样式复用 .pdf-img-item） -->
                     <div id="svg-result-rows"></div>
                     <div id="svg-result" class="result-area gm-oneline">选择 SVG 后点击上方按钮，完成后此处显示结果</div>
                     <p class="tool-hint">💡 用浏览器原生 SVG 渲染引擎 + canvas 栅格化，转 PDF 时按 2x 高清栅格化嵌入（页尺寸 = SVG 尺寸，1px = 1pt，与"图片转 PDF"一致）。<b>局限：</b>引用外部图片/外部字体的 SVG 出于安全策略无法加载这些资源（会按缺失处理）；特殊字体回退为系统字体；JPEG 无透明通道故铺白底。</p>
@@ -2592,12 +2593,12 @@
                 </div>
             </div>
 
-            <!-- GitHub 热榜：本工具唯一联网页（调用 GitHub 公开 search API，其余工具均离线可用） -->
+            <!-- GitHub 热榜：联网页（调用 GitHub 公开 search API） -->
             <div id="page-github" class="page">
                 <div class="section">
                     <h2>🔥 GitHub 热榜</h2>
-                    <!-- 顶部说明：提醒本页为唯一联网功能 -->
-                    <p class="gh-note">此功能需要联网获取 GitHub 公开数据，其余工具均离线可用</p>
+                    <!-- 顶部说明：提醒本页为联网功能 -->
+                    <p class="gh-note">此功能需要联网获取 GitHub 公开数据；除本页与“文本翻译”外，其余工具均可离线使用</p>
                     <div class="encoding-selector">
                         <label style="margin-right: 20px; font-weight: bold; color: #333;">时间范围：</label>
                         <label><input type="radio" name="gh-range" value="today"><span>最近 1 天</span></label>
@@ -2635,6 +2636,73 @@
                 </div>
             </div>
 
+            <!-- 文本翻译：联网页（MyMemory / 微软 Azure Translator 可切换） -->
+            <div id="page-translate" class="page">
+                <div class="section">
+                    <h2>🌐 文本翻译</h2>
+                    <p class="gh-note">此功能需要联网调用翻译接口；除本页与“GitHub 热榜”外，其余工具均可离线使用。输入文本会发送到所选第三方服务进行翻译，请勿粘贴敏感信息。</p>
+
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">翻译服务：</label>
+                        <label><input type="radio" name="trans-provider" value="mymemory" checked><span>MyMemory（免 Key）</span></label>
+                        <label><input type="radio" name="trans-provider" value="microsoft"><span>微软 Azure Translator（需 Key）</span></label>
+                    </div>
+
+                    <!-- MyMemory 配置 -->
+                    <div id="trans-mymemory-config" class="trans-provider-config">
+                        <div class="input-group">
+                            <label>联系邮箱（可选，用于提升 MyMemory 免费额度）</label>
+                            <input type="text" id="trans-email" placeholder="可留空；填写有效邮箱后通常可提升到约 50,000 字符/天">
+                        </div>
+                        <p class="tool-hint">MyMemory 免费接口：匿名约 5,000 字符/天，填写有效邮箱（de 参数）可提升到约 50,000 字符/天；单次请求有字节限制，本页会自动分段。</p>
+                    </div>
+
+                    <!-- Microsoft 配置 -->
+                    <div id="trans-microsoft-config" class="trans-provider-config" style="display:none;">
+                        <div class="input-group">
+                            <label>Azure Translator Key（必填，仅保存在本地浏览器）</label>
+                            <input type="password" id="trans-ms-key" placeholder="粘贴你的 Azure Translator Key" autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <label>区域 Region（可选，区域/多服务资源填写，如 eastasia）</label>
+                            <input type="text" id="trans-ms-region" placeholder="全局资源可留空；区域资源填写如 eastasia / japaneast" autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <label>Endpoint（可选，默认全球端点）</label>
+                            <input type="text" id="trans-ms-endpoint" placeholder="https://api.cognitive.microsofttranslator.com" autocomplete="off">
+                        </div>
+                        <p class="tool-hint">微软 Azure Translator：F0 免费层每月 200 万字符。Key/Region 仅保存在本机浏览器 localStorage，不会写入项目文件。请勿在公开页面暴露个人 Key。</p>
+                    </div>
+
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">源语言：</label>
+                        <select id="trans-source-lang"></select>
+                        <label style="margin: 0 12px 0 20px; font-weight: bold; color: #333;">目标语言：</label>
+                        <select id="trans-target-lang"></select>
+                        <button type="button" class="btn btn-secondary" style="margin-left:12px;" onclick="transSwapLang()">交换语言</button>
+                    </div>
+
+                    <div class="input-group">
+                        <label>原文 <span id="trans-char-count" style="color:#868e96;font-weight:normal;"></span></label>
+                        <textarea id="trans-input" placeholder="输入要翻译的文本..."></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" id="trans-run-btn" onclick="transTranslate()">翻译</button>
+                        <button type="button" class="btn btn-secondary" onclick="transSwapText()">交换原文/译文</button>
+                        <button type="button" class="btn btn-secondary" onclick="transClear()">清空</button>
+                    </div>
+                    <div id="trans-status" class="gh-status" style="display:none;"></div>
+                    <div class="input-group">
+                        <label>译文</label>
+                        <div class="result-container">
+                            <textarea id="trans-output" readonly placeholder="翻译结果将显示在这里..." style="min-height:150px;"></textarea>
+                            <button class="copy-btn" onclick="transCopyResult()">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 默认使用 MyMemory（免 Key）；也可切换到微软 Azure Translator（需自备 Key，F0 免费层每月 200 万字符）。翻译质量与可用性由所选第三方服务决定。</p>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -2659,8 +2727,10 @@
     <script src="js/vendor/qrcode-generator.min.js"></script>
     <script src="js/vendor/jsqr.min.js"></script>
     <script src="js/qrcode.js"></script>
-    <!-- GitHub 热榜页脚本（唯一联网功能，仅用户点击"获取热榜"时才请求 GitHub 公开 API） -->
+    <!-- GitHub 热榜页脚本（联网页，仅用户点击"获取热榜"时才请求 GitHub 公开 API） -->
     <script src="js/github.js"></script>
+    <!-- 文本翻译页脚本（联网页，默认 MyMemory，可切换微软 Azure Translator） -->
+    <script src="js/translate.js"></script>
     <!-- 国密 SM2/SM4：第三方库 sm-crypto 0.3.2（本地化，全局暴露 window.smCrypto）必须先于页面脚本加载 -->
     <script src="js/vendor/sm-crypto.js"></script>
     <script src="js/gmsm.js"></script>
