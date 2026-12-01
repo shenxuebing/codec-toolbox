@@ -131,6 +131,33 @@ function pdfSequence(items, fn) {
     return chain.then(function () { return results; });
 }
 
+// 有界并发执行：同时最多 limit 个 fn 在跑，results 按原顺序收集。
+// 与 pdfSequence（纯串行）的区别：pdfjs worker 支持请求流水线，版面还原的
+// getTextContent 并发 4 路可把几十页文档从分钟级压到十几秒；图片版 render
+// 每页占一块 canvas 内存，用并发 2。失败即整体 reject（与 pdfSequence 一致）
+function pdfSequenceLimit(items, fn, limit) {
+    return new Promise(function (resolve, reject) {
+        var results = new Array(items.length);
+        var next = 0, done = 0;
+        if (items.length === 0) { resolve([]); return; }
+        var launch = function () {
+            // 在飞数量（next-done）达到上限时停止补充，等一个完成再补位
+            while (next < items.length && next - done < limit) {
+                (function (idx) {
+                    next++;
+                    Promise.resolve(fn(items[idx], idx)).then(function (r) {
+                        results[idx] = r;
+                        done++;
+                        if (done === items.length) resolve(results);
+                        else launch();
+                    }, reject);
+                })(next);
+            }
+        };
+        launch();
+    });
+}
+
 // canvas → Blob（toBlob 不可用时降级 dataURL 手工转）
 function pdfCanvasToBlob(canvas, mime) {
     return new Promise(function (resolve, reject) {
@@ -1452,24 +1479,31 @@ function pdfWordShell(name, pageSizeW, pageSizeH, parts) {
         parts.join(pageBreak) + '</div></body></html>';
 }
 
+// PDF→Word 两档共用防重入标志：两个转换都吃同一个 pdfjs worker，并行启动会
+// 互相排队造成"进度停在第一页"的假死（用户实测 49 页文档先点图片版再点版面
+// 还原，版面还原的提取请求排在几十页渲染任务后面长时间无响应）
+var WORD_RUNNING = false;
+
 // ① 版面还原：按坐标逐行绝对定位重建版面，导出可编辑的伪 .doc
 function pdfWordLayout() {
     if (!pdfEnsureFile()) return;
+    if (WORD_RUNNING) {
+        showNotification('Word 转换进行中，请等当前转换完成后再操作');
+        return;
+    }
+    WORD_RUNNING = true;
     var resultEl = document.getElementById('pdf-text-result');
     resultEl.textContent = '⏳ 版面还原中…';
     var startMs = Date.now();
     pdfGetJsDoc().then(function (doc) {
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
-        if (pages.length > 20) {
-            resultEl.textContent = '⏳ 版面还原中：共 ' + pages.length +
-                ' 页，页数较多预计耗时较长，请耐心等待进度更新';
-        }
         var parts = [];
         var pageW = 0, pageH = 0; // 第一页尺寸决定 @page 纸张（PDF 全文通常统一）
-        return pdfSequence(pages, function (no, idx) {
-            var sec = ((Date.now() - startMs) / 1000).toFixed(0);
-            resultEl.textContent = '⏳ 版面还原中：第 ' + (idx + 1) + '/' + pages.length + ' 页（已 ' + sec + ' 秒）';
+        var finished = 0;
+        // 并发 4 路提取：pdfjs worker 支持请求流水线，49 页文档串行需分钟级，
+        // 并发后十几秒；进度按完成数推进（并发下 idx 不再等于当前进度）
+        return pdfSequenceLimit(pages, function (no) {
             return doc.getPage(no).then(function (page) {
                 return page.getTextContent();
             }).then(function (tc) {
@@ -1493,8 +1527,12 @@ function pdfWordLayout() {
                 });
                 html += '</div>';
                 parts.push(html);
+                finished++;
+                var sec = ((Date.now() - startMs) / 1000).toFixed(0);
+                resultEl.textContent = '⏳ 版面还原中：已完成 ' + finished + '/' + pages.length +
+                    ' 页（已 ' + sec + ' 秒）';
             });
-        }).then(function () {
+        }, 4).then(function () {
             var docHtml = pdfWordShell(PDF_STATE.name, pageW, pageH, parts);
             var base = PDF_STATE.name.replace(/\.[^.]*$/, '') || 'pdf';
             // 前置 \ufeff（BOM）让 Word 按 UTF-8 识别中文
@@ -1510,6 +1548,8 @@ function pdfWordLayout() {
             ? 'PDF 已加密，本工具暂不支持口令 PDF'
             : (err && err.message ? err.message : err));
         pdfShowError('转 Word（版面还原）', err);
+    }).then(function () {
+        WORD_RUNNING = false; // 成功/失败都复位（链尾保证 finally 语义）
     });
 }
 
@@ -1517,6 +1557,11 @@ function pdfWordLayout() {
 // 防 dataURL 拼接撑爆内存）
 function pdfWordImage() {
     if (!pdfEnsureFile()) return;
+    if (WORD_RUNNING) {
+        showNotification('Word 转换进行中，请等当前转换完成后再操作');
+        return;
+    }
+    WORD_RUNNING = true;
     var resultEl = document.getElementById('pdf-text-result');
     resultEl.textContent = '⏳ 渲染页面中…';
     var startMs = Date.now();
@@ -1529,9 +1574,10 @@ function pdfWordImage() {
         }
         var parts = [];
         var pageW = 0, pageH = 0;
-        return pdfSequence(pages, function (no, idx) {
-            var sec = ((Date.now() - startMs) / 1000).toFixed(0);
-            resultEl.textContent = '⏳ 渲染中：第 ' + (idx + 1) + '/' + pages.length + ' 页（已 ' + sec + ' 秒）';
+        var finished = 0;
+        // 并发 2 路渲染：每页 canvas 占一块大内存（A4@2x ≈ 1190×1684），并发太多
+        // 易撑爆移动端/低配机器；进度按完成数推进
+        return pdfSequenceLimit(pages, function (no) {
             return doc.getPage(no).then(function (page) {
                 var vp = page.getViewport({ scale: 2 });
                 var canvas = document.createElement('canvas');
@@ -1544,15 +1590,23 @@ function pdfWordImage() {
                     // scale=2 渲染后换算回 pt 尺寸（÷2）；JPEG 0.9 质量兼顾体积与清晰度
                     var wPt = vp.width / 2, hPt = vp.height / 2;
                     if (no === 1) { pageW = wPt; pageH = hPt; }
-                    // img 用绝对 pt 尺寸（宽 = 页宽、高 = 可用高度），绝不能用百分比：
-                    // Word 的 HTML 引擎对 % 解析不可靠，失败时回退图片原始像素
-                    // （A4@2x = 1190px 宽远超页宽），实测右侧被裁只剩左半
+                    // img 尺寸双保险：HTML width/height 像素属性（Word 对属性支持最
+                    // 基础可靠）+ style 绝对 pt 尺寸。绝不能用百分比——Word 的 HTML
+                    // 引擎对 % 解析不可靠，失败时回退图片原始像素（A4@2x = 1190px 宽
+                    // 远超页宽），实测右侧被裁只剩左半
+                    var wPx = Math.round(wPt * 96 / 72);
+                    var hPx = Math.round(Math.max(1, hPt - 2.9) * 96 / 72);
                     parts.push('<img src="' + canvas.toDataURL('image/jpeg', 0.9) +
-                        '" style="width:' + wPt.toFixed(1) + 'pt;height:' +
+                        '" width="' + wPx + '" height="' + hPx + '"' +
+                        ' style="width:' + wPt.toFixed(1) + 'pt;height:' +
                         Math.max(1, hPt - 2.9).toFixed(1) + 'pt;">');
+                    finished++;
+                    var sec = ((Date.now() - startMs) / 1000).toFixed(0);
+                    resultEl.textContent = '⏳ 渲染中：已完成 ' + finished + '/' + pages.length +
+                        ' 页（已 ' + sec + ' 秒）';
                 });
             });
-        }).then(function () {
+        }, 2).then(function () {
             var docHtml = pdfWordShell(PDF_STATE.name, pageW, pageH, parts);
             var base = PDF_STATE.name.replace(/\.[^.]*$/, '') || 'pdf';
             pdfDownloadBlob(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }),
@@ -1566,6 +1620,8 @@ function pdfWordImage() {
             ? 'PDF 已加密，本工具暂不支持口令 PDF'
             : (err && err.message ? err.message : err));
         pdfShowError('转 Word（图片版）', err);
+    }).then(function () {
+        WORD_RUNNING = false; // 成功/失败都复位（链尾保证 finally 语义）
     });
 }
 
