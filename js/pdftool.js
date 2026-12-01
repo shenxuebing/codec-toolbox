@@ -112,10 +112,14 @@ function pdfShowError(where, err) {
     console.error('[pdftool] ' + where + ' 失败：', err);
 }
 
-// pdfjs 遇到口令 PDF 抛 PasswordException（name 属性判定，兼容压缩版无 instanceof）
+// pdfjs 遇到口令 PDF 抛 PasswordException。只按 err.name 判定：
+// ① 异常跨 worker/主线程后 instanceof 本来就不可靠（官方 DocException 处理
+//    也是按 name 分发）；② 本地化压缩版 UMD 顶层没导出 PasswordException 类
+//    （pdfjsLib.PasswordException === undefined），instanceof 直接抛
+//    "Right-hand side of 'instanceof' is not an object"，且发生在 catch 内
+//    会吞掉 ❌ 反馈让页面永远停在"转换中…"（用户实测）
 function pdfIsPasswordError(err) {
-    return !!err && (err.name === 'PasswordException' ||
-        (typeof pdfjsLib !== 'undefined' && err instanceof pdfjsLib.PasswordException));
+    return !!err && err.name === 'PasswordException';
 }
 
 // 顺序执行异步任务（浏览器渲染/保存需逐页排队，避免并发撑爆内存）；
