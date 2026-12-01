@@ -1639,12 +1639,28 @@ function pdfWordLayout() {
     });
 }
 
-// ② 图片版：逐页 2x 渲染 → JPEG dataURL 整页内嵌（页数上限沿用转图片节的 50 页保护，
-// 防 dataURL 拼接撑爆内存）
+// dataURL → Uint8Array（docx.js ImageRun 的 data 入参要求）
+function pdfDataUrlToBytes(dataUrl) {
+    var bin = atob(dataUrl.split(',')[1]);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+}
+
+// ② 图片版：逐页 2x 渲染 → docx.js 组**真 OOXML .docx**。
+// 弃用 HTML 伪 doc 的原因：Word 对 HTML 的图片尺寸/分页解析存在实现差异
+// （百分比尺寸回退原始像素致"裁半"、页高超可用区分页错位），而 .docx 是
+// 结构化文档——图片以 drawing 按显式尺寸锚定、纸张/零边距在 sectPr 声明，
+// Word/WPS 打开为原生文档，不存在 HTML 解析歧义。
+// 页数上限沿用转图片节的 50 页保护（防渲染内存）
 function pdfWordImage() {
     if (!pdfEnsureFile()) return;
     if (WORD_RUNNING) {
         showNotification('Word 转换进行中，请等当前转换完成后再操作');
+        return;
+    }
+    if (typeof docx === 'undefined') {
+        showNotification('docx 组件未加载（js/vendor/docx.umd.min.js）');
         return;
     }
     WORD_RUNNING = true;
@@ -1660,7 +1676,7 @@ function pdfWordImage() {
             throw new Error('图片版单次最多 ' + PDF2IMG_MAX_PAGES +
                 ' 页（本次 ' + pages.length + ' 页），请先用"页面操作-提取"拆分后再转');
         }
-        var parts = [];
+        var dataUrls = []; // 按页序存放（并发完成顺序不定，按下标回填保证页序）
         var pageW = 0, pageH = 0;
         // 并发 2 路渲染：每页 canvas 占一块大内存（A4@2x ≈ 1190×1684），并发太多
         // 易撑爆移动端/低配机器；进度按完成数推进
@@ -1675,18 +1691,8 @@ function pdfWordImage() {
                     viewport: vp
                 }).promise.then(function () {
                     // scale=2 渲染后换算回 pt 尺寸（÷2）；JPEG 0.9 质量兼顾体积与清晰度
-                    var wPt = vp.width / 2, hPt = vp.height / 2;
-                    if (no === 1) { pageW = wPt; pageH = hPt; }
-                    // img 尺寸双保险：HTML width/height 像素属性（Word 对属性支持最
-                    // 基础可靠）+ style 绝对 pt 尺寸。绝不能用百分比——Word 的 HTML
-                    // 引擎对 % 解析不可靠，失败时回退图片原始像素（A4@2x = 1190px 宽
-                    // 远超页宽），实测右侧被裁只剩左半
-                    var wPx = Math.round(wPt * 96 / 72);
-                    var hPx = Math.round(Math.max(1, hPt - 2.9) * 96 / 72);
-                    parts.push('<img src="' + canvas.toDataURL('image/jpeg', 0.9) +
-                        '" width="' + wPx + '" height="' + hPx + '"' +
-                        ' style="width:' + wPt.toFixed(1) + 'pt;height:' +
-                        Math.max(1, hPt - 2.9).toFixed(1) + 'pt;">');
+                    if (no === 1) { pageW = vp.width / 2; pageH = vp.height / 2; }
+                    dataUrls[no - 1] = canvas.toDataURL('image/jpeg', 0.9);
                     finished++;
                     var sec = ((Date.now() - startMs) / 1000).toFixed(0);
                     resultEl.textContent = '⏳ 渲染中：已完成 ' + finished + '/' + pages.length +
@@ -1694,12 +1700,40 @@ function pdfWordImage() {
                 });
             });
         }, 2).then(function () {
-            var docHtml = pdfWordShell(PDF_STATE.name, pageW, pageH, parts);
+            // docx 组装：纸张尺寸按第一页（pt→twip ×20）；零边距；每页一图。
+            // 图片宽 = 页宽、高 = 页高留 5pt 余量（防行框溢出推挤产生空白页），
+            // transformation 单位是像素（96dpi：pt×96/72）
+            var wTwip = Math.round(pageW * 20);
+            var hTwip = Math.round(pageH * 20);
+            var wPx = Math.round(pageW * 96 / 72);
+            var hPx = Math.round((pageH - 5) * 96 / 72);
+            var children = dataUrls.map(function (dataUrl) {
+                return new docx.Paragraph({
+                    spacing: { before: 0, after: 0 },
+                    children: [new docx.ImageRun({
+                        data: pdfDataUrlToBytes(dataUrl),
+                        transformation: { width: wPx, height: hPx }
+                    })]
+                });
+            });
+            var docxDoc = new docx.Document({
+                sections: [{
+                    properties: {
+                        page: {
+                            size: { width: wTwip, height: hTwip },
+                            margin: { top: 0, bottom: 0, left: 0, right: 0 }
+                        }
+                    },
+                    children: children
+                }]
+            });
+            return docx.Packer.toBlob(docxDoc);
+        }).then(function (blob) {
             var base = PDF_STATE.name.replace(/\.[^.]*$/, '') || 'pdf';
-            pdfDownloadBlob(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }),
-                base + '_图片版.doc');
+            pdfDownloadBlob(blob, base + '_图片版.docx');
             resultEl.textContent = '✅ 图片版 Word 已生成并开始下载（' + pages.length +
-                ' 页，2x 渲染 JPEG 内嵌，纸张尺寸取第一页）。\n说明：每页整图嵌入，版面/图片/表格/配色像素级保真；' +
+                ' 页，真 .docx 格式，2x 渲染 JPEG 整页嵌入，纸张尺寸取第一页）。\n' +
+                '说明：真 OOXML 文档（非 HTML 伪 doc），版面/图片/表格/配色像素级保真；' +
                 '文字不可编辑、不可选中。需要可编辑文字请用"版面还原"。';
         });
     }).catch(function (err) {

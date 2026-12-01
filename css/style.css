@@ -1997,3 +1997,41 @@ h3.pdfcmp-title {
     border-radius: 4px;
     font-size: 0.9em;
 }
+
+/* ---------------- 人民币大小写对照表（page-rmb）：文字尽量大便于对照 ---------------- */
+.rmb-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+}
+
+.rmb-chart-cell {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    text-align: center;
+    padding: 10px 4px 12px;
+}
+
+/* 数字原字：中号灰色 */
+.rmb-chart-num {
+    font-size: 18px;
+    color: #868e96;
+    font-family: Consolas, monospace;
+    line-height: 1.2;
+}
+
+/* 大写主字：用户要求文字尽量大（48px），票据红 */
+.rmb-chart-cn {
+    font-size: 48px;
+    font-weight: bold;
+    color: #c0392b;
+    line-height: 1.25;
+}
+
+/* 单位格小注（位单位/金额单位说明） */
+.rmb-chart-note {
+    font-size: 13px;
+    color: #868e96;
+    line-height: 1.2;
+}

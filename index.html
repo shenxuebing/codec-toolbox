@@ -53,6 +53,7 @@
             <button type="button" class="menu-item" data-page="page-qrcode"><span class="menu-icon">📡</span><span class="menu-text">二维码工具</span></button>
             <button type="button" class="menu-item" data-page="page-github"><span class="menu-icon">🔥</span><span class="menu-text">GitHub 热榜</span></button>
             <button type="button" class="menu-item" data-page="page-translate"><span class="menu-icon">🌐</span><span class="menu-text">文本翻译</span></button>
+            <button type="button" class="menu-item" data-page="page-rmb"><span class="menu-icon">💴</span><span class="menu-text">人民币大小写</span></button>
         </nav>
     </aside>
 
@@ -2317,7 +2318,7 @@
                             <button class="copy-btn" onclick="copyToClipboard('pdf-text-result')">复制</button>
                         </div>
                     </div>
-                    <p class="tool-hint">💡 扫描版 PDF 无文字层，提取结果为空；"导出 Word（纯文本）"是 HTML 包装的伪 .doc，只有文字流没有版式。<b>转 Word（版面还原）</b>：按 PDF 内部坐标逐行绝对定位重建版面，保留段落位置/字号/行序，文字仍可编辑（图片、表格线、颜色不还原）。<b>转 Word（图片版）</b>：每页整图嵌入，版面像素级保真（图片/表格/配色全保留），但文字不可编辑。均为 HTML 包装的伪 .doc（Word/WPS 可直接打开），并非 OOXML。</p>
+                    <p class="tool-hint">💡 扫描版 PDF 无文字层，提取结果为空；"导出 Word（纯文本）"是 HTML 包装的伪 .doc，只有文字流没有版式。<b>转 Word（版面还原）</b>：按 PDF 内部坐标逐行绝对定位重建版面（HTML 伪 .doc），保留段落位置/字号/行序，文字仍可编辑（图片、表格线、颜色不还原）。<b>转 Word（图片版）</b>：每页整图嵌入生成<b>真 .docx 文档</b>（docx.js 构建 OOXML），版面像素级保真（图片/表格/配色全保留），文字不可编辑——真 OOXML 结构在 Word/WPS 中打开为原生文档，不存在 HTML 解析歧义。</p>
                 </div>
 
                 <!-- Section 4：PDF 页面操作（pdf-lib：旋转/删页/提取/倒序） -->
@@ -2703,6 +2704,62 @@
                 </div>
             </div>
 
+            <!-- 人民币大小写互转（纯前端本地转换，银行规范：零壹贰叁肆伍陆柒捌玖拾佰仟万亿元角分整） -->
+            <div id="page-rmb" class="page">
+                <div class="section">
+                    <h2>💴 数字 → 人民币大写</h2>
+                    <div class="input-group">
+                        <label>金额数字（支持千分位逗号，最多 2 位小数；示例 1234.56 / 10050000 / 0.06）</label>
+                        <input type="text" id="rmb-num-input" placeholder="请输入数字金额，如 1234.56" autocomplete="off" oninput="rmbNumOnChange()">
+                        <!-- 错误提示行（格式不合法时显示，由 JS textContent 填充） -->
+                        <div id="rmb-num-err" style="color:#d9534f;font-size:12px;min-height:16px;"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>大写结果</label>
+                        <div class="result-container">
+                            <!-- 大字结果：财务大写一般较长，字号 26px + 可换行 + 红色（票据风格） -->
+                            <div class="result-area" id="rmb-cn-result" style="font-size:26px;font-weight:bold;color:#c0392b;line-height:1.7;word-break:break-all;"></div>
+                            <button class="copy-btn" onclick="rmbCopyResult('rmb-cn-result')">复制</button>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" onclick="rmbFillExample('num', '1234.56')">示例：1234.56</button>
+                        <button type="button" class="btn btn-secondary" onclick="rmbFillExample('num', '10050000')">示例：10050000</button>
+                        <button type="button" class="btn btn-secondary" onclick="rmbFillExample('num', '0.06')">示例：0.06</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🔁 人民币大写 → 数字</h2>
+                    <div class="input-group">
+                        <label>大写金额（可含"人民币/整/正"，如 壹仟贰佰叁拾肆元伍角陆分）</label>
+                        <input type="text" id="rmb-cn-input" placeholder="请输入大写金额" autocomplete="off" oninput="rmbCNOnChange()">
+                        <div id="rmb-cn-err" style="color:#d9534f;font-size:12px;min-height:16px;"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>数字结果</label>
+                        <div class="result-container">
+                            <div class="result-area" id="rmb-num-result" style="font-size:26px;font-weight:bold;font-family:Consolas,monospace;"></div>
+                            <button class="copy-btn" onclick="rmbCopyResult('rmb-num-result')">复制</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📖 大写数字对照表</h2>
+                    <div class="input-group">
+                        <label>数字大写（0–9）</label>
+                        <!-- 大字对照格：由 JS 用 DOM API 渲染（rmbRenderChart），字号见 .rmb-chart-cn -->
+                        <div id="rmb-chart-digits" class="rmb-chart-grid"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>单位（拾佰仟为位单位，万亿为组单位，元角分为金额单位）</label>
+                        <div id="rmb-chart-units" class="rmb-chart-grid"></div>
+                    </div>
+                    <p class="tool-hint">💡 转换遵循银行票据规范：连续零合并写一个、段末零不写、跨组只补一个零（10050000 → 壹仟零伍拾万，100000000 → 壹亿）；有"分"不写"整"、只有"角"写"角整"、元分之间缺角补"零"（1.06 → 壹元零陆分）；不足壹元不写"零元"（0.06 → 陆分）。全部本地计算，不上传。</p>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -2731,6 +2788,8 @@
     <script src="js/github.js"></script>
     <!-- 文本翻译页脚本（联网页，默认 MyMemory，可切换微软 Azure Translator） -->
     <script src="js/translate.js"></script>
+    <!-- 人民币大小写互转页脚本（纯本地转换，银行票据规范） -->
+    <script src="js/rmb.js"></script>
     <!-- 国密 SM2/SM4：第三方库 sm-crypto 0.3.2（本地化，全局暴露 window.smCrypto）必须先于页面脚本加载 -->
     <script src="js/vendor/sm-crypto.js"></script>
     <script src="js/gmsm.js"></script>
@@ -2771,10 +2830,12 @@
     <script src="js/sql.js"></script>
     <!-- PDF 工具页第三方库（均本地化）：pdf.js 3.11.174（UMD 全局 pdfjsLib；其 worker 文件
          pdfjs-worker.min.js 不用 script 引入，由 pdftool.js 设置 workerSrc 相对路径指向）、
-         pdf-lib（全局 PDFLib）、fflate（全局 fflate，ZIP 打包）必须先于页面脚本加载 -->
+         pdf-lib（全局 PDFLib）、fflate（全局 fflate，ZIP 打包）、docx 8.5.0（全局 docx，
+         PDF 转 Word 图片版生成真 OOXML .docx）必须先于页面脚本加载 -->
     <script src="js/vendor/pdfjs.min.js"></script>
     <script src="js/vendor/pdf-lib.min.js"></script>
     <script src="js/vendor/fflate.umd.js"></script>
+    <script src="js/vendor/docx.umd.min.js"></script>
     <!-- OpenCV.js（文档扫描 V5 检测算法依赖，wasm 内嵌，按需初始化） -->
     <script src="js/vendor/opencv.js"></script>
     <!-- 文档扫描页脚本（投影法自动裁边 + 单应透视矫正 + 扫描增强；PDF 导出依赖 pdf-lib） -->
