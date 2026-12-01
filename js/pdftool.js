@@ -244,6 +244,67 @@ function pdfGetLibDoc() {
     });
 }
 
+// 主线程降级第一步：把 worker 脚本加载进主线程。pdfjs-worker.min.js 是 UMD，
+// 挂 window.pdfjsWorker（含 WorkerMessageHandler）。pdfjs 的 PDFWorker._initialize
+// 检测到 _mainThreadWorkerMessageHandler（即 globalThis.pdfjsWorker.WorkerMessageHandler）
+// 非空时跳过真实 Web Worker 创建，直接走主线程 fake worker（LoopbackPort）——
+// 不再依赖可能被环境冻结/挂起的 Web Worker
+function pdfLoadWorkerScriptToMainThread() {
+    if (window.pdfjsWorker && window.pdfjsWorker.WorkerMessageHandler) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'js/vendor/pdfjs-worker.min.js';
+        s.onload = function () {
+            if (window.pdfjsWorker && window.pdfjsWorker.WorkerMessageHandler) resolve();
+            else reject(new Error('主线程解析模块加载后未找到 WorkerMessageHandler'));
+        };
+        s.onerror = function () { reject(new Error('主线程解析模块（pdfjs-worker.min.js）加载失败')); };
+        document.head.appendChild(s);
+    });
+}
+
+// 带健康竞速的 doc 获取：getDocument 8 秒无回包（Web Worker 被环境后台节流冻结，
+// 请求发出去永远没有响应）→ 销毁挂起实例，自动降级主线程解析模式重试。
+// 降级是一次性的：window.pdfjsWorker 就位后，后续所有 getDocument 都走主线程；
+// 主线程模式不受 worker 冻结影响，页面回到前台后即恢复正常推进（慢于 worker
+// 模式但功能完整）。转 Word 两档使用；转图片/提取文本等沿用原 pdfGetJsDoc
+function pdfGetJsDocSafe() {
+    if (PDF_STATE.pdfjsDoc) return Promise.resolve(PDF_STATE.pdfjsDoc);
+    var pending = pdfGetJsDoc(); // 发起 getDocument（完成后写入缓存）
+    return new Promise(function (resolve) {
+        var settled = false;
+        var timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            resolve('__STUCK__');
+        }, 8000);
+        pending.then(function (doc) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(doc);
+        }, function (err) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve({ __ERR__: err });
+        });
+    }).then(function (r) {
+        if (r !== '__STUCK__') {
+            if (r && r.__ERR__) throw r.__ERR__;
+            return r;
+        }
+        // worker 8 秒无回包：销毁挂起实例防泄漏（其 promise 永不 resolve，
+        // 缓存也不会被污染），降级主线程重试
+        pending.then(function (doc) { try { doc.destroy(); } catch (e) { /* 挂起实例可能无法销毁 */ } }, function () {});
+        PDF_STATE.pdfjsDoc = null;
+        console.info('PDF worker 8 秒无响应，自动降级主线程解析模式');
+        return pdfLoadWorkerScriptToMainThread().then(function () {
+            return pdfGetJsDoc(); // window.pdfjsWorker 已就位 → PDFWorker 走主线程
+        });
+    });
+}
+
 // ---------------- 文件选择与状态重置 ----------------
 
 // 释放并复位全部共享状态（更换文件时调用）
@@ -308,7 +369,7 @@ function pdfLoadInfo() {
     infoEl.textContent = '⏳ 解析中…';
     thumbsEl.innerHTML = '';
 
-    pdfGetJsDoc().then(function (doc) {
+    pdfGetJsDocSafe().then(function (doc) { // 竞速降级版
         return doc.getMetadata().then(function (md) {
             return { doc: doc, info: md.info || {} };
         });
@@ -407,7 +468,7 @@ function pdf2imgRun() {
     var progressEl = document.getElementById('pdf2img-progress');
     pdf2imgClearResults();
 
-    pdfGetJsDoc().then(function (doc) {
+    pdfGetJsDocSafe().then(function (doc) { // 竞速降级版
         var pages = pdfParseRange(rangeStr, doc.numPages); // 非法格式在此抛错
         if (pages.length > PDF2IMG_MAX_PAGES) {
             throw new Error('单次最多转换 ' + PDF2IMG_MAX_PAGES +
@@ -498,7 +559,7 @@ function pdfTextRun() {
     if (!pdfEnsureFile()) return;
     var resultEl = document.getElementById('pdf-text-result');
     resultEl.textContent = '⏳ 提取中…';
-    pdfGetJsDoc().then(function (doc) {
+    pdfGetJsDocSafe().then(function (doc) { // 竞速降级版
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
         return pdfSequence(pages, function (no) {
@@ -1516,7 +1577,7 @@ function pdfWordLayout() {
     var startMs = Date.now();
     var finished = 0; // 完成计数提到外层：看门狗需要读取判断是否有进展
     pdfWordStartWatchdog(startMs, function () { return finished; }, resultEl);
-    pdfGetJsDoc().then(function (doc) {
+    pdfGetJsDocSafe().then(function (doc) { // 竞速降级版：worker 冻结时自动切主线程
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
         var parts = [];
@@ -1588,7 +1649,7 @@ function pdfWordImage() {
     var startMs = Date.now();
     var finished = 0; // 完成计数提到外层：看门狗需要读取判断是否有进展
     pdfWordStartWatchdog(startMs, function () { return finished; }, resultEl);
-    pdfGetJsDoc().then(function (doc) {
+    pdfGetJsDocSafe().then(function (doc) { // 竞速降级版：worker 冻结时自动切主线程
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
         if (pages.length > PDF2IMG_MAX_PAGES) {
