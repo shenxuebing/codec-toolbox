@@ -1484,6 +1484,25 @@ function pdfWordShell(name, pageSizeW, pageSizeH, parts) {
 // 还原，版面还原的提取请求排在几十页渲染任务后面长时间无响应）
 var WORD_RUNNING = false;
 
+// 转换启动看门狗：嵌入型浏览器/后台标签页会对页面做定时器节流与 worker 冻结
+// （实测 setTimeout(50) 变 800ms+），pdfjs 的文档解析全靠 worker，冻结时进度
+// 会永久停在初始文案。每 3 秒检查一次：只要还没完成任何一页，就更新停滞提示
+// 指引用户换环境；一旦有进展或转换结束即自清，不干扰正常进度。
+// timerId 存 WORD_WATCHDOG 供转换结束时显式清理
+var WORD_WATCHDOG = null;
+function pdfWordStartWatchdog(startMs, finishedFn, resultEl) {
+    pdfWordStopWatchdog();
+    WORD_WATCHDOG = setInterval(function () {
+        if (!WORD_RUNNING || finishedFn() > 0) { pdfWordStopWatchdog(); return; }
+        var sec = ((Date.now() - startMs) / 1000).toFixed(0);
+        resultEl.textContent = '⏳ 转换中…（已 ' + sec + ' 秒无进展）⚠️ 页面可能被浏览器后台节流：' +
+            '请保持本标签页在前台；若仍停滞，请改用系统浏览器（双击 index.html 打开）重试';
+    }, 3000);
+}
+function pdfWordStopWatchdog() {
+    if (WORD_WATCHDOG) { clearInterval(WORD_WATCHDOG); WORD_WATCHDOG = null; }
+}
+
 // ① 版面还原：按坐标逐行绝对定位重建版面，导出可编辑的伪 .doc
 function pdfWordLayout() {
     if (!pdfEnsureFile()) return;
@@ -1495,12 +1514,13 @@ function pdfWordLayout() {
     var resultEl = document.getElementById('pdf-text-result');
     resultEl.textContent = '⏳ 版面还原中…';
     var startMs = Date.now();
+    var finished = 0; // 完成计数提到外层：看门狗需要读取判断是否有进展
+    pdfWordStartWatchdog(startMs, function () { return finished; }, resultEl);
     pdfGetJsDoc().then(function (doc) {
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
         var parts = [];
         var pageW = 0, pageH = 0; // 第一页尺寸决定 @page 纸张（PDF 全文通常统一）
-        var finished = 0;
         // 并发 4 路提取：pdfjs worker 支持请求流水线，49 页文档串行需分钟级，
         // 并发后十几秒；进度按完成数推进（并发下 idx 不再等于当前进度）
         return pdfSequenceLimit(pages, function (no) {
@@ -1550,6 +1570,7 @@ function pdfWordLayout() {
         pdfShowError('转 Word（版面还原）', err);
     }).then(function () {
         WORD_RUNNING = false; // 成功/失败都复位（链尾保证 finally 语义）
+        pdfWordStopWatchdog();
     });
 }
 
@@ -1565,6 +1586,8 @@ function pdfWordImage() {
     var resultEl = document.getElementById('pdf-text-result');
     resultEl.textContent = '⏳ 渲染页面中…';
     var startMs = Date.now();
+    var finished = 0; // 完成计数提到外层：看门狗需要读取判断是否有进展
+    pdfWordStartWatchdog(startMs, function () { return finished; }, resultEl);
     pdfGetJsDoc().then(function (doc) {
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
@@ -1574,7 +1597,6 @@ function pdfWordImage() {
         }
         var parts = [];
         var pageW = 0, pageH = 0;
-        var finished = 0;
         // 并发 2 路渲染：每页 canvas 占一块大内存（A4@2x ≈ 1190×1684），并发太多
         // 易撑爆移动端/低配机器；进度按完成数推进
         return pdfSequenceLimit(pages, function (no) {
@@ -1622,6 +1644,7 @@ function pdfWordImage() {
         pdfShowError('转 Word（图片版）', err);
     }).then(function () {
         WORD_RUNNING = false; // 成功/失败都复位（链尾保证 finally 语义）
+        pdfWordStopWatchdog();
     });
 }
 
