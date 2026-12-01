@@ -1383,30 +1383,37 @@ if (typeof module !== 'undefined' && module.exports) {
 // ② 图片版：逐页 2x 渲染 canvas → JPEG dataURL 整页内嵌——像素级保真，但文字不可编辑。
 
 // 文本项行聚类（纯函数）：基线 y 差 ≤ max(3pt, 字号×0.4) 视为同一行（PDF 同一行内
-// 各文本项基线一致；跨行差异通常大于字号的一半，3pt 兜底小字号密集排版场景）
+// 各文本项基线一致；跨行差异通常大于字号的一半，3pt 兜底小字号密集排版场景）。
+// 先按 y 升序（视口坐标向下）、x 升序排序再做扫描线聚合——同一行的项排序后必然
+// 相邻，只需与"当前行"比较。旧实现对每个 item 线性扫描全部已有行 O(n²)，遇到
+// 每字符一个文本项的密集页（表格/矢量导出类 PDF，单页数千 items）会卡住数十秒，
+// 用户实测版面还原进度长时间停滞
 function pdfWordGroupLines(items) {
+    if (!items.length) return [];
+    var sorted = items.slice().sort(function (a, b) {
+        return (a.y - b.y) || (a.x - b.x);
+    });
     var lines = [];
-    items.forEach(function (it) {
-        if (!it.str) return; // 完全空串的定位标记项跳过；纯空格项保留以免行内单词粘连
-        var x = it.x, y = it.y, size = it.size || 12;
-        var line = null;
-        for (var i = 0; i < lines.length; i++) {
-            if (Math.abs(lines[i].y - y) <= Math.max(3, size * 0.4)) { line = lines[i]; break; }
+    var cur = null;
+    for (var i = 0; i < sorted.length; i++) {
+        var it = sorted[i];
+        if (!it.str) continue; // 完全空串的定位标记项跳过；纯空格项保留以免行内单词粘连
+        var size = it.size || 12;
+        var tol = Math.max(3, size * 0.4);
+        if (cur && Math.abs(cur.y - it.y) <= tol) {
+            cur.items.push(it);
+            if (size > cur.size) cur.size = size;
+        } else {
+            cur = { y: it.y, items: [it], size: size };
+            lines.push(cur);
         }
-        if (!line) {
-            line = { y: y, items: [] };
-            lines.push(line);
-        }
-        line.items.push({ x: x, str: it.str, size: size });
-    });
+    }
     lines.forEach(function (l) {
-        l.items.sort(function (a, b) { return a.x - b.x; }); // 行内按 x 从左到右拼接
+        // y 容差内基线微差的项排序后 x 可能交错，行内再按 x 稳定排序保证阅读顺序
+        l.items.sort(function (a, b) { return a.x - b.x; });
         l.xMin = l.items[0].x;
-        l.size = 0;
-        l.items.forEach(function (it) { if (it.size > l.size) l.size = it.size; }); // 行字号取最大
     });
-    lines.sort(function (a, b) { return a.y - b.y; }); // 视口坐标 y 向下，自上而下输出
-    return lines;
+    return lines; // 已按 y 升序（自上而下）
 }
 
 // 把原始 items 归一为 {x, y, size, str}（经视口变换映射，处理页面旋转）
@@ -1423,25 +1430,56 @@ function pdfWordNormalizeItems(page, tc) {
     });
 }
 
+// Word HTML 文档壳：@page Section1 显式声明纸张尺寸与零边距 + mso 分页符。
+// 这是 Word"另存为网页"的原生语法，Word/WPS 都按声明尺寸分页——旧版没有它，
+// Word 按默认边距（上下各 1in）排版，页面 div/img 高 841.9pt 超出可用区（约 698pt），
+// 且 img 百分比尺寸解析失败时回退原始像素（A4@2x = 1190px 宽 > 页宽）被裁掉右侧，
+// 用户实测"放大只有一半"。
+// pageSizeW/H：以第一页 pt 尺寸为准（绝大多数 PDF 全文统一纸张）；
+// parts：每页一段 HTML（img 或行容器），页间由 mso 分页符串联。
+// 每页有效高度留 2.9pt（约 0.1cm）余量，防止末行行框溢出把分页符挤成空白页
+function pdfWordShell(name, pageSizeW, pageSizeH, parts) {
+    var h = Math.max(1, pageSizeH - 2.9);
+    var pageBreak = "<br clear=all style='mso-special-character:line-break;page-break-before:always'>";
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+        'xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">' +
+        '<title>' + pdfEscapeHtml(name) + '</title><style>' +
+        '@page Section1 { size:' + pageSizeW.toFixed(1) + 'pt ' + pageSizeH.toFixed(1) +
+        'pt; margin:0cm 0cm 0cm 0cm; }' +
+        'div.Section1 { page:Section1; }' +
+        'body { margin:0; font-family:"Microsoft YaHei","SimSun",sans-serif; }' +
+        '</style></head><body><div class="Section1">' +
+        parts.join(pageBreak) + '</div></body></html>';
+}
+
 // ① 版面还原：按坐标逐行绝对定位重建版面，导出可编辑的伪 .doc
 function pdfWordLayout() {
     if (!pdfEnsureFile()) return;
     var resultEl = document.getElementById('pdf-text-result');
     resultEl.textContent = '⏳ 版面还原中…';
+    var startMs = Date.now();
     pdfGetJsDoc().then(function (doc) {
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
+        if (pages.length > 20) {
+            resultEl.textContent = '⏳ 版面还原中：共 ' + pages.length +
+                ' 页，页数较多预计耗时较长，请耐心等待进度更新';
+        }
         var parts = [];
+        var pageW = 0, pageH = 0; // 第一页尺寸决定 @page 纸张（PDF 全文通常统一）
         return pdfSequence(pages, function (no, idx) {
-            resultEl.textContent = '⏳ 版面还原中：第 ' + (idx + 1) + '/' + pages.length + ' 页';
+            var sec = ((Date.now() - startMs) / 1000).toFixed(0);
+            resultEl.textContent = '⏳ 版面还原中：第 ' + (idx + 1) + '/' + pages.length + ' 页（已 ' + sec + ' 秒）';
             return doc.getPage(no).then(function (page) {
                 return page.getTextContent();
             }).then(function (tc) {
                 var vp = page.getViewport({ scale: 1 });
+                if (no === 1) { pageW = vp.width; pageH = vp.height; }
                 var lines = pdfWordGroupLines(pdfWordNormalizeItems(page, tc));
+                // 页容器高度用 @page 后的可用高度（页高减 2.9pt 余量），不再依赖
+                // page-break-after（mso 分页符统一由壳层插入）
                 var html = '<div style="position:relative;overflow:hidden;width:' +
-                    vp.width.toFixed(1) + 'pt;height:' + vp.height.toFixed(1) +
-                    'pt;page-break-after:always;">';
+                    vp.width.toFixed(1) + 'pt;height:' + Math.max(1, vp.height - 2.9).toFixed(1) + 'pt;">';
                 lines.forEach(function (l) {
                     var text = '';
                     l.items.forEach(function (it) { text += it.str; });
@@ -1457,17 +1495,14 @@ function pdfWordLayout() {
                 parts.push(html);
             });
         }).then(function () {
-            var docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-                'xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">' +
-                '<title>' + pdfEscapeHtml(PDF_STATE.name) + '</title>' +
-                '<style>body{margin:0;font-family:"Microsoft YaHei","SimSun",sans-serif;}</style>' +
-                '</head><body>' + parts.join('') + '</body></html>';
+            var docHtml = pdfWordShell(PDF_STATE.name, pageW, pageH, parts);
             var base = PDF_STATE.name.replace(/\.[^.]*$/, '') || 'pdf';
             // 前置 \ufeff（BOM）让 Word 按 UTF-8 识别中文
             pdfDownloadBlob(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }),
                 base + '_版面还原.doc');
             resultEl.textContent = '✅ 版面还原 Word 已生成并开始下载（' + pages.length +
-                ' 页）。\n说明：按 PDF 内部坐标逐行绝对定位重建版面，保留段落位置/字号/行序，文字可编辑；' +
+                ' 页，耗时 ' + ((Date.now() - startMs) / 1000).toFixed(1) + ' 秒）。\n' +
+                '说明：按 PDF 内部坐标逐行绝对定位重建版面（纸张尺寸取第一页），保留段落位置/字号/行序，文字可编辑；' +
                 '图片、表格线、颜色与原字体无法在浏览器端还原，Word 缺字体时回退系统字体。需要像素级保真请用"图片版"。';
         });
     }).catch(function (err) {
@@ -1484,6 +1519,7 @@ function pdfWordImage() {
     if (!pdfEnsureFile()) return;
     var resultEl = document.getElementById('pdf-text-result');
     resultEl.textContent = '⏳ 渲染页面中…';
+    var startMs = Date.now();
     pdfGetJsDoc().then(function (doc) {
         var pages = [];
         for (var i = 1; i <= doc.numPages; i++) pages.push(i);
@@ -1492,8 +1528,10 @@ function pdfWordImage() {
                 ' 页（本次 ' + pages.length + ' 页），请先用"页面操作-提取"拆分后再转');
         }
         var parts = [];
+        var pageW = 0, pageH = 0;
         return pdfSequence(pages, function (no, idx) {
-            resultEl.textContent = '⏳ 渲染中：第 ' + (idx + 1) + '/' + pages.length + ' 页';
+            var sec = ((Date.now() - startMs) / 1000).toFixed(0);
+            resultEl.textContent = '⏳ 渲染中：第 ' + (idx + 1) + '/' + pages.length + ' 页（已 ' + sec + ' 秒）';
             return doc.getPage(no).then(function (page) {
                 var vp = page.getViewport({ scale: 2 });
                 var canvas = document.createElement('canvas');
@@ -1505,21 +1543,22 @@ function pdfWordImage() {
                 }).promise.then(function () {
                     // scale=2 渲染后换算回 pt 尺寸（÷2）；JPEG 0.9 质量兼顾体积与清晰度
                     var wPt = vp.width / 2, hPt = vp.height / 2;
-                    parts.push('<div style="width:' + wPt.toFixed(1) + 'pt;height:' + hPt.toFixed(1) +
-                        'pt;page-break-after:always;"><img src="' + canvas.toDataURL('image/jpeg', 0.9) +
-                        '" style="width:100%;height:100%;"></div>');
+                    if (no === 1) { pageW = wPt; pageH = hPt; }
+                    // img 用绝对 pt 尺寸（宽 = 页宽、高 = 可用高度），绝不能用百分比：
+                    // Word 的 HTML 引擎对 % 解析不可靠，失败时回退图片原始像素
+                    // （A4@2x = 1190px 宽远超页宽），实测右侧被裁只剩左半
+                    parts.push('<img src="' + canvas.toDataURL('image/jpeg', 0.9) +
+                        '" style="width:' + wPt.toFixed(1) + 'pt;height:' +
+                        Math.max(1, hPt - 2.9).toFixed(1) + 'pt;">');
                 });
             });
         }).then(function () {
-            var docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-                'xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">' +
-                '<title>' + pdfEscapeHtml(PDF_STATE.name) + '</title>' +
-                '<style>body{margin:0;}</style></head><body>' + parts.join('') + '</body></html>';
+            var docHtml = pdfWordShell(PDF_STATE.name, pageW, pageH, parts);
             var base = PDF_STATE.name.replace(/\.[^.]*$/, '') || 'pdf';
             pdfDownloadBlob(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }),
                 base + '_图片版.doc');
             resultEl.textContent = '✅ 图片版 Word 已生成并开始下载（' + pages.length +
-                ' 页，2x 渲染 JPEG 内嵌）。\n说明：每页整图嵌入，版面/图片/表格/配色像素级保真；' +
+                ' 页，2x 渲染 JPEG 内嵌，纸张尺寸取第一页）。\n说明：每页整图嵌入，版面/图片/表格/配色像素级保真；' +
                 '文字不可编辑、不可选中。需要可编辑文字请用"版面还原"。';
         });
     }).catch(function (err) {
