@@ -14,46 +14,58 @@
             <p>离线运行 · 完整GBK支持<br>（23940个GBK字符）</p>
         </div>
         <nav class="sidebar-menu">
-            <button type="button" class="menu-item active" data-page="page-base64hex"><span class="menu-icon">🔄</span><span class="menu-text">Base64 / Hex</span></button>
+            <div class="menu-group">🔐 国密算法</div>
+            <button type="button" class="menu-item" data-page="page-sm2"><span class="menu-icon">🛡️</span><span class="menu-text">SM2 算法</span></button>
+            <button type="button" class="menu-item" data-page="page-sm4"><span class="menu-icon">🔒</span><span class="menu-text">SM4 算法</span></button>
+            <button type="button" class="menu-item" data-page="page-endata"><span class="menu-icon">🔁</span><span class="menu-text">EnDataUtil 兼容</span></button>
+            <div class="menu-group">🔑 通用密码</div>
+            <button type="button" class="menu-item" data-page="page-aes"><span class="menu-icon">🔐</span><span class="menu-text">AES 加解密</span></button>
+            <button type="button" class="menu-item" data-page="page-hash"><span class="menu-icon">🔒</span><span class="menu-text">哈希计算</span></button>
+            <button type="button" class="menu-item" data-page="page-hmac"><span class="menu-icon">🔏</span><span class="menu-text">HMAC 计算</span></button>
+            <div class="menu-group">📜 证书与密钥</div>
+            <button type="button" class="menu-item" data-page="page-rsa"><span class="menu-icon">🔐</span><span class="menu-text">RSA 工具</span></button>
+            <button type="button" class="menu-item" data-page="page-asn1"><span class="menu-icon">🧬</span><span class="menu-text">ASN.1 查看器</span></button>
+            <button type="button" class="menu-item" data-page="page-keytool"><span class="menu-icon">🗝️</span><span class="menu-text">密钥工具</span></button>
+            <button type="button" class="menu-item" data-page="page-cert"><span class="menu-icon">🪪</span><span class="menu-text">证书查看</span></button>
+            <button type="button" class="menu-item" data-page="page-oid"><span class="menu-icon">🧭</span><span class="menu-text">OID 查询</span></button>
+            <button type="button" class="menu-item" data-page="page-jwt"><span class="menu-icon">🔑</span><span class="menu-text">JWT 工具</span></button>
+            <div class="menu-group">🔄 编解码转换</div>
+            <button type="button" class="menu-item" data-page="page-base64hex"><span class="menu-icon">🔄</span><span class="menu-text">Base64 / Hex</span></button>
             <button type="button" class="menu-item" data-page="page-radix"><span class="menu-icon">🔢</span><span class="menu-text">进制转换</span></button>
-            <button type="button" class="menu-item" data-page="page-uuid"><span class="menu-icon">🆔</span><span class="menu-text">UUID 生成</span></button>
             <button type="button" class="menu-item" data-page="page-string"><span class="menu-icon">🔤</span><span class="menu-text">字符串编码</span></button>
             <button type="button" class="menu-item" data-page="page-url"><span class="menu-icon">🔗</span><span class="menu-text">URL 工具</span></button>
             <button type="button" class="menu-item" data-page="page-unicode"><span class="menu-icon">🇺🇳</span><span class="menu-text">Unicode 转换</span></button>
-            <button type="button" class="menu-item" data-page="page-random"><span class="menu-icon">🎲</span><span class="menu-text">随机字节</span></button>
-            <button type="button" class="menu-item" data-page="page-passgen"><span class="menu-icon">🔑</span><span class="menu-text">密码生成</span></button>
-            <button type="button" class="menu-item" data-page="page-hash"><span class="menu-icon">🔒</span><span class="menu-text">哈希计算</span></button>
-            <button type="button" class="menu-item" data-page="page-gmsm"><span class="menu-icon">🛡️</span><span class="menu-text">国密 SM2/SM4</span></button>
-            <button type="button" class="menu-item" data-page="page-hmac"><span class="menu-icon">🔏</span><span class="menu-text">HMAC 计算</span></button>
-            <button type="button" class="menu-item" data-page="page-aes"><span class="menu-icon">🔐</span><span class="menu-text">AES 加解密</span></button>
-            <button type="button" class="menu-item" data-page="page-rsa"><span class="menu-icon">🔐</span><span class="menu-text">RSA 工具</span></button>
-            <button type="button" class="menu-item" data-page="page-asn1"><span class="menu-icon">🧬</span><span class="menu-text">ASN.1 查看器</span></button>
-            <button type="button" class="menu-item" data-page="page-cert"><span class="menu-icon">🪪</span><span class="menu-text">证书查看</span></button>
-            <button type="button" class="menu-item" data-page="page-keytool"><span class="menu-icon">🗝️</span><span class="menu-text">密钥工具</span></button>
-            <button type="button" class="menu-item" data-page="page-oid"><span class="menu-icon">🧭</span><span class="menu-text">OID 查询</span></button>
-            <button type="button" class="menu-item" data-page="page-file"><span class="menu-icon">📁</span><span class="menu-text">文件工具</span></button>
+            <button type="button" class="menu-item" data-page="page-htmlentity"><span class="menu-icon">🏷️</span><span class="menu-text">HTML 实体</span></button>
             <button type="button" class="menu-item" data-page="page-timestamp"><span class="menu-icon">🕐</span><span class="menu-text">时间戳转换</span></button>
-            <button type="button" class="menu-item" data-page="page-jwt"><span class="menu-icon">🔑</span><span class="menu-text">JWT 工具</span></button>
             <button type="button" class="menu-item" data-page="page-ascii"><span class="menu-icon">📋</span><span class="menu-text">ASCII 码表</span></button>
+            <div class="menu-group">📄 文档与图片</div>
+            <button type="button" class="menu-item" data-page="page-pdf"><span class="menu-icon">📕</span><span class="menu-text">PDF 工具</span></button>
+            <button type="button" class="menu-item" data-page="page-scan"><span class="menu-icon">📄</span><span class="menu-text">文档扫描</span></button>
+            <button type="button" class="menu-item" data-page="page-image"><span class="menu-icon">🖼️</span><span class="menu-text">图片 Base64</span></button>
+            <button type="button" class="menu-item" data-page="page-imgcompress"><span class="menu-icon">🗜️</span><span class="menu-text">图片压缩</span></button>
+            <button type="button" class="menu-item" data-page="page-qrcode"><span class="menu-icon">📡</span><span class="menu-text">二维码工具</span></button>
+            <button type="button" class="menu-item" data-page="page-file"><span class="menu-icon">📁</span><span class="menu-text">文件工具</span></button>
+            <div class="menu-group">✏️ 文本处理</div>
             <button type="button" class="menu-item" data-page="page-json"><span class="menu-icon">🗂️</span><span class="menu-text">JSON 工具</span></button>
             <button type="button" class="menu-item" data-page="page-csv"><span class="menu-icon">📋</span><span class="menu-text">JSON ↔ CSV</span></button>
             <button type="button" class="menu-item" data-page="page-regex"><span class="menu-icon">🔁</span><span class="menu-text">正则测试</span></button>
-            <button type="button" class="menu-item" data-page="page-htmlentity"><span class="menu-icon">🏷️</span><span class="menu-text">HTML 实体</span></button>
-            <button type="button" class="menu-item" data-page="page-diff"><span class="menu-icon">📊</span><span class="menu-text">文本 Diff</span></button>
             <button type="button" class="menu-item" data-page="page-textkit"><span class="menu-icon">🧹</span><span class="menu-text">文本处理</span></button>
+            <button type="button" class="menu-item" data-page="page-diff"><span class="menu-icon">📊</span><span class="menu-text">文本 Diff</span></button>
             <button type="button" class="menu-item" data-page="page-sql"><span class="menu-icon">🗄️</span><span class="menu-text">SQL 格式化</span></button>
+            <div class="menu-group">🎲 生成器</div>
+            <button type="button" class="menu-item" data-page="page-passgen"><span class="menu-icon">🔑</span><span class="menu-text">密码生成</span></button>
+            <button type="button" class="menu-item" data-page="page-random"><span class="menu-icon">🎲</span><span class="menu-text">随机字节</span></button>
+            <button type="button" class="menu-item" data-page="page-uuid"><span class="menu-icon">🆔</span><span class="menu-text">UUID 生成</span></button>
+            <div class="menu-group">🌐 网络与运维</div>
             <button type="button" class="menu-item" data-page="page-ipcalc"><span class="menu-icon">🌐</span><span class="menu-text">IP 子网计算</span></button>
             <button type="button" class="menu-item" data-page="page-cron"><span class="menu-icon">⏰</span><span class="menu-text">Cron 解析</span></button>
             <button type="button" class="menu-item" data-page="page-http"><span class="menu-icon">📡</span><span class="menu-text">HTTP / MIME 速查</span></button>
-            <button type="button" class="menu-item" data-page="page-image"><span class="menu-icon">🖼️</span><span class="menu-text">图片 Base64</span></button>
-            <button type="button" class="menu-item" data-page="page-imgcompress"><span class="menu-icon">🗜️</span><span class="menu-text">图片压缩</span></button>
-            <button type="button" class="menu-item" data-page="page-scan"><span class="menu-icon">📄</span><span class="menu-text">文档扫描</span></button>
-            <button type="button" class="menu-item" data-page="page-pdf"><span class="menu-icon">📕</span><span class="menu-text">PDF 工具</span></button>
+            <div class="menu-group">🧮 生活计算</div>
             <button type="button" class="menu-item" data-page="page-age"><span class="menu-icon">🎂</span><span class="menu-text">年龄计算</span></button>
-            <button type="button" class="menu-item" data-page="page-qrcode"><span class="menu-icon">📡</span><span class="menu-text">二维码工具</span></button>
+            <button type="button" class="menu-item" data-page="page-rmb"><span class="menu-icon">💴</span><span class="menu-text">人民币大小写</span></button>
+            <div class="menu-group">☁️ 联网服务</div>
             <button type="button" class="menu-item" data-page="page-github"><span class="menu-icon">🔥</span><span class="menu-text">GitHub 热榜</span></button>
             <button type="button" class="menu-item" data-page="page-translate"><span class="menu-icon">🌐</span><span class="menu-text">文本翻译</span></button>
-            <button type="button" class="menu-item" data-page="page-rmb"><span class="menu-icon">💴</span><span class="menu-text">人民币大小写</span></button>
         </nav>
     </aside>
 
@@ -430,7 +442,8 @@
             </div>
 
             <!-- 国密 SM2/SM4：SM4 加解密 / SM2 密钥与加解密 / SM2 签名验签（sm-crypto 0.3.2 本地化） -->
-            <div id="page-gmsm" class="page">
+            <!-- SM4 算法页：自原"国密 SM2/SM4"页按功能拆分（元素 id/函数名不变，gmsm.js 共享加载） -->
+            <div id="page-sm4" class="page">
                 <!-- Section 1：SM4 加解密（ECB/CBC × PKCS7/无填充，多输入输出格式） -->
                 <div class="section">
                     <h2>🛡️ SM4 加解密</h2>
@@ -495,6 +508,10 @@
                     </div>
                 </div>
 
+            </div>
+
+            <!-- SM2 算法页：密钥与加解密 / 签名验签 / 密文格式互转 / 私钥转 PKCS#8（自原页拆分，gmsm.js 共享） -->
+            <div id="page-sm2" class="page">
                 <!-- Section 2：SM2 密钥对生成 / PEM 提取 / 加解密 -->
                 <div class="section">
                     <h2>🔑 SM2 密钥与加解密</h2>
@@ -557,6 +574,7 @@
                     <p class="tool-hint">💡 加密使用公钥、解密使用私钥；密文不含 04 前缀；加密 / 解密的"密文排布"选项必须一致。</p>
                 </div>
 
+
                 <!-- Section 3：SM2 签名 / 验签（复用 Section 2 的私钥 / 公钥框） -->
                 <div class="section">
                     <h2>✍️ SM2 签名 / 验签</h2>
@@ -595,34 +613,6 @@
                     <p class="tool-hint">💡 签名 / 验签双方须使用一致的 SM3 预处理、DER 编码与 UserId 设置；SM3 预处理(ZA) = 国标 GM/T 0009 规范签名（对 ZA||M 做 SM3），选"否"则直接对消息做 SM3。</p>
                 </div>
 
-                <!-- Section 4：EnDataUtil.dll 格式兼容（SM4EnData/SM4DeData 封装格式互通） -->
-                <div class="section">
-                    <h2>🔁 EnDataUtil 格式兼容</h2>
-                    <!-- 封装口径（自 EnDataUtil.dll 源码 enDataUtil.cpp 复刻）：
-                         加密 = SM4-ECB/PKCS7，密钥由固定 35 字节 yKey 经 SM3→对折→取反→MD5→对折→SM3→MD5
-                         派生并与 8 字节随机数逐字节异或；输出 = 大写Hex密文 + 16字符随机数Hex串（拼接在末尾） -->
-                    <div class="encoding-selector">
-                        <label style="margin-right: 12px; font-weight: bold; color: #333;">方向：</label>
-                        <label><input type="radio" name="gm-compat-mode" value="enc" checked><span>加密（明文 → 兼容密文）</span></label>
-                        <label><input type="radio" name="gm-compat-mode" value="dec"><span>解密（兼容密文 → 明文）</span></label>
-                    </div>
-                    <div class="input-group">
-                        <label id="gm-compat-input-label">明文（UTF-8 文本）</label>
-                        <textarea id="gm-compat-input" placeholder="加密：输入任意 UTF-8 文本；解密：粘贴 EnDataUtil 输出的 Hex 串（密文 Hex 后拼 16 字符随机数，如 B9F2EF55...52941FF1C11D798C）"></textarea>
-                    </div>
-                    <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="gmCompatRun()">执行</button>
-                        <button type="button" class="btn btn-secondary" onclick="gmCompatClear()">清空</button>
-                    </div>
-                    <div class="input-group">
-                        <label>结果</label>
-                        <div class="result-container">
-                            <div class="result-area" id="gm-compat-result"></div>
-                            <button class="copy-btn" onclick="copyToClipboard('gm-compat-result')">复制</button>
-                        </div>
-                    </div>
-                    <p class="tool-hint">💡 此页签与 EnDataUtil.dll（SM4EnData / SM4DeData）完全互通：解密可打开 testEnDataUtil.exe 加密的任意输出（如样例 Aa123456 ↔ B9F2EF55...，以及打包数据中的私钥段）；加密输出可被该 DLL 直接解密。已逐字节对拍验证。</p>
-                </div>
 
                 <!-- Section 5：SM2 密文格式互转（裸 C1C3C2 / C1C2C3 ↔ DER，GM/T 0010 SM2Cipher） -->
                 <div class="section">
@@ -658,6 +648,7 @@
                     <p class="tool-hint">💡 裸密文不含 04 前缀（C1 为 x||y 两个 32 字节坐标）；DER 结构为 SEQUENCE { INTEGER x, INTEGER y, OCTET STRING hash(32B), OCTET STRING cipherText }，坐标按 DER INTEGER 规则去前导零、最高位为 1 时补 0x00。输出统一为大写 Hex。</p>
                 </div>
 
+
                 <!-- Section 6：SM2 私钥 → PKCS#8 PEM 生成（与 Section 2 的"从 PEM 提取"互逆） -->
                 <div class="section">
                     <h2>🔑 SM2 私钥转 PKCS#8 PEM</h2>
@@ -688,6 +679,41 @@
                     <p class="tool-hint">💡 结构为 RFC 5958 PrivateKeyInfo：SEQUENCE { INTEGER 1, OCTET STRING(32) 私钥, [0] SM2 曲线 OID 1.2.156.10197.1.301, [1] 公钥 BIT STRING（可选） }。自测锚点：私钥 cec3bd2d... 生成的 DER 前缀应为 30770201010420。</p>
                 </div>
             </div>
+            </div>
+
+            <!-- EnDataUtil 兼容页：SM4EnData/SM4DeData 封装格式互通（自原页拆分，gmsm.js 共享） -->
+            <div id="page-endata" class="page">
+                <!-- Section 4：EnDataUtil.dll 格式兼容（SM4EnData/SM4DeData 封装格式互通） -->
+                <div class="section">
+                    <h2>🔁 EnDataUtil 格式兼容</h2>
+                    <!-- 封装口径（自 EnDataUtil.dll 源码 enDataUtil.cpp 复刻）：
+                         加密 = SM4-ECB/PKCS7，密钥由固定 35 字节 yKey 经 SM3→对折→取反→MD5→对折→SM3→MD5
+                         派生并与 8 字节随机数逐字节异或；输出 = 大写Hex密文 + 16字符随机数Hex串（拼接在末尾） -->
+                    <div class="encoding-selector">
+                        <label style="margin-right: 12px; font-weight: bold; color: #333;">方向：</label>
+                        <label><input type="radio" name="gm-compat-mode" value="enc" checked><span>加密（明文 → 兼容密文）</span></label>
+                        <label><input type="radio" name="gm-compat-mode" value="dec"><span>解密（兼容密文 → 明文）</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label id="gm-compat-input-label">明文（UTF-8 文本）</label>
+                        <textarea id="gm-compat-input" placeholder="加密：输入任意 UTF-8 文本；解密：粘贴 EnDataUtil 输出的 Hex 串（密文 Hex 后拼 16 字符随机数，如 B9F2EF55...52941FF1C11D798C）"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="gmCompatRun()">执行</button>
+                        <button type="button" class="btn btn-secondary" onclick="gmCompatClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果</label>
+                        <div class="result-container">
+                            <div class="result-area" id="gm-compat-result"></div>
+                            <button class="copy-btn" onclick="copyToClipboard('gm-compat-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 此页签与 EnDataUtil.dll（SM4EnData / SM4DeData）完全互通：解密可打开 testEnDataUtil.exe 加密的任意输出（如样例 Aa123456 ↔ B9F2EF55...，以及打包数据中的私钥段）；加密输出可被该 DLL 直接解密。已逐字节对拍验证。</p>
+                </div>
+
+            </div>
+
 
             <!-- HMAC 计算：Web Crypto 标准路径，一次算出 HMAC-SHA1/SHA-256/SHA-384/SHA-512 四种摘要 -->
             <div id="page-hmac" class="page">

@@ -2035,3 +2035,28 @@ h3.pdfcmp-title {
     color: #868e96;
     line-height: 1.2;
 }
+
+/* ---------------- 侧栏菜单分组标题（分类重组，参照密码工具箱专业分类体系） ---------------- */
+.menu-group {
+    padding: 14px 16px 6px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    user-select: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* 首个分组标题不显示上分隔线 */
+.sidebar-menu .menu-group:first-child {
+    border-top: none;
+    padding-top: 8px;
+}
+
+/* 窄屏响应式：侧栏变横向换行布局时分组标题隐藏（横排无分组语义，保持简洁） */
+@media (max-width: 768px) {
+    .menu-group {
+        display: none;
+    }
+}
