@@ -22,9 +22,9 @@ body {
 
 /* ===================== 侧边栏 ===================== */
 .sidebar {
-    width: 210px;
+    width: 232px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #2f2c5f 0%, #1e1b3c 100%);
+    background: linear-gradient(180deg, #2b2856 0%, #191634 100%);
     color: white;
     display: flex;
     flex-direction: column;
@@ -58,33 +58,45 @@ body {
     padding: 0 10px;
 }
 
+/* ---- 菜单项：子分组内的功能项（激活态 = 左竖条 + 淡底，不再满底渐变） ---- */
 .menu-item {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
-    padding: 10px 12px;
+    padding: 8px 12px 8px 16px;
     border: none;
-    border-radius: 6px;
+    border-radius: 0 6px 6px 0;
     background: transparent;
     color: rgba(255, 255, 255, 0.72);
     font-family: inherit;
     font-size: 13.5px;
     text-align: left;
     cursor: pointer;
-    transition: all 0.25s;
+    transition: background 0.2s, color 0.2s;
+    position: relative;
 }
 
 .menu-item:hover {
-    background: rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.07);
     color: #ffffff;
 }
 
 .menu-item.active {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.22) 0%, rgba(102, 126, 234, 0.05) 100%);
     color: #ffffff;
     font-weight: 600;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.55);
+}
+
+.menu-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #8ba2f3 0%, #667eea 100%);
 }
 
 .menu-icon {
@@ -2054,73 +2066,119 @@ h3.pdfcmp-title {
     padding-top: 8px;
 }
 
-/* 窄屏响应式：侧栏变横向换行布局时分组标题隐藏（横排无分组语义，保持简洁） */
-@media (max-width: 768px) {
-    .menu-group {
-        display: none;
-    }
-}
 
 
-/* ---------------- 侧栏折叠菜单（密码工具箱一级分组 + 子分组两层折叠） ---------------- */
-.menu-sec-head, .menu-sub-head {
+
+/* ===================== 侧栏菜单 · 分层折叠设计（2026-12 重写） =====================
+   三级层级：一级组头（menu-sec-head，14px 粗白 + chevron）→ 子分组头（menu-sub-head，
+   11px 主题紫淡字 + 宽字距）→ 功能项（menu-item，激活态左竖条 + 渐变淡底）。
+   密码工具箱（pkitool）是全侧栏唯一强调组：标题左侧渐变徽条 + 更亮的文字。 */
+
+/* 一级组头 */
+.menu-sec-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 9px 12px 7px;
+    margin-top: 10px;
+    padding: 7px 14px 5px;
     border: none;
     background: transparent;
-    color: #cbd5e1;
+    color: #eef2f8;
     font-family: inherit;
-    font-size: 11.5px;
-    font-weight: bold;
-    letter-spacing: 1px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
     text-align: left;
     cursor: pointer;
     user-select: none;
     transition: color 0.2s;
 }
 
-.menu-sub-head {
-    font-size: 11px;
-    letter-spacing: 0.5px;
-    padding: 6px 10px 5px 8px;
-    color: #a8b6c8;
+.menu-sec-head:hover { color: #ffffff; }
+
+/* 密码工具箱：全侧栏唯一强调组（渐变徽条 + 渐变文字） */
+.menu-sec[data-key="pkitool"] > .menu-sec-head {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.16) 0%, transparent 85%);
+    border-left: 3px solid transparent;
+    border-image: linear-gradient(180deg, #8ba2f3, #667eea) 1;
+    padding-left: 11px;
+    color: #ffffff;
 }
 
-.menu-sec-head:hover, .menu-sub-head:hover { color: #ffffff; }
+.menu-sec[data-key="pkitool"] > .menu-sec-head .menu-sec-title {
+    background: linear-gradient(90deg, #a5b8f7 0%, #c3a8ee 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
 
+.menu-sec:not(.folded) + .menu-sec .menu-sec-head,
+.menu-sec .menu-sec-head { border-top: none; }
+
+.menu-sec { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.menu-sec:first-child { border-top: none; }
+
+/* chevron：右缘小三角，折叠态转回水平 */
 .menu-chev {
     width: 0;
     height: 0;
     border-left: 5px solid currentColor;
     border-top: 4px solid transparent;
     border-bottom: 4px solid transparent;
-    transition: transform 0.2s;
+    opacity: 0.65;
+    transition: transform 0.22s ease;
 }
 
 .menu-sec.folded > .menu-sec-head .menu-chev,
 .menu-sub.folded > .menu-sub-head .menu-chev {
-    transform: rotate(0deg);
+    transform: rotate(-90deg);
 }
 
-.menu-sec > .menu-sec-head .menu-chev,
-.menu-sub > .menu-sub-head .menu-chev {
+.menu-sec:not(.folded) > .menu-sec-head .menu-chev,
+.menu-sub:not(.folded) > .menu-sub-head .menu-chev {
     transform: rotate(90deg);
 }
 
 .menu-sec.folded > .menu-sec-body,
 .menu-sub.folded > .menu-sub-body { display: none; }
 
-/* 密码工具箱一级组强调：标题色略亮、子组缩进 */
-.menu-sec[data-key="pkitool"] > .menu-sec-head { color: #e2e8f0; }
-.menu-sub { margin-left: 6px; }
+/* 子分组头 */
+.menu-sub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 7px 12px 5px 20px;
+    border: none;
+    background: transparent;
+    color: rgba(165, 184, 247, 0.85);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+}
 
-/* 窄屏横排：折叠语义失效，全部展开显示 */
+.menu-sub-head:hover { color: rgba(198, 210, 250, 1); }
+
+/* 子分组下的功能项：缩进对齐子分组文字 */
+.menu-sub .menu-item { padding-left: 26px; }
+
+/* 无子分组直接挂功能项的一级组（编解码转换等）：项缩进对齐组头 */
+.menu-sec > .menu-sec-body > .menu-item { padding-left: 16px; }
+
+/* 密码工具箱子分组内的项：更深缩进 */
+.menu-sec[data-key="pkitool"] .menu-sub .menu-item { padding-left: 32px; }
+
+.menu-sec-body, .menu-sub-body { display: block; }
+
+/* 窄屏横排：折叠失效全展开（display:contents 让 body 不打断 flex wrap） */
 @media (max-width: 768px) {
     .menu-sec-head, .menu-sub-head { display: none; }
-    .menu-sec.folded > .menu-sec-body,
-    .menu-sub.folded > .menu-sub-body { display: contents; }
     .menu-sec-body, .menu-sub-body { display: contents; }
+    .menu-sec { border-top: none; }
 }

@@ -31,6 +31,9 @@
                 <button type="button" class="menu-item" data-page="page-aes"><span class="menu-icon">🔐</span><span class="menu-text">AES 加解密</span></button>
                 <button type="button" class="menu-item" data-page="page-hash"><span class="menu-icon">🔒</span><span class="menu-text">哈希计算</span></button>
                 <button type="button" class="menu-item" data-page="page-hmac"><span class="menu-icon">🔏</span><span class="menu-text">HMAC 计算</span></button>
+                <button type="button" class="menu-item" data-page="page-gcm"><span class="menu-icon">🛡️</span><span class="menu-text">AES-GCM 加密</span></button>
+                <button type="button" class="menu-item" data-page="page-kdf"><span class="menu-icon">🔑</span><span class="menu-text">密钥派生</span></button>
+                <button type="button" class="menu-item" data-page="page-padding"><span class="menu-icon">🧩</span><span class="menu-text">数据填充</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="cert">
@@ -42,6 +45,19 @@
                 <button type="button" class="menu-item" data-page="page-cert"><span class="menu-icon">🪪</span><span class="menu-text">证书查看</span></button>
                 <button type="button" class="menu-item" data-page="page-oid"><span class="menu-icon">🧭</span><span class="menu-text">OID 查询</span></button>
                 <button type="button" class="menu-item" data-page="page-jwt"><span class="menu-icon">🔑</span><span class="menu-text">JWT 工具</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="asym2">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">非对称扩展</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+                <button type="button" class="menu-item" data-page="page-ecdsa"><span class="menu-icon">✍️</span><span class="menu-text">ECDSA 签名验签</span></button>
+                <button type="button" class="menu-item" data-page="page-ecdh"><span class="menu-icon">🤝</span><span class="menu-text">ECDH 密钥协商</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="proto">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">协议与报文</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+                <button type="button" class="menu-item" data-page="page-apdu"><span class="menu-icon">💳</span><span class="menu-text">APDU 解析</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="ops">
@@ -3049,6 +3065,285 @@
                 </div>
             </div>
 
+
+            <!-- ===================== 密码工具箱 · 第二批（KDF / ECDSA / ECDH / GCM / 填充 / APDU） ===================== -->
+
+            <!-- 密钥派生：PBKDF2 / HKDF / SM3-KDF / TLS 1.2 PRF -->
+            <div id="page-kdf" class="page">
+                <div class="section">
+                    <h2>🔑 密钥派生（KDF）</h2>
+
+                    <div class="input-group">
+                        <label>① PBKDF2（口令 + 盐 + 迭代 → 位串；口令按 UTF-8，盐为 Hex）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">口令</label><input type="text" id="kdf-pb-pass" placeholder="如 My$ecret" autocomplete="off" style="width:170px;">
+                            <label class="param">盐(Hex)</label><input type="text" id="kdf-pb-salt" value="a1b2c3d4" autocomplete="off" style="width:150px;">
+                            <label class="param">迭代</label><input type="number" id="kdf-pb-iters" value="10000" min="1" step="1" style="width:90px;">
+                            <label class="param">位数</label><input type="number" id="kdf-pb-bits" value="256" min="8" step="8" style="width:80px;">
+                        </div>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
+                            <label><input type="radio" name="kdf-pb-alg" value="sha256" checked><span>SHA-256</span></label>
+                            <label><input type="radio" name="kdf-pb-alg" value="sha384"><span>SHA-384</span></label>
+                            <label><input type="radio" name="kdf-pb-alg" value="sha512"><span>SHA-512</span></label>
+                            <button type="button" class="btn btn-primary" style="margin-left:16px;" onclick="kdfPbkdf2Run()">派生</button>
+                        </div>
+                        <div class="result-container" style="margin-top:6px;">
+                            <div class="result-area" id="kdf-pb-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('kdf-pb-result')">复制</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>② HKDF（提取-展开：IKM + 盐 + info → 位串；均为 Hex，info 可空）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">IKM</label><input type="text" id="kdf-hk-ikm" placeholder="输入密钥材料" autocomplete="off" style="width:170px;">
+                            <label class="param">盐(Hex)</label><input type="text" id="kdf-hk-salt" placeholder="可空" autocomplete="off" style="width:150px;">
+                            <label class="param">info</label><input type="text" id="kdf-hk-info" placeholder="可空" autocomplete="off" style="width:150px;">
+                            <label class="param">位数</label><input type="number" id="kdf-hk-bits" value="256" min="8" step="8" style="width:80px;">
+                        </div>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
+                            <label><input type="radio" name="kdf-hk-alg" value="sha256" checked><span>SHA-256</span></label>
+                            <label><input type="radio" name="kdf-hk-alg" value="sha384"><span>SHA-384</span></label>
+                            <label><input type="radio" name="kdf-hk-alg" value="sha512"><span>SHA-512</span></label>
+                            <button type="button" class="btn btn-primary" style="margin-left:16px;" onclick="kdfHkdfRun()">派生</button>
+                        </div>
+                        <div class="result-container" style="margin-top:6px;">
+                            <div class="result-area" id="kdf-hk-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('kdf-hk-result')">复制</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>③ SM3-KDF（GB/T 32918 密钥派生：Z || ct 计数器迭代，ct 自 1 起大端 4 字节；Z 为 Hex）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">Z(Hex)</label><input type="text" id="kdf-sm-z" placeholder="共享密钥材料" autocomplete="off" style="width:280px;">
+                            <label class="param">位数</label><input type="number" id="kdf-sm-bits" value="128" min="8" step="8" style="width:80px;">
+                            <button type="button" class="btn btn-primary" style="margin-left:16px;" onclick="kdfSm3Run()">派生</button>
+                        </div>
+                        <div class="result-container" style="margin-top:6px;">
+                            <div class="result-area" id="kdf-sm-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('kdf-sm-result')">复制</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>④ TLS 1.2 PRF（RFC 5246：secret + label + seed → HMAC 迭代位串；secret/seed 为 Hex，label 为文本）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">secret</label><input type="text" id="kdf-prf-secret" placeholder="Hex" autocomplete="off" style="width:150px;">
+                            <label class="param">label</label><input type="text" id="kdf-prf-label" value="key expansion" autocomplete="off" style="width:150px;">
+                            <label class="param">seed</label><input type="text" id="kdf-prf-seed" placeholder="Hex" autocomplete="off" style="width:150px;">
+                            <label class="param">位数</label><input type="number" id="kdf-prf-bits" value="256" min="8" step="8" style="width:80px;">
+                        </div>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
+                            <label><input type="radio" name="kdf-prf-alg" value="sha256" checked><span>SHA-256</span></label>
+                            <label><input type="radio" name="kdf-prf-alg" value="sha384"><span>SHA-384</span></label>
+                            <button type="button" class="btn btn-primary" style="margin-left:16px;" onclick="kdfPrfRun()">派生</button>
+                        </div>
+                        <div class="result-container" style="margin-top:6px;">
+                            <div class="result-area" id="kdf-prf-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('kdf-prf-result')">复制</button>
+                        </div>
+                    </div>
+
+                    <p class="tool-hint">💡 PBKDF2 为口令存储/密钥拉伸标准；HKDF 为 TLS 1.3 与现代协议的主流提取-展开 KDF；SM3-KDF 是国密密钥协商（GB/T 32918）的派生口径；TLS 1.2 PRF 用于 TLS 会话密钥推导。全部本地计算。</p>
+                </div>
+            </div>
+
+            <!-- ECDSA 签名验签（Web Crypto P-256/P-384，P1363 裸签名） -->
+            <div id="page-ecdsa" class="page">
+                <div class="section">
+                    <h2>✍️ ECDSA 签名 / 验签</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">曲线：</label>
+                        <label><input type="radio" name="ec-curve" value="p256" checked><span>P-256</span></label>
+                        <label><input type="radio" name="ec-curve" value="p384"><span>P-384</span></label>
+                        <label style="margin-left: 16px; font-weight: bold; color: #333;">哈希：</label>
+                        <label><input type="radio" name="ec-hash" value="sha256" checked><span>SHA-256</span></label>
+                        <label><input type="radio" name="ec-hash" value="sha384"><span>SHA-384</span></label>
+                        <label><input type="radio" name="ec-hash" value="sha512"><span>SHA-512</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="ecGenPair()">生成密钥对</button>
+                    </div>
+                    <div class="input-group">
+                        <label>私钥 d / 公钥 x、y（Hex，生成后自动填充；也可粘贴外部密钥后签名/验签）</label>
+                        <div id="ec-priv-hex" class="result-area" style="font-family:Consolas,monospace;min-height:18px;"></div>
+                        <div id="ec-pub-hex" class="result-area" style="font-family:Consolas,monospace;min-height:18px;"></div>
+                        <div class="pdf-param-row" style="margin-top:6px;">
+                            <label class="param">d</label><input type="text" id="ec-d-in" placeholder="外部私钥 d（可选）" autocomplete="off">
+                            <label class="param">x</label><input type="text" id="ec-x-in" placeholder="公钥 x（可选）" autocomplete="off">
+                            <label class="param">y</label><input type="text" id="ec-y-in" placeholder="公钥 y（可选）" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>消息（UTF-8）</label>
+                        <textarea id="ec-msg" placeholder="待签名消息"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="ecSign()">签名</button>
+                        <button type="button" class="btn btn-secondary" onclick="ecVerify()">验签</button>
+                    </div>
+                    <div class="input-group">
+                        <label>签名（P1363 裸格式 r||s，Hex）</label>
+                        <textarea id="ec-sig-in" placeholder="签名后自动填充；验签可粘贴外部签名"></textarea>
+                        <div class="result-container" style="margin-top:6px;">
+                            <div class="result-area" id="ec-sig-result"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>验签结果</label>
+                        <div class="result-area" id="ec-verify-result" style="font-size:16px;font-weight:bold;"></div>
+                    </div>
+                    <p class="tool-hint">💡 Web Crypto 原生 ECDSA（P-256/P-384），签名输出为 IEEE P1363 裸格式（r‖s 定长拼接）；外部 DER 格式签名需先转裸格式（ASN.1 查看器可辅助拆 r/s）。密钥全程浏览器内生成，不上传。</p>
+                </div>
+            </div>
+
+            <!-- ECDH 密钥协商（双栏互证） -->
+            <div id="page-ecdh" class="page">
+                <div class="section">
+                    <h2>🤝 ECDH 密钥协商</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">曲线：</label>
+                        <label><input type="radio" name="ecdh-curve" value="p256" checked><span>P-256</span></label>
+                        <label><input type="radio" name="ecdh-curve" value="p384"><span>P-384</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="ecdhRunBoth()">生成双方密钥对并协商</button>
+                    </div>
+                    <div class="input-group">
+                        <label>A 方</label>
+                        <div class="pdf-param-row">
+                            <label class="param">d</label><input type="text" id="ecdh-a-d" placeholder="自动生成" autocomplete="off" readonly style="background:#f8f9fa;">
+                        </div>
+                        <div class="pdf-param-row">
+                            <label class="param">x</label><input type="text" id="ecdh-a-x" placeholder="自动生成" autocomplete="off">
+                            <label class="param">y</label><input type="text" id="ecdh-a-y" placeholder="自动生成" autocomplete="off">
+                        </div>
+                        <div class="result-area" id="ecdh-a-result" style="font-family:Consolas,monospace;min-height:18px;"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>B 方</label>
+                        <div class="pdf-param-row">
+                            <label class="param">d</label><input type="text" id="ecdh-b-d" placeholder="自动生成" autocomplete="off" readonly style="background:#f8f9fa;">
+                        </div>
+                        <div class="pdf-param-row">
+                            <label class="param">x</label><input type="text" id="ecdh-b-x" placeholder="自动生成" autocomplete="off">
+                            <label class="param">y</label><input type="text" id="ecdh-b-y" placeholder="自动生成" autocomplete="off">
+                        </div>
+                        <div class="result-area" id="ecdh-b-result" style="font-family:Consolas,monospace;min-height:18px;"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>一致性判定（同一共享密钥 = 协商成功的证明）</label>
+                        <div class="result-area" id="ecdh-consistency" style="font-size:15px;font-weight:bold;"></div>
+                    </div>
+                    <p class="tool-hint">💡 ECDH 是 TLS/ECDHE 与 SM2 密钥协商（GB/T 32918）的数学基础：双方各自用自己的私钥与对方公钥计算，得到的共享密钥必然一致，且私钥不泄露的前提下第三方无法算出。可手动替换某一侧 x/y 观察协商失败。</p>
+                </div>
+            </div>
+
+            <!-- AES-GCM 可鉴别加密 -->
+            <div id="page-gcm" class="page">
+                <div class="section">
+                    <h2>🛡️ AES-GCM 可鉴别加密</h2>
+                    <div class="input-group">
+                        <label>密钥（Hex，16/24/32 字节；推荐 32）</label>
+                        <div class="pdf-param-row">
+                            <input type="text" id="gcm-key" placeholder="点击右侧生成" autocomplete="off">
+                            <button type="button" class="btn btn-secondary" onclick="gcmGenKey()">生成密钥</button>
+                            <button type="button" class="btn btn-secondary" onclick="gcmGenIv()">生成 IV</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>IV（Hex，推荐 12 字节随机；同一密钥下 IV 绝不可重复）</label>
+                        <input type="text" id="gcm-iv" placeholder="点击上方"生成 IV"" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>AAD 附加鉴别数据（Hex，可选；参与完整性校验但不进入密文）</label>
+                        <input type="text" id="gcm-aad" placeholder="如报文头 0a0b0c" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>明文（UTF-8）</label>
+                        <textarea id="gcm-pt" placeholder="待加密内容"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="gcmEncrypt()">加密</button>
+                        <button type="button" class="btn btn-secondary" onclick="gcmDecrypt()">解密</button>
+                    </div>
+                    <div class="input-group">
+                        <label>密文 + Tag（Hex，Tag 128 位附加在尾部；解密时整段粘入下方）</label>
+                        <textarea id="gcm-ct" placeholder="加密后自动填充；解密粘入密文+Tag"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>结果</label>
+                        <div class="result-area" id="gcm-result" style="font-family:Consolas,monospace;min-height:20px;word-break:break-all;"></div>
+                    </div>
+                    <p class="tool-hint">💡 GCM = 加密 + 完整性鉴别一体（AEAD）：解密时密文/Tag/IV/AAD 任一被篡改都会失败——这也是"密钥流复用/IV 重用攻击"的靶点（同密钥重复 IV 会泄露 XOR 关系）。Tag 128 位；其余长度（96~104/112/120/104 位等）在 Web Crypto 受限。</p>
+                </div>
+            </div>
+
+            <!-- 数据填充：PKCS#7 / X9.23 / ISO 10126 / ISO 7816-4 -->
+            <div id="page-padding" class="page">
+                <div class="section">
+                    <h2>🧩 数据填充</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">模式：</label>
+                        <label><input type="radio" name="pad-mode" value="add" checked><span>加填充</span></label>
+                        <label><input type="radio" name="pad-mode" value="strip"><span>去填充（带校验）</span></label>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">块大小：</label>
+                        <label><input type="radio" name="pad-bs" value="16" checked><span>16（AES/SM4）</span></label>
+                        <label><input type="radio" name="pad-bs" value="8"><span>8（DES/SM1）</span></label>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">方案：</label>
+                        <label><input type="radio" name="pad-scheme" value="pkcs7" checked><span>PKCS#7</span></label>
+                        <label><input type="radio" name="pad-scheme" value="x923"><span>ANSI X9.23</span></label>
+                        <label><input type="radio" name="pad-scheme" value="iso10126"><span>ISO 10126</span></label>
+                        <label><input type="radio" name="pad-scheme" value="iso7816"><span>ISO 7816-4</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>数据（Hex；加填=原文，去填=已填充数据）</label>
+                        <textarea id="pad-input" placeholder="如 112233445566778899"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="padRun()">执行</button>
+                        <button type="button" class="btn btn-secondary" onclick="padFillExample()">示例数据</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pad-result" style="font-family:Consolas,monospace;min-height:20px;word-break:break-all;"></div>
+                            <button class="copy-btn" onclick="appCopyById('pad-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 PKCS#7：补 N 个值 N 的字节（AES/SM4 标准口径）；X9.23：补零尾长度；ISO 10126：随机字节尾长度（该方案已被 ISO 撤回，仅兼容用）；ISO 7816-4：0x80 + 零（智能卡报文）。PKCS#7 恰好对齐时补一整块（本工具口径，解密端约定一致即可）。</p>
+                </div>
+            </div>
+
+            <!-- APDU 报文解析 -->
+            <div id="page-apdu" class="page">
+                <div class="section">
+                    <h2>💳 APDU 报文解析</h2>
+                    <div class="input-group">
+                        <label>命令 APDU（Hex：CLA INS P1 P2 [Lc Data] [Le]）或响应（…[Data] SW1SW2）</label>
+                        <textarea id="apdu-in" placeholder="如 00A40400083150415441414141（SELECT）或响应尾部 9000"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="apduParse()">解析</button>
+                        <button type="button" class="btn btn-secondary" onclick="apduFillExample('00A40400083150415441414141')">示例：SELECT</button>
+                        <button type="button" class="btn btn-secondary" onclick="apduFillExample('002000000124F2')">示例：VERIFY PIN</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解析结果</label>
+                        <div class="result-area" id="apdu-out" style="min-height:60px;">输入 APDU Hex 后点击解析</div>
+                    </div>
+                    <p class="tool-hint">💡 ISO 7816-4 口径：命令头 4 字节（CLA INS P1 P2）+ 可选 Lc/Data + 可选 Le；短长度 Lc/Le 各 1 字节（≤255），扩展长度以 00 开头 3 字节。SW 常见释义内置（9000/61XX/6A82/6982 等 30+ 条），命中即显示。密评 UKey/COS 测试报文排查利器。</p>
+                </div>
+            </div>
+
     </main>
 
     <div class="notification" id="notification">已复制到剪贴板</div>
@@ -3130,6 +3425,13 @@
     <script src="js/scan.js"></script>
     <!-- PDF 工具页脚本（信息预览/转图片/提取文本/页面操作/合并拆分/去水印） -->
     <script src="js/pdftool.js"></script>
+    <!-- 密码工具箱第二批：KDF/ECDSA/ECDH/GCM/填充/APDU（Web Crypto + sm-crypto + 规则解析） -->
+    <script src="js/kdf.js"></script>
+    <script src="js/ecdsa.js"></script>
+    <script src="js/ecdh.js"></script>
+    <script src="js/gcm.js"></script>
+    <script src="js/padding.js"></script>
+    <script src="js/apdu.js"></script>
     <!-- 密码工具箱·运算工具页脚本（大数/取模/异或/字节逆序/移位，BigInt 纯本地计算） -->
     <script src="js/mathops.js"></script>
 </body>
