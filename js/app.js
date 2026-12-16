@@ -1169,3 +1169,65 @@ document.addEventListener('DOMContentLoaded', function() {
     // 初始化显示状态
     toggleHashEncodingSelector();
 });
+
+
+// 侧栏折叠菜单：点击组头切换折叠态，状态持久化到 localStorage（key=组 data-key）。
+// 组头不携带 data-page，不影响 switchPage 的 .menu-item 绑定
+(function () {
+    var FOLD_KEY = 'menu-fold-state';
+
+    function loadFold() {
+        try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch (e) { return {}; }
+    }
+
+    function saveFold(st) {
+        try { localStorage.setItem(FOLD_KEY, JSON.stringify(st)); } catch (e) { /* 隐私模式忽略 */ }
+    }
+
+    function applyFold() {
+        var st = loadFold();
+        document.querySelectorAll('.menu-sec, .menu-sub').forEach(function (sec) {
+            sec.classList.toggle('folded', !!st[sec.getAttribute('data-key')]);
+        });
+    }
+
+    function bindFold() {
+        document.querySelectorAll('.menu-sec-head, .menu-sub-head').forEach(function (head) {
+            head.addEventListener('click', function () {
+                var sec = head.parentElement;
+                sec.classList.toggle('folded');
+                var st = loadFold();
+                st[sec.getAttribute('data-key')] = sec.classList.contains('folded');
+                saveFold(st);
+            });
+        });
+        applyFold();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindFold);
+    } else {
+        bindFold();
+    }
+})();
+
+// 按 id 复制结果区文本（运算工具页复制按钮共用；clipboard API 优先，execCommand 兜底）
+function appCopyById(elId) {
+    var el = document.getElementById(elId);
+    if (!el || !el.textContent) return;
+    var done = function () { showNotification('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.textContent).then(done, function () { appCopyFallback(el, done); });
+    } else {
+        appCopyFallback(el, done);
+    }
+}
+
+function appCopyFallback(el, done) {
+    var ta = document.createElement('textarea');
+    ta.value = el.textContent;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { showNotification('复制失败，请手动选择'); }
+    document.body.removeChild(ta);
+}

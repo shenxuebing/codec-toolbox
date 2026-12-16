@@ -2060,3 +2060,67 @@ h3.pdfcmp-title {
         display: none;
     }
 }
+
+
+/* ---------------- 侧栏折叠菜单（密码工具箱一级分组 + 子分组两层折叠） ---------------- */
+.menu-sec-head, .menu-sub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 12px 7px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+}
+
+.menu-sub-head {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    padding: 6px 10px 5px 8px;
+    color: #a8b6c8;
+}
+
+.menu-sec-head:hover, .menu-sub-head:hover { color: #ffffff; }
+
+.menu-chev {
+    width: 0;
+    height: 0;
+    border-left: 5px solid currentColor;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform 0.2s;
+}
+
+.menu-sec.folded > .menu-sec-head .menu-chev,
+.menu-sub.folded > .menu-sub-head .menu-chev {
+    transform: rotate(0deg);
+}
+
+.menu-sec > .menu-sec-head .menu-chev,
+.menu-sub > .menu-sub-head .menu-chev {
+    transform: rotate(90deg);
+}
+
+.menu-sec.folded > .menu-sec-body,
+.menu-sub.folded > .menu-sub-body { display: none; }
+
+/* 密码工具箱一级组强调：标题色略亮、子组缩进 */
+.menu-sec[data-key="pkitool"] > .menu-sec-head { color: #e2e8f0; }
+.menu-sub { margin-left: 6px; }
+
+/* 窄屏横排：折叠语义失效，全部展开显示 */
+@media (max-width: 768px) {
+    .menu-sec-head, .menu-sub-head { display: none; }
+    .menu-sec.folded > .menu-sec-body,
+    .menu-sub.folded > .menu-sub-body { display: contents; }
+    .menu-sec-body, .menu-sub-body { display: contents; }
+}

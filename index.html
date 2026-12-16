@@ -14,22 +14,51 @@
             <p>离线运行 · 完整GBK支持<br>（23940个GBK字符）</p>
         </div>
         <nav class="sidebar-menu">
-            <div class="menu-group">🔐 国密算法</div>
-            <button type="button" class="menu-item" data-page="page-sm2"><span class="menu-icon">🛡️</span><span class="menu-text">SM2 算法</span></button>
-            <button type="button" class="menu-item" data-page="page-sm4"><span class="menu-icon">🔒</span><span class="menu-text">SM4 算法</span></button>
-            <button type="button" class="menu-item" data-page="page-endata"><span class="menu-icon">🔁</span><span class="menu-text">EnDataUtil 兼容</span></button>
-            <div class="menu-group">🔑 通用密码</div>
-            <button type="button" class="menu-item" data-page="page-aes"><span class="menu-icon">🔐</span><span class="menu-text">AES 加解密</span></button>
-            <button type="button" class="menu-item" data-page="page-hash"><span class="menu-icon">🔒</span><span class="menu-text">哈希计算</span></button>
-            <button type="button" class="menu-item" data-page="page-hmac"><span class="menu-icon">🔏</span><span class="menu-text">HMAC 计算</span></button>
-            <div class="menu-group">📜 证书与密钥</div>
-            <button type="button" class="menu-item" data-page="page-rsa"><span class="menu-icon">🔐</span><span class="menu-text">RSA 工具</span></button>
-            <button type="button" class="menu-item" data-page="page-asn1"><span class="menu-icon">🧬</span><span class="menu-text">ASN.1 查看器</span></button>
-            <button type="button" class="menu-item" data-page="page-keytool"><span class="menu-icon">🗝️</span><span class="menu-text">密钥工具</span></button>
-            <button type="button" class="menu-item" data-page="page-cert"><span class="menu-icon">🪪</span><span class="menu-text">证书查看</span></button>
-            <button type="button" class="menu-item" data-page="page-oid"><span class="menu-icon">🧭</span><span class="menu-text">OID 查询</span></button>
-            <button type="button" class="menu-item" data-page="page-jwt"><span class="menu-icon">🔑</span><span class="menu-text">JWT 工具</span></button>
-            <div class="menu-group">🔄 编解码转换</div>
+            <div class="menu-sec" data-key="pkitool">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">🧰 密码工具箱</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
+                    <div class="menu-sub" data-key="gmsm">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">国密算法</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+                <button type="button" class="menu-item" data-page="page-sm2"><span class="menu-icon">🛡️</span><span class="menu-text">SM2 算法</span></button>
+                <button type="button" class="menu-item" data-page="page-sm4"><span class="menu-icon">🔒</span><span class="menu-text">SM4 算法</span></button>
+                <button type="button" class="menu-item" data-page="page-endata"><span class="menu-icon">🔁</span><span class="menu-text">EnDataUtil 兼容</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="general">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">通用密码</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+                <button type="button" class="menu-item" data-page="page-aes"><span class="menu-icon">🔐</span><span class="menu-text">AES 加解密</span></button>
+                <button type="button" class="menu-item" data-page="page-hash"><span class="menu-icon">🔒</span><span class="menu-text">哈希计算</span></button>
+                <button type="button" class="menu-item" data-page="page-hmac"><span class="menu-icon">🔏</span><span class="menu-text">HMAC 计算</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="cert">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">证书与密钥</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+                <button type="button" class="menu-item" data-page="page-rsa"><span class="menu-icon">🔐</span><span class="menu-text">RSA 工具</span></button>
+                <button type="button" class="menu-item" data-page="page-asn1"><span class="menu-icon">🧬</span><span class="menu-text">ASN.1 查看器</span></button>
+                <button type="button" class="menu-item" data-page="page-keytool"><span class="menu-icon">🗝️</span><span class="menu-text">密钥工具</span></button>
+                <button type="button" class="menu-item" data-page="page-cert"><span class="menu-icon">🪪</span><span class="menu-text">证书查看</span></button>
+                <button type="button" class="menu-item" data-page="page-oid"><span class="menu-icon">🧭</span><span class="menu-text">OID 查询</span></button>
+                <button type="button" class="menu-item" data-page="page-jwt"><span class="menu-icon">🔑</span><span class="menu-text">JWT 工具</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="ops">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">运算工具</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+                <button type="button" class="menu-item" data-page="page-bignum"><span class="menu-icon">🧮</span><span class="menu-text">大数运算</span></button>
+                <button type="button" class="menu-item" data-page="page-modop"><span class="menu-icon">➗</span><span class="menu-text">取模运算</span></button>
+                <button type="button" class="menu-item" data-page="page-xorop"><span class="menu-icon">⚡</span><span class="menu-text">异或运算</span></button>
+                <button type="button" class="menu-item" data-page="page-byterev"><span class="menu-icon">↔️</span><span class="menu-text">字节逆序</span></button>
+                <button type="button" class="menu-item" data-page="page-shift"><span class="menu-icon">⇄</span><span class="menu-text">移位运算</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-sec" data-key="encode">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">🔄 编解码转换</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
             <button type="button" class="menu-item" data-page="page-base64hex"><span class="menu-icon">🔄</span><span class="menu-text">Base64 / Hex</span></button>
             <button type="button" class="menu-item" data-page="page-radix"><span class="menu-icon">🔢</span><span class="menu-text">进制转换</span></button>
             <button type="button" class="menu-item" data-page="page-string"><span class="menu-icon">🔤</span><span class="menu-text">字符串编码</span></button>
@@ -38,34 +67,60 @@
             <button type="button" class="menu-item" data-page="page-htmlentity"><span class="menu-icon">🏷️</span><span class="menu-text">HTML 实体</span></button>
             <button type="button" class="menu-item" data-page="page-timestamp"><span class="menu-icon">🕐</span><span class="menu-text">时间戳转换</span></button>
             <button type="button" class="menu-item" data-page="page-ascii"><span class="menu-icon">📋</span><span class="menu-text">ASCII 码表</span></button>
-            <div class="menu-group">📄 文档与图片</div>
+                </div>
+            </div>
+            <div class="menu-sec" data-key="docimg">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">📄 文档与图片</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
             <button type="button" class="menu-item" data-page="page-pdf"><span class="menu-icon">📕</span><span class="menu-text">PDF 工具</span></button>
             <button type="button" class="menu-item" data-page="page-scan"><span class="menu-icon">📄</span><span class="menu-text">文档扫描</span></button>
             <button type="button" class="menu-item" data-page="page-image"><span class="menu-icon">🖼️</span><span class="menu-text">图片 Base64</span></button>
             <button type="button" class="menu-item" data-page="page-imgcompress"><span class="menu-icon">🗜️</span><span class="menu-text">图片压缩</span></button>
             <button type="button" class="menu-item" data-page="page-qrcode"><span class="menu-icon">📡</span><span class="menu-text">二维码工具</span></button>
             <button type="button" class="menu-item" data-page="page-file"><span class="menu-icon">📁</span><span class="menu-text">文件工具</span></button>
-            <div class="menu-group">✏️ 文本处理</div>
+                </div>
+            </div>
+            <div class="menu-sec" data-key="text">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">✏️ 文本处理</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
             <button type="button" class="menu-item" data-page="page-json"><span class="menu-icon">🗂️</span><span class="menu-text">JSON 工具</span></button>
             <button type="button" class="menu-item" data-page="page-csv"><span class="menu-icon">📋</span><span class="menu-text">JSON ↔ CSV</span></button>
             <button type="button" class="menu-item" data-page="page-regex"><span class="menu-icon">🔁</span><span class="menu-text">正则测试</span></button>
             <button type="button" class="menu-item" data-page="page-textkit"><span class="menu-icon">🧹</span><span class="menu-text">文本处理</span></button>
             <button type="button" class="menu-item" data-page="page-diff"><span class="menu-icon">📊</span><span class="menu-text">文本 Diff</span></button>
             <button type="button" class="menu-item" data-page="page-sql"><span class="menu-icon">🗄️</span><span class="menu-text">SQL 格式化</span></button>
-            <div class="menu-group">🎲 生成器</div>
+                </div>
+            </div>
+            <div class="menu-sec" data-key="gen">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">🎲 生成器</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
             <button type="button" class="menu-item" data-page="page-passgen"><span class="menu-icon">🔑</span><span class="menu-text">密码生成</span></button>
             <button type="button" class="menu-item" data-page="page-random"><span class="menu-icon">🎲</span><span class="menu-text">随机字节</span></button>
             <button type="button" class="menu-item" data-page="page-uuid"><span class="menu-icon">🆔</span><span class="menu-text">UUID 生成</span></button>
-            <div class="menu-group">🌐 网络与运维</div>
+                </div>
+            </div>
+            <div class="menu-sec" data-key="net">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">🌐 网络与运维</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
             <button type="button" class="menu-item" data-page="page-ipcalc"><span class="menu-icon">🌐</span><span class="menu-text">IP 子网计算</span></button>
             <button type="button" class="menu-item" data-page="page-cron"><span class="menu-icon">⏰</span><span class="menu-text">Cron 解析</span></button>
             <button type="button" class="menu-item" data-page="page-http"><span class="menu-icon">📡</span><span class="menu-text">HTTP / MIME 速查</span></button>
-            <div class="menu-group">🧮 生活计算</div>
+                </div>
+            </div>
+            <div class="menu-sec" data-key="life">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">🧮 生活计算</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
             <button type="button" class="menu-item" data-page="page-age"><span class="menu-icon">🎂</span><span class="menu-text">年龄计算</span></button>
             <button type="button" class="menu-item" data-page="page-rmb"><span class="menu-icon">💴</span><span class="menu-text">人民币大小写</span></button>
-            <div class="menu-group">☁️ 联网服务</div>
+                </div>
+            </div>
+            <div class="menu-sec" data-key="online">
+                <button type="button" class="menu-sec-head"><span class="menu-sec-title">☁️ 联网服务</span><span class="menu-chev"></span></button>
+                <div class="menu-sec-body">
             <button type="button" class="menu-item" data-page="page-github"><span class="menu-icon">🔥</span><span class="menu-text">GitHub 热榜</span></button>
             <button type="button" class="menu-item" data-page="page-translate"><span class="menu-icon">🌐</span><span class="menu-text">文本翻译</span></button>
+                </div>
+            </div>
         </nav>
     </aside>
 
@@ -2787,6 +2842,213 @@
             </div>
 
         </div>
+
+            <!-- ===================== 密码工具箱 · 运算工具（第一批，参照密码工具箱分类自研实现） ===================== -->
+
+            <!-- 大数运算：BigInt 任意精度，加减乘除取模幂 -->
+            <div id="page-bignum" class="page">
+                <div class="section">
+                    <h2>🧮 大数运算</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入进制：</label>
+                        <label><input type="radio" name="mo-big-base" value="dec" checked><span>十进制</span></label>
+                        <label><input type="radio" name="mo-big-base" value="hex"><span>十六进制</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>A</label>
+                        <input type="text" id="mo-big-a" placeholder="如 12345678901234567890 或 0x 开头的十六进制串" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>B</label>
+                        <input type="text" id="mo-big-b" placeholder="第二操作数" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="moBigCalc('add')">A + B</button>
+                        <button type="button" class="btn btn-primary" onclick="moBigCalc('sub')">A − B</button>
+                        <button type="button" class="btn btn-primary" onclick="moBigCalc('mul')">A × B</button>
+                        <button type="button" class="btn btn-primary" onclick="moBigCalc('div')">A ÷ B（商/余）</button>
+                        <button type="button" class="btn btn-primary" onclick="moBigCalc('mod')">A mod B</button>
+                        <button type="button" class="btn btn-primary" onclick="moBigCalc('pow')">A ^ B（指数≤65536）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果（十进制与十六进制双显）</label>
+                        <div id="mo-big-result" class="result-area" style="min-height:20px;">输入后点击运算，结果在此显示</div>
+                    </div>
+                    <p class="tool-hint">💡 基于 BigInt 任意精度整数，无位数上限；mod 结果符号随除数（与 Python 口径一致，如 −7 mod 3 = 2）；幂运算指数上限 65536 防结果撑爆内存，超大指数的模运算请用"取模运算"页的模幂。</p>
+                </div>
+            </div>
+
+            <!-- 取模运算：mod / 模逆（扩展欧几里得）/ 模幂（快速幂） -->
+            <div id="page-modop" class="page">
+                <div class="section">
+                    <h2>➗ 取模运算</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入进制：</label>
+                        <label><input type="radio" name="mo-mod-base" value="dec" checked><span>十进制</span></label>
+                        <label><input type="radio" name="mo-mod-base" value="hex"><span>十六进制</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>a（底数 / 被模数）</label>
+                        <input type="text" id="mo-mod-a" placeholder="如 1234567" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>m（模数，须为正）</label>
+                        <input type="text" id="mo-mod-m" placeholder="如 999999937" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>e（指数，仅模幂使用）</label>
+                        <input type="text" id="mo-mod-e" placeholder="如 65537" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="moModCalc('mod')">a mod m</button>
+                        <button type="button" class="btn btn-primary" onclick="moModCalc('inv')">a⁻¹ mod m（模逆）</button>
+                        <button type="button" class="btn btn-primary" onclick="moModCalc('pow')">a^e mod m（模幂）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果（十进制与十六进制双显）</label>
+                        <div id="mo-mod-result" class="result-area" style="min-height:20px;">输入后点击运算，结果在此显示</div>
+                    </div>
+                    <p class="tool-hint">💡 模逆用扩展欧几里得算法（a 与 m 不互质时报错）；模幂为二进制快速幂边乘边模，指数任意大都不膨胀内存——RSA/SM2/ Diffie-Hellman 参数验证常用。</p>
+                </div>
+            </div>
+
+            <!-- 异或运算：等长 / 循环密钥 -->
+            <div id="page-xorop" class="page">
+                <div class="section">
+                    <h2>⚡ 异或运算</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入编码：</label>
+                        <label><input type="radio" name="mo-xor-in" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="mo-xor-in" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="mo-xor-in" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>数据 A</label>
+                        <textarea id="mo-xor-a" placeholder="按上方输入编码解释"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>数据 B（等长模式为等长串；循环模式为密钥，可短于 A）</label>
+                        <textarea id="mo-xor-b" placeholder="如 aa55"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">模式：</label>
+                        <label><input type="radio" name="mo-xor-mode" value="cycle" checked><span>循环密钥（B 重复铺满 A）</span></label>
+                        <label><input type="radio" name="mo-xor-mode" value="same"><span>等长异或</span></label>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输出编码：</label>
+                        <label><input type="radio" name="mo-xor-out" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="mo-xor-out" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="mo-xor-out" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="moXorRun()">A ⊕ B</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果</label>
+                        <div class="result-container">
+                            <div class="result-area" id="mo-xor-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('mo-xor-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 密钥流复用分析、OTP 与流密码规律验证常用；文本模式按 UTF-8 编解码，输出文本对不可打印字节用替换符显示。</p>
+                </div>
+            </div>
+
+            <!-- 字节逆序：整段 / 分组 / 大小端字交换 -->
+            <div id="page-byterev" class="page">
+                <div class="section">
+                    <h2>↔️ 字节逆序</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入编码：</label>
+                        <label><input type="radio" name="mo-rev-in" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="mo-rev-in" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="mo-rev-in" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>输入内容</label>
+                        <textarea id="mo-rev-input" placeholder="如 010203040506"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">模式：</label>
+                        <label><input type="radio" name="mo-rev-mode" value="all" checked><span>整段反转</span></label>
+                        <label><input type="radio" name="mo-rev-mode" value="group"><span>N 字节分组反转</span></label>
+                        <label><input type="radio" name="mo-rev-mode" value="word16"><span>16 位字交换</span></label>
+                        <label><input type="radio" name="mo-rev-mode" value="word32"><span>32 位字交换</span></label>
+                        <label><input type="radio" name="mo-rev-mode" value="word64"><span>64 位字交换</span></label>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 8px; font-weight: bold; color: #333;">分组 N（仅分组反转模式）：</label>
+                        <input type="number" id="mo-rev-n" value="4" min="2" step="1" style="width:70px;"> 字节
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输出编码：</label>
+                        <label><input type="radio" name="mo-rev-out" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="mo-rev-out" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="mo-rev-out" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="moReverseRun()">执行逆序</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果</label>
+                        <div class="result-container">
+                            <div class="result-area" id="mo-rev-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('mo-rev-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 大小端转换与协议字段对齐常用：16/32/64 位字交换 = 按字长做组内反转（01020304 → 04030201）；分组反转要求总字节数为 N 的整数倍。</p>
+                </div>
+            </div>
+
+            <!-- 移位运算：数值（8~128 位宽）与 Hex 字节序列，循环/逻辑两型 -->
+            <div id="page-shift" class="page">
+                <div class="section">
+                    <h2>⇄ 移位运算</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">运算对象：</label>
+                        <label><input type="radio" name="mo-shift-mode" value="num" checked onchange="moShiftModeChange()"><span>单个数值</span></label>
+                        <label><input type="radio" name="mo-shift-mode" value="bytes" onchange="moShiftModeChange()"><span>Hex 字节序列</span></label>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">移位类型：</label>
+                        <label><input type="radio" name="mo-shift-type" value="rotate" checked><span>循环移位（绕回）</span></label>
+                        <label><input type="radio" name="mo-shift-type" value="logical"><span>逻辑移位（移出补零）</span></label>
+                    </div>
+                    <div class="encoding-selector" id="mo-shift-bits-block">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">位宽（仅数值模式）：</label>
+                        <label><input type="radio" name="mo-shift-bits" value="8"><span>8</span></label>
+                        <label><input type="radio" name="mo-shift-bits" value="16"><span>16</span></label>
+                        <label><input type="radio" name="mo-shift-bits" value="32" checked><span>32</span></label>
+                        <label><input type="radio" name="mo-shift-bits" value="64"><span>64</span></label>
+                        <label><input type="radio" name="mo-shift-bits" value="128"><span>128</span></label>
+                        <label style="margin-left: 12px; font-weight: bold; color: #333;">输入进制（数值模式）：</label>
+                        <label><input type="radio" name="mo-shift-base" value="dec" checked><span>十进制</span></label>
+                        <label><input type="radio" name="mo-shift-base" value="hex"><span>十六进制</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>输入内容（数值模式的数值 / 字节序列模式的 Hex）</label>
+                        <input type="text" id="mo-shift-input" placeholder="如 0x12345678 或 12345678" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>移位位数</label>
+                        <input type="number" id="mo-shift-n" value="4" min="0" step="1" style="width:90px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="moShiftRun('left')">左移 ←</button>
+                        <button type="button" class="btn btn-primary" onclick="moShiftRun('right')">右移 →</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果</label>
+                        <div class="result-container">
+                            <div class="result-area" id="mo-shift-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('mo-shift-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 数值模式按所选位宽掩码（超宽截断，负数按补码归一）；字节序列模式把整串 Hex 视为连续位流整体移位（跨字节，如 0x8000000000000001 循环左移 1 位 → 0x0000000000000003）。循环移位位数按位宽自动绕回。</p>
+                </div>
+            </div>
+
     </main>
 
     <div class="notification" id="notification">已复制到剪贴板</div>
@@ -2868,5 +3130,7 @@
     <script src="js/scan.js"></script>
     <!-- PDF 工具页脚本（信息预览/转图片/提取文本/页面操作/合并拆分/去水印） -->
     <script src="js/pdftool.js"></script>
+    <!-- 密码工具箱·运算工具页脚本（大数/取模/异或/字节逆序/移位，BigInt 纯本地计算） -->
+    <script src="js/mathops.js"></script>
 </body>
 </html>
