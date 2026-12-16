@@ -3701,14 +3701,26 @@
             <div id="page-keyconvert" class="page tabbed">
                 <div class="section">
                     <h2>🔄 密钥格式转换</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="input-group">
+                        <label>密钥输入（PEM / Base64 / Hex；私钥支持 PKCS#8 / PKCS#1 / SEC1，公钥支持 SPKI）</label>
+                        <textarea id="kc-in" rows="10" placeholder="-----BEGIN PRIVATE KEY----- 或 -----BEGIN RSA PRIVATE KEY----- 或 SPKI 公钥" spellcheck="false"></textarea>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="kcParse()">解析</button>
+                        <button type="button" class="btn" onclick="kcConvert('pkcs8')">转 PKCS#8</button>
+                        <button type="button" class="btn" onclick="kcConvert('pkcs1')">转 PKCS#1</button>
+                        <button type="button" class="btn" onclick="kcConvert('spki')">导出公钥 SPKI</button>
+                        <button type="button" class="btn" onclick="kcExportJwk()">导出 JWK</button>
+                        <button type="button" class="btn" onclick="kcClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解析 / 转换结果</label>
+                        <div class="result-area" id="kc-out" style="font-family:Consolas,monospace;min-height:60px;word-break:break-all;">粘贴密钥后点击解析</div>
+                    </div>
+                    <p class="tool-hint">💡 支持 RSA（PKCS#1 RSAPrivateKey 九字段 / PKCS#8 PrivateKeyInfo / SPKI）与 EC（SEC1 / PKCS#8，P-192/256/384/521、secp256k1、SM2 曲线名识别）。JWK 导出与 SPKI/PKCS#8 互转已经 node crypto 权威 JWK 与 DER 字节级对拍验证。纯本地解析，不上传数据。</p>
                 </div>
             </div>
-
-            <!-- 🤝 DH 密钥协商（有限域 Diffie-Hellman） -->
+<!-- 🤝 DH 密钥协商（有限域 Diffie-Hellman） -->
             <div id="page-dh" class="page tabbed">
                 <div class="section">
                     <h2>🔐 Diffie-Hellman 密钥交换</h2>
@@ -3741,25 +3753,69 @@
             <div id="page-dsa" class="page tabbed">
                 <div class="section">
                     <h2>✍️ DSA 签名验签</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="input-group">
+                        <label>域参数（Hex）：p（模数）、q（子群阶）、g（生成元）</label>
+                        <div class="pdf-param-row" style="flex-direction:column;gap:6px;">
+                            <div><label class="param">p</label><input type="text" id="dsa-p" placeholder="大素数 p" autocomplete="off" style="width:640px;"></div>
+                            <div><label class="param">q</label><input type="text" id="dsa-q" placeholder="素数 q" autocomplete="off" style="width:640px;"></div>
+                            <div><label class="param">g</label><input type="text" id="dsa-g" placeholder="生成元 g" autocomplete="off" style="width:640px;"></div>
+                        </div>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="input-group">
+                        <label>私钥 x 与公钥 y（Hex，y = g^x mod p）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">x</label><input type="text" id="dsa-x" placeholder="私钥" autocomplete="off" style="width:280px;">
+                            <label class="param">y</label><input type="text" id="dsa-y" placeholder="公钥" autocomplete="off" style="width:280px;">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>消息（UTF-8 文本，SHA-256 摘要后签名）与随机数 k（留空随机；对拍时指定）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">消息</label><input type="text" id="dsa-msg" placeholder="待签消息" autocomplete="off" style="width:280px;">
+                            <label class="param">k(Hex)</label><input type="text" id="dsa-k" placeholder="留空随机" autocomplete="off" style="width:280px;">
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="dsaSign()">签名</button>
+                        <button type="button" class="btn btn-primary" onclick="dsaVerify()">验签</button>
+                        <button type="button" class="btn" onclick="dsaGenKeys()">由 x 推 y</button>
+                        <button type="button" class="btn" onclick="dsaGenRandom()">随机密钥对</button>
+                        <button type="button" class="btn" onclick="dsaFillRfc()">填入 RFC 6979 向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>签名 (r, s)（Hex）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">r</label><input type="text" id="dsa-r" placeholder="签名 r" autocomplete="off" style="width:280px;">
+                            <label class="param">s</label><input type="text" id="dsa-s" placeholder="签名 s" autocomplete="off" style="width:280px;">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>执行结果</label>
+                        <div class="result-area" id="dsa-out" style="font-family:Consolas,monospace;min-height:20px;word-break:break-all;">填写参数后点击操作</div>
+                    </div>
+                    <p class="tool-hint">💡 DSA（FIPS 186 数字签名算法）：签名 r = (g^k mod p) mod q，s = k⁻¹·(H(m) + x·r) mod q；验签 v = (g^u1·y^u2 mod p) mod q 与 r 比较。浏览器原生 Web Crypto 不支持 DSA，本页为 BigInt 纯本地实现（复用大数运算页的模幂/模逆）。已通过 RFC 6979 A.2.1 权威向量对拍（DSA-1024 / SHA-256 / "sample"）。</p>
                 </div>
             </div>
-
-            <!-- 📦 密码消息语法（PKCS#7 / CMS） -->
+<!-- 📦 密码消息语法（PKCS#7 / CMS） -->
             <div id="page-pkcs7" class="page tabbed">
                 <div class="section">
                     <h2>📦 密码消息语法（PKCS#7 / CMS）</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="input-group">
+                        <label>PKCS#7 / CMS 内容（PEM / Base64 / Hex 自适应）</label>
+                        <textarea id="p7-in" rows="10" placeholder="粘贴 .p7s/.p7m/.pem 内容：signedData / envelopedData / digestedData / encryptedData / data" spellcheck="false"></textarea>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="p7Parse()">解析</button>
+                        <button type="button" class="btn" onclick="p7Clear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解析结果</label>
+                        <div class="result-area" id="p7-out" style="font-family:Consolas,monospace;min-height:20px;word-break:break-all;">粘贴内容后点击解析</div>
+                    </div>
+                    <p class="tool-hint">💡 RFC 2315 / RFC 5652：ContentInfo = contentType OID + content [0]。解析 signedData（摘要算法集合、内嵌内容、证书数、签名者明细——标识/摘要算法/签名属性 contentType·messageDigest·signingTime/签名值）、envelopedData（收件人明细与内容加密算法）、digestedData、encryptedData、data 五类。ASN.1 纯本地解析。</p>
                 </div>
             </div>
-
-            <!-- 🔀 PRF 伪随机函数（TLS 1.2） -->
+<!-- 🔀 PRF 伪随机函数（TLS 1.2） -->
             <div id="page-prf" class="page tabbed">
                 <div class="section">
                     <h2>🔀 PRF 伪随机函数（RFC 5246 TLS 1.2）</h2>
@@ -4005,5 +4061,11 @@
     <script src="js/tsparser.js"></script>
     <script src="js/rndcheck.js"></script>
     <script src="js/prfpbk.js"></script>
+    <!-- 密码工具箱第六批：DSA 签名验签（BigInt 纯本地实现，复用 mathops.js 模幂/模逆） -->
+    <script src="js/dsa.js"></script>
+    <!-- 密码工具箱第六批：PKCS#7/CMS 解析（依赖 asn1.js 全局） -->
+    <script src="js/pkcs7.js"></script>
+    <!-- 密码工具箱第六批：密钥格式转换（PKCS#1/8/SEC1/SPKI 解析互转 + JWK，依赖 asn1.js） -->
+    <script src="js/keyconvert.js"></script>
 </body>
 </html>

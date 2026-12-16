@@ -181,9 +181,14 @@ function tspParseReq(node) {
 // 输入 → 字节（PEM / Base64 / Hex 自适应）
 function tspInputToBytes(raw) {
     var b64Match = raw.match(/-----BEGIN[\s\S]*?-----([A-Za-z0-9+/=\s]+)-----END/);
+    if (!b64Match) {
+        // 纯 Hex 判定优先于裸 Base64 启发式（纯 hex 且偶长，避免 4 倍长 hex 被误当 Base64）
+        var hexTry = raw.replace(/0[xX]/g, '').replace(/[\s:]+/g, '');
+        if (/^[0-9a-fA-F]+$/.test(hexTry) && hexTry.length % 2 === 0) b64Match = null;
+        else if (/^[A-Za-z0-9+/=\s]+$/.test(raw) && raw.replace(/\s+/g, '').length % 4 === 0 && /[A-Za-z]/.test(raw)) b64Match = [null, raw];
+    }
     var b64;
     if (b64Match) b64 = b64Match[1];
-    else if (/^[A-Za-z0-9+/=\s]+$/.test(raw) && raw.replace(/\s+/g, '').length % 4 === 0 && /[A-Za-z]/.test(raw)) b64 = raw;
     if (b64) {
         var bin = atob(b64.replace(/\s+/g, ''));
         var bytes = new Uint8Array(bin.length);
