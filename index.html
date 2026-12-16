@@ -3688,16 +3688,103 @@
             </div>
 
             <div id="page-sm9" class="page tabbed">
+                <!-- Tab1：SM9 签名 / 验签 -->
                 <div class="section">
-                    <h2>🔗 SM9 标识密码</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <h2>✍️ SM9 签名 / 验签</h2>
+                    <div class="input-group">
+                        <label>KGC 签名主私钥 ks（PEM / Base64 / Hex 自适应；验签时同框放主公钥亦可）</label>
+                        <textarea id="sm9-sign-key" rows="3" placeholder="主私钥 hex（64 字符）或 PEM" spellcheck="false"></textarea>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="pdf-param-row">
+                        <label class="param">用户 ID</label><input type="text" id="sm9-sign-id" placeholder="如 Alice" autocomplete="off" style="width:180px;">
+                        <label class="param">随机数 r（可空）</label><input type="text" id="sm9-sign-r" placeholder="留空随机；对拍时指定" autocomplete="off" style="width:260px;">
+                    </div>
+                    <div class="input-group">
+                        <label>待签消息（文本或 Hex 自适应）</label>
+                        <textarea id="sm9-sign-msg" rows="3" placeholder="输入消息" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm9SignRun()">签名</button>
+                        <button type="button" class="btn btn-primary" onclick="sm9VerifyRun()">验签</button>
+                        <button type="button" class="btn" onclick="sm9FillDemo()">填入 GM/T 0044.5 附录 A 向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>签名（h‖S，Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sm9-sign-sig" rows="2" placeholder="签名输出 / 验签输入" spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sm9-sign-sig')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sm9-sign-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 SM9 标识签名（GM/T 0044.5）：KGC 用主私钥 ks 为用户 ID 派生签名私钥 ds = [ks·(H1(ID‖hid)+ks)]⁻¹P₂…；验签只需主公钥 Ppub-s。底层双线性对（BN254 曲线 R-ate pairing）由 sm-crypto-wasm（Apache-2.0）wasm 实现，已通过 GM/T 0044.5 附录 A 定 r 向量精确对拍。</p>
+                </div>
+
+                <!-- Tab2：SM9 加密 / 解密 -->
+                <div class="section">
+                    <h2>🔐 SM9 加密 / 解密</h2>
+                    <div class="input-group">
+                        <label>KGC 加密主私钥 ke（PEM / Base64 / Hex 自适应）</label>
+                        <textarea id="sm9-enc-key" rows="3" placeholder="主私钥 hex（64 字符）或 PEM" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">用户 ID</label><input type="text" id="sm9-enc-id" value="Bob" autocomplete="off" style="width:180px;">
+                        <label class="param">随机数 r（可空）</label><input type="text" id="sm9-enc-r" placeholder="留空随机；对拍时指定" autocomplete="off" style="width:260px;">
+                    </div>
+                    <div class="input-group">
+                        <label>明文（文本或 Hex 自适应；解密结果回填此处）</label>
+                        <textarea id="sm9-enc-msg" rows="3" placeholder="输入明文" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm9EncRun()">加密</button>
+                        <button type="button" class="btn btn-primary" onclick="sm9DecRun()">解密</button>
+                        <button type="button" class="btn" onclick="sm9FillEncDemo()">填入附录 A 加密向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>密文（C1‖C3‖C2，Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sm9-enc-ct" rows="4" placeholder="密文输出 / 解密输入" spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sm9-enc-ct')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sm9-enc-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 SM9 标识加密（GM/T 0044.6）：任何人可用 (ID, Ppub-e) 加密，仅 ID 对应私钥 de 可解——无需交换证书。密文 C1(65B G1 点)‖C3(32B SM3-HMAC)‖C2(密文本体)。已通过附录 A 定 r 密文精确对拍（117 字节期望值逐字节一致）。</p>
+                </div>
+
+                <!-- Tab3：SM9 密钥对生成 -->
+                <div class="section">
+                    <h2>🔑 SM9 密钥对生成</h2>
+                    <div class="pdf-param-row">
+                        <label class="param">用户 ID</label><input type="text" id="sm9-gen-id" value="Alice" autocomplete="off" style="width:180px;">
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">用途：</label>
+                        <label><input type="radio" name="sm9-gen-purpose" value="sign" checked><span>签名（G2 侧）</span></label>
+                        <label><input type="radio" name="sm9-gen-purpose" value="enc"><span>加密（G1 侧）</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm9GenPair()">生成密钥对</button>
+                    </div>
+                    <div class="input-group">
+                        <label>主私钥（KGC 保管）</label>
+                        <textarea id="sm9-gen-master-priv" rows="3" readonly spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>主公钥（公开分发）</label>
+                        <textarea id="sm9-master-pub" rows="3" readonly spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>用户私钥（KGC 发给该 ID 用户）</label>
+                        <textarea id="sm9-gen-user-priv" rows="3" readonly spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>用户公钥（Q = [H1(ID‖hid)]P + Ppub，确定性可自行推导）</label>
+                        <textarea id="sm9-gen-user-pub" rows="3" readonly spellcheck="false"></textarea>
+                    </div>
+                    <div class="result-area" id="sm9-gen-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 SM9 主密钥（ks 签名 32B / ke 加密 32B）由 KGC 生成；用户私钥由 KGC 用主私钥 + ID 派生后秘密信道下发。生成结果为 PEM 形态，主私钥会自动同步到签名/加密 Tab。</p>
                 </div>
             </div>
-
-            <!-- 🔄 密钥格式转换 -->
+<!-- 🔄 密钥格式转换 -->
             <div id="page-keyconvert" class="page tabbed">
                 <div class="section">
                     <h2>🔄 密钥格式转换</h2>
@@ -4067,5 +4154,10 @@
     <script src="js/pkcs7.js"></script>
     <!-- 密码工具箱第六批：密钥格式转换（PKCS#1/8/SEC1/SPKI 解析互转 + JWK，依赖 asn1.js） -->
     <script src="js/keyconvert.js"></script>
+    <!-- 密码工具箱第七批：SM9 标识密码（sm-crypto-wasm 0.7.1 本地化，Apache-2.0；
+         sm9lib.wasm.js 为 wasm base64 内嵌（file:// 下 fetch 本地 wasm 被 CORS 拦），必须先于 bundle 加载） -->
+    <script src="js/vendor/sm9lib.wasm.js"></script>
+    <script src="js/vendor/sm9lib.bundle.js"></script>
+    <script src="js/sm9page.js"></script>
 </body>
 </html>
