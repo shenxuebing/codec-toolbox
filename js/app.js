@@ -1231,3 +1231,45 @@ function appCopyFallback(el, done) {
     try { document.execCommand('copy'); done(); } catch (e) { showNotification('复制失败，请手动选择'); }
     document.body.removeChild(ta);
 }
+
+// 页内 Tab 自动化：给 page 容器加 class "tabbed" 即可——扫描该页直属 .section，
+// 以各 Section 的 h2 文本生成顶部 Tab 栏，点击切换显示（单 Section 页自动跳过）。
+// Section 间元素 id 互不冲突且 getElementById 不受 display 影响，跨 Section 联动安全。
+(function () {
+    function initPageTabs() {
+        document.querySelectorAll('.page.tabbed').forEach(function (page) {
+            var sections = Array.prototype.slice.call(page.querySelectorAll(':scope > .section'));
+            if (sections.length <= 1) return; // 单 Section 不需要 Tab
+            if (page.querySelector('.page-tabs')) return; // 防重复初始化
+
+            var bar = document.createElement('div');
+            bar.className = 'page-tabs';
+            sections.forEach(function (sec, i) {
+                var h2 = sec.querySelector('h2');
+                var label = h2 ? h2.textContent.trim() : ('Section ' + (i + 1));
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'page-tab' + (i === 0 ? ' active' : '');
+                btn.textContent = label;
+                btn.addEventListener('click', function () {
+                    bar.querySelectorAll('.page-tab').forEach(function (t) { t.classList.remove('active'); });
+                    btn.classList.add('active');
+                    sections.forEach(function (s) {
+                        if (s === sec) s.removeAttribute('data-tab-hidden');
+                        else s.setAttribute('data-tab-hidden', '1');
+                    });
+                });
+                bar.appendChild(btn);
+            });
+            page.insertBefore(bar, sections[0]);
+            // 初始：只显示第一个 Section
+            sections.slice(1).forEach(function (s) { s.setAttribute('data-tab-hidden', '1'); });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPageTabs);
+    } else {
+        initPageTabs();
+    }
+})();

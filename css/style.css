@@ -2182,3 +2182,64 @@ h3.pdfcmp-title {
     .menu-sec-body, .menu-sub-body { display: contents; }
     .menu-sec { border-top: none; }
 }
+
+/* ===================== 页内 Tab 切换（多 Section 页自动生成，参照密码工具箱页内导航） =====================
+   给 page 容器加 class "tabbed"，initPageTabs 会扫描其直属 .section，
+   以各 Section 的 h2 文本为标签自动生成顶部 Tab 栏；单 Section 页自动跳过。 */
+.page-tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-bottom: 2px solid #e9ecef;
+    margin-bottom: 16px;
+    padding: 0 2px;
+    scrollbar-width: thin;
+}
+
+.page-tab {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: #6c757d;
+    padding: 9px 14px;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    transition: color 0.18s;
+}
+
+.page-tab:hover { color: #667eea; }
+
+/* 激活态：文字深色 + 底部主题渐变下划线（与参考站页内导航同款交互） */
+.page-tab.active {
+    color: #2b2856;
+    font-weight: 600;
+}
+
+.page-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -2px;
+    height: 3px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+/* 非 Tab 激活的 Section 隐藏（由 initPageTabs 控制，与 .page 的 display 切换互不影响） */
+.page.tabbed > .section[data-tab-hidden] { display: none; }
+
+/* PDF 页第 1 节是文件入口：Tab 化后给一个固定提示角标样式（提示已选文件数在别节可用） */
+.page-tab .tab-badge {
+    font-size: 11px;
+    color: #667eea;
+    background: rgba(102, 126, 234, 0.12);
+    border-radius: 8px;
+    padding: 1px 6px;
+    margin-left: 4px;
+}

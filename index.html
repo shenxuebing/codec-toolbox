@@ -145,7 +145,7 @@
         <div class="container">
 
             <!-- Base64 / Hex 互转（自旧版 hex-base64 页签拆出） -->
-            <div id="page-base64hex" class="page active">
+            <div id="page-base64hex" class="page active tabbed">
                 <div class="section">
                     <h2>🔄 Base64 / Hex 转换</h2>
                     <div class="input-group">
@@ -169,7 +169,7 @@
             </div>
 
             <!-- 进制转换：2/8/10/16/36/62 进制任意长度大整数互转（基于 BigInt） -->
-            <div id="page-radix" class="page">
+            <div id="page-radix" class="page tabbed">
                 <div class="section">
                     <h2>🔢 进制转换</h2>
                     <div class="input-group">
@@ -227,7 +227,7 @@
             </div>
 
             <!-- UUID 生成：v4 随机 / v7 时间戳有序，支持批量与大小写/去连字符选项 -->
-            <div id="page-uuid" class="page">
+            <div id="page-uuid" class="page tabbed">
                 <div class="section">
                     <h2>🆔 ID 生成器（UUID / NanoID / ULID）</h2>
                     <div class="encoding-selector">
@@ -263,7 +263,7 @@
             </div>
 
             <!-- 字符串编码转换（自旧版 string-encoding 页签拆出） -->
-            <div id="page-string" class="page">
+            <div id="page-string" class="page tabbed">
                 <div class="section">
                     <h2>🔤 字符串编码转换</h2>
                     <div class="input-group">
@@ -295,7 +295,7 @@
             </div>
 
             <!-- URL 工具（自旧版 url-unicode 页签拆出，并新增参数解析子区块） -->
-            <div id="page-url" class="page">
+            <div id="page-url" class="page tabbed">
                 <div class="section">
                     <h2>🔗 URL 工具</h2>
                     <!-- URL 编码：处理查询参数值或完整 URL 的编码/解码 -->
@@ -328,7 +328,7 @@
             </div>
 
             <!-- Unicode 转换（自旧版 url-unicode 页签拆出） -->
-            <div id="page-unicode" class="page">
+            <div id="page-unicode" class="page tabbed">
                 <div class="section">
                     <h2>🇺🇳 Unicode 转换</h2>
                     <!-- Unicode 转义：字符串与 \uXXXX 转义序列互转（配置文件/源码中常见写法） -->
@@ -351,7 +351,7 @@
             </div>
 
             <!-- 随机字节（自旧版 url-unicode 页签拆出） -->
-            <div id="page-random" class="page">
+            <div id="page-random" class="page tabbed">
                 <div class="section">
                     <h2>🎲 随机字节</h2>
                     <!-- 随机字节生成：生成密钥/盐/IV 等密码学随机数据 -->
@@ -374,7 +374,7 @@
             </div>
 
             <!-- 密码生成器：可配置字符集 / 长度 / 批量，crypto.getRandomValues 拒绝采样 -->
-            <div id="page-passgen" class="page">
+            <div id="page-passgen" class="page tabbed">
                 <div class="section">
                     <h2>🔑 密码生成器</h2>
                     <div class="input-group">
@@ -414,7 +414,7 @@
             </div>
 
             <!-- 哈希计算（自旧版哈希 section 迁移） -->
-            <div id="page-hash" class="page">
+            <div id="page-hash" class="page tabbed">
                 <div class="section">
                     <h2>🔒 哈希计算</h2>
 
@@ -514,7 +514,7 @@
 
             <!-- 国密 SM2/SM4：SM4 加解密 / SM2 密钥与加解密 / SM2 签名验签（sm-crypto 0.3.2 本地化） -->
             <!-- SM4 算法页：自原"国密 SM2/SM4"页按功能拆分（元素 id/函数名不变，gmsm.js 共享加载） -->
-            <div id="page-sm4" class="page">
+            <div id="page-sm4" class="page tabbed">
                 <!-- Section 1：SM4 加解密（ECB/CBC × PKCS7/无填充，多输入输出格式） -->
                 <div class="section">
                     <h2>🛡️ SM4 加解密</h2>
@@ -582,7 +582,7 @@
             </div>
 
             <!-- SM2 算法页：密钥与加解密 / 签名验签 / 密文格式互转 / 私钥转 PKCS#8（自原页拆分，gmsm.js 共享） -->
-            <div id="page-sm2" class="page">
+            <div id="page-sm2" class="page tabbed">
                 <!-- Section 2：SM2 密钥对生成 / PEM 提取 / 加解密 -->
                 <div class="section">
                     <h2>🔑 SM2 密钥与加解密</h2>
@@ -753,7 +753,7 @@
             </div>
 
             <!-- EnDataUtil 兼容页：SM4EnData/SM4DeData 封装格式互通（自原页拆分，gmsm.js 共享） -->
-            <div id="page-endata" class="page">
+            <div id="page-endata" class="page tabbed">
                 <!-- Section 4：EnDataUtil.dll 格式兼容（SM4EnData/SM4DeData 封装格式互通） -->
                 <div class="section">
                     <h2>🔁 EnDataUtil 格式兼容</h2>
@@ -787,7 +787,7 @@
 
 
             <!-- HMAC 计算：Web Crypto 标准路径，一次算出 HMAC-SHA1/SHA-256/SHA-384/SHA-512 四种摘要 -->
-            <div id="page-hmac" class="page">
+            <div id="page-hmac" class="page tabbed">
                 <div class="section">
                     <h2>🔏 HMAC 计算</h2>
                     <div class="input-group">
@@ -840,7 +840,7 @@
             </div>
 
             <!-- AES 加解密：CryptoJS 标准路径（ECB/CBC × PKCS7/无填充 × 128/192/256 位裸密钥 + PBKDF2 口令派生） -->
-            <div id="page-aes" class="page">
+            <div id="page-aes" class="page tabbed">
                 <div class="section">
                     <h2>🔐 AES 加解密</h2>
                     <div class="encoding-selector">
@@ -911,7 +911,7 @@
             </div>
 
             <!-- RSA 工具：密钥对生成（Web Crypto）/ 加解密（OAEP + PKCS1v1_5 手写）/ 签名验签 / CSR 生成（SM2 与 RSA 双支持，依赖 asn1.js/gmsm.js/keytool.js 已先加载） -->
-            <div id="page-rsa" class="page">
+            <div id="page-rsa" class="page tabbed">
                 <!-- Section 1：RSA 密钥对生成（一把密钥材料，加密/签名两份用途视图） -->
                 <div class="section">
                     <h2>🔑 RSA 密钥对生成</h2>
@@ -1091,7 +1091,7 @@
             </div>
 
             <!-- ASN.1 查看器：PEM/Base64/Hex 输入 → DER TLV 树形解析（参考 asn1editor 体验） -->
-            <div id="page-asn1" class="page">
+            <div id="page-asn1" class="page tabbed">
                 <div class="section">
                     <h2>🧬 ASN.1 查看器（DER 解析）</h2>
                     <div class="input-group">
@@ -1124,7 +1124,7 @@
             </div>
 
             <!-- X.509 证书查看器（依赖 js/asn1.js 的 DER 解析函数，按证书语义结构化展示字段） -->
-            <div id="page-cert" class="page">
+            <div id="page-cert" class="page tabbed">
                 <div class="section">
                     <h2>🪪 X.509 证书查看器</h2>
                     <div class="input-group">
@@ -1151,7 +1151,7 @@
             </div>
 
             <!-- 密钥工具：私钥 PKCS#1↔PKCS#8 互转 / PKCS#12 结构查看 / GM/T 0009 密钥对解密与生成（复用 asn1.js 与 gmsm.js 的全局函数） -->
-            <div id="page-keytool" class="page">
+            <div id="page-keytool" class="page tabbed">
                 <!-- Section 1：私钥查看与 PKCS#1 ↔ PKCS#8 互转（RSA / ECC / SM2 通吃） -->
                 <div class="section">
                     <h2>🗝️ 私钥查看与 PKCS#1 ↔ PKCS#8 互转</h2>
@@ -1323,7 +1323,7 @@
             </div>
 
             <!-- OID 查询页：点分 OID / DER Hex / 名称关键字 三种输入互查 + Hex↔OID 互转 + 内置库浏览 -->
-            <div id="page-oid" class="page">
+            <div id="page-oid" class="page tabbed">
                 <div class="section">
                     <h2>🧭 OID 查询（PKI / 密码）</h2>
                     <div class="input-group">
@@ -1373,7 +1373,7 @@
             </div>
 
             <!-- 文件工具（自旧版文件工具 section 迁移） -->
-            <div id="page-file" class="page">
+            <div id="page-file" class="page tabbed">
                 <div class="section">
                     <h2>📁 文件工具</h2>
 
@@ -1476,7 +1476,7 @@
             </div>
 
             <!-- 时间戳转换：当前时间戳实时显示 + 时间戳/日期互转 -->
-            <div id="page-timestamp" class="page">
+            <div id="page-timestamp" class="page tabbed">
                 <!-- 当前时间戳：秒级/毫秒级大字实时显示，每秒刷新 -->
                 <div class="section">
                     <h2>🕐 当前时间戳</h2>
@@ -1552,7 +1552,7 @@
             </div>
 
             <!-- JWT 工具：解码（任意算法展示）/ 签发（HS256）/ 验证（HS256） -->
-            <div id="page-jwt" class="page">
+            <div id="page-jwt" class="page tabbed">
                 <!-- 解码：按 JWT 结构展示 header / payload / signature 与时间字段（不校验签名） -->
                 <div class="section">
                     <h2>🔍 JWT 解码</h2>
@@ -1644,7 +1644,7 @@
             </div>
 
             <!-- ASCII 码表：0-255 对照表 + 搜索过滤 + 点击行复制 -->
-            <div id="page-ascii" class="page">
+            <div id="page-ascii" class="page tabbed">
                 <div class="section">
                     <h2>📋 ASCII 码表</h2>
                     <div class="input-group">
@@ -1664,7 +1664,7 @@
             </div>
 
             <!-- JSON 工具：格式化/压缩/校验/字符串字面量转义互转 -->
-            <div id="page-json" class="page">
+            <div id="page-json" class="page tabbed">
                 <div class="section">
                     <h2>🗂️ JSON 工具</h2>
                     <div class="input-group">
@@ -1698,7 +1698,7 @@
             </div>
 
             <!-- JSON ↔ CSV 互转：对象数组与表格文本双向转换（RFC 4180 转义/解析 + 类型推断） -->
-            <div id="page-csv" class="page">
+            <div id="page-csv" class="page tabbed">
                 <div class="section">
                     <h2>📋 JSON ↔ CSV 互转</h2>
                     <div class="encoding-selector">
@@ -1737,7 +1737,7 @@
             </div>
 
             <!-- 正则测试器：模式匹配统计 / 高亮预览 / 分组捕获明细 / 替换预览 -->
-            <div id="page-regex" class="page">
+            <div id="page-regex" class="page tabbed">
                 <div class="section">
                     <h2>🔁 正则测试器</h2>
                     <div class="input-group">
@@ -1801,7 +1801,7 @@
             </div>
 
             <!-- HTML 实体编解码：五个保留字/全量非 ASCII 转义 + 浏览器原生解码 -->
-            <div id="page-htmlentity" class="page">
+            <div id="page-htmlentity" class="page tabbed">
                 <div class="section">
                     <h2>🏷️ HTML 实体编解码</h2>
                     <div class="encoding-selector">
@@ -1855,7 +1855,7 @@
             </div>
 
             <!-- 文本 Diff 对比：左右文本按行 LCS 对齐，统一视图逐行渲染 -->
-            <div id="page-diff" class="page">
+            <div id="page-diff" class="page tabbed">
                 <div class="section">
                     <h2>📊 文本 Diff 对比</h2>
                     <div class="diff-textareas">
@@ -1893,7 +1893,7 @@
             </div>
 
             <!-- 文本批量处理：去空白 / 删空行 / 去重 / 排序 / 转小写·转大写 链式处理 + 统计 -->
-            <div id="page-textkit" class="page">
+            <div id="page-textkit" class="page tabbed">
                 <div class="section">
                     <h2>🧹 文本批量处理</h2>
                     <div class="input-group">
@@ -1939,7 +1939,7 @@
             </div>
 
             <!-- SQL 格式化：本地化 sql-formatter 库（离线可用），方言/缩进/关键字大小写可选，另附压缩为一行 -->
-            <div id="page-sql" class="page">
+            <div id="page-sql" class="page tabbed">
                 <div class="section">
                     <h2>🗄️ SQL 格式化</h2>
                     <div class="encoding-selector">
@@ -1983,7 +1983,7 @@
             </div>
 
             <!-- IP 子网计算器：CIDR / 点分掩码 / 纯 IP → 网络地址、广播地址、可用主机范围（纯位运算） -->
-            <div id="page-ipcalc" class="page">
+            <div id="page-ipcalc" class="page tabbed">
                 <div class="section">
                     <h2>🌐 IP 子网计算器（IPv4）</h2>
                     <div class="input-group">
@@ -2098,7 +2098,7 @@
             </div>
 
             <!-- Cron 解析：表达式 → 中文描述（cronstrue 中文语言包）/ 字段取值明细 / 未来 5 次执行时间 -->
-            <div id="page-cron" class="page">
+            <div id="page-cron" class="page tabbed">
                 <div class="section">
                     <h2>⏰ Cron 表达式解析</h2>
                     <div class="input-group">
@@ -2133,7 +2133,7 @@
             </div>
 
             <!-- HTTP / MIME 速查：常用状态码（搜索 + 分类过滤）与 MIME 类型（搜索）两张静态数据表 -->
-            <div id="page-http" class="page">
+            <div id="page-http" class="page tabbed">
                 <div class="section">
                     <h2>📡 HTTP 状态码 / MIME 速查</h2>
                     <h3>HTTP 状态码</h3>
@@ -2163,7 +2163,7 @@
             </div>
 
             <!-- 图片 Base64：图片 → Base64 编码 与 Base64 → 图片预览/下载 -->
-            <div id="page-image" class="page">
+            <div id="page-image" class="page tabbed">
                 <!-- Section 1：图片 → Base64（拖拽/点击选择，Data URI 与纯 Base64 两种输出） -->
                 <div class="section">
                     <h2>🖼️ 图片 → Base64</h2>
@@ -2225,7 +2225,7 @@
             </div>
 
             <!-- 图片压缩：canvas 离屏重绘转 JPEG/WebP/PNG，可按最长边等比缩小，显示压缩率并下载 -->
-            <div id="page-imgcompress" class="page">
+            <div id="page-imgcompress" class="page tabbed">
                 <div class="section">
                     <h2>🗜️ 图片压缩/缩放</h2>
                     <div class="input-group">
@@ -2281,7 +2281,7 @@
 
             <!-- 文档扫描：仿手机"文档扫描"——投影法自动检测文档边界（自适应白底/黑底）+
                  角点透视矫正（自实现高斯消元求单应矩阵）+ 白底拉伸/二值化增强，canvas 本地完成 -->
-            <div id="page-scan" class="page">
+            <div id="page-scan" class="page tabbed">
                 <div class="section">
                     <h2>📄 文档扫描（裁边 / 矫正 / 增强）</h2>
                     <div class="input-group">
@@ -2340,7 +2340,7 @@
 
             <!-- PDF 工具：pdfjs（解析/渲染/文本）+ pdf-lib（页面编辑）+ fflate（ZIP）三个本地化库；
                  6 个 Section 共享第 1 节选中的同一个文件（字节暂存于 js/pdftool.js 的 PDF_STATE） -->
-            <div id="page-pdf" class="page">
+            <div id="page-pdf" class="page tabbed">
 
                 <!-- Section 1：文件选择（全页共享）+ 信息与缩略预览 -->
                 <div class="section">
@@ -2594,7 +2594,7 @@
             </div>
 
             <!-- 年龄计算：周岁（日历借位）/ 总生存 / 下次生日 / 生肖 / 星座 -->
-            <div id="page-age" class="page">
+            <div id="page-age" class="page tabbed">
                 <div class="section">
                     <h2>🎂 年龄计算</h2>
                     <div class="input-group">
@@ -2621,7 +2621,7 @@
             </div>
 
             <!-- 二维码工具：生成（文本 → 二维码 SVG/PNG）与识别（图片 → 文本） -->
-            <div id="page-qrcode" class="page">
+            <div id="page-qrcode" class="page tabbed">
                 <!-- Section 1：生成二维码（qrcode-generator 库，typeNumber 0 自动适配版本） -->
                 <div class="section">
                     <h2>📡 生成二维码</h2>
@@ -2692,7 +2692,7 @@
             </div>
 
             <!-- GitHub 热榜：联网页（调用 GitHub 公开 search API） -->
-            <div id="page-github" class="page">
+            <div id="page-github" class="page tabbed">
                 <div class="section">
                     <h2>🔥 GitHub 热榜</h2>
                     <!-- 顶部说明：提醒本页为联网功能 -->
@@ -2735,7 +2735,7 @@
             </div>
 
             <!-- 文本翻译：联网页（MyMemory / 微软 Azure Translator 可切换） -->
-            <div id="page-translate" class="page">
+            <div id="page-translate" class="page tabbed">
                 <div class="section">
                     <h2>🌐 文本翻译</h2>
                     <p class="gh-note">此功能需要联网调用翻译接口；除本页与“GitHub 热榜”外，其余工具均可离线使用。输入文本会发送到所选第三方服务进行翻译，请勿粘贴敏感信息。</p>
@@ -2802,7 +2802,7 @@
             </div>
 
             <!-- 人民币大小写互转（纯前端本地转换，银行规范：零壹贰叁肆伍陆柒捌玖拾佰仟万亿元角分整） -->
-            <div id="page-rmb" class="page">
+            <div id="page-rmb" class="page tabbed">
                 <div class="section">
                     <h2>💴 数字 → 人民币大写</h2>
                     <div class="input-group">
@@ -2862,7 +2862,7 @@
             <!-- ===================== 密码工具箱 · 运算工具（第一批，参照密码工具箱分类自研实现） ===================== -->
 
             <!-- 大数运算：BigInt 任意精度，加减乘除取模幂 -->
-            <div id="page-bignum" class="page">
+            <div id="page-bignum" class="page tabbed">
                 <div class="section">
                     <h2>🧮 大数运算</h2>
                     <div class="encoding-selector">
@@ -2895,7 +2895,7 @@
             </div>
 
             <!-- 取模运算：mod / 模逆（扩展欧几里得）/ 模幂（快速幂） -->
-            <div id="page-modop" class="page">
+            <div id="page-modop" class="page tabbed">
                 <div class="section">
                     <h2>➗ 取模运算</h2>
                     <div class="encoding-selector">
@@ -2929,7 +2929,7 @@
             </div>
 
             <!-- 异或运算：等长 / 循环密钥 -->
-            <div id="page-xorop" class="page">
+            <div id="page-xorop" class="page tabbed">
                 <div class="section">
                     <h2>⚡ 异或运算</h2>
                     <div class="encoding-selector">
@@ -2972,7 +2972,7 @@
             </div>
 
             <!-- 字节逆序：整段 / 分组 / 大小端字交换 -->
-            <div id="page-byterev" class="page">
+            <div id="page-byterev" class="page tabbed">
                 <div class="section">
                     <h2>↔️ 字节逆序</h2>
                     <div class="encoding-selector">
@@ -3018,7 +3018,7 @@
             </div>
 
             <!-- 移位运算：数值（8~128 位宽）与 Hex 字节序列，循环/逻辑两型 -->
-            <div id="page-shift" class="page">
+            <div id="page-shift" class="page tabbed">
                 <div class="section">
                     <h2>⇄ 移位运算</h2>
                     <div class="encoding-selector">
@@ -3069,11 +3069,9 @@
             <!-- ===================== 密码工具箱 · 第二批（KDF / ECDSA / ECDH / GCM / 填充 / APDU） ===================== -->
 
             <!-- 密钥派生：PBKDF2 / HKDF / SM3-KDF / TLS 1.2 PRF -->
-            <div id="page-kdf" class="page">
+            <div id="page-kdf" class="page tabbed">
                 <div class="section">
-                    <h2>🔑 密钥派生（KDF）</h2>
-
-                    <div class="input-group">
+                    <h2>🔑 PBKDF2 派生</h2>
                         <label>① PBKDF2（口令 + 盐 + 迭代 → 位串；口令按 UTF-8，盐为 Hex）</label>
                         <div class="pdf-param-row">
                             <label class="param">口令</label><input type="text" id="kdf-pb-pass" placeholder="如 My$ecret" autocomplete="off" style="width:170px;">
@@ -3095,6 +3093,10 @@
                     </div>
 
                     <div class="input-group">
+                </div>
+
+                <div class="section">
+                    <h2>🔑 HKDF 派生</h2>
                         <label>② HKDF（提取-展开：IKM + 盐 + info → 位串；均为 Hex，info 可空）</label>
                         <div class="pdf-param-row">
                             <label class="param">IKM</label><input type="text" id="kdf-hk-ikm" placeholder="输入密钥材料" autocomplete="off" style="width:170px;">
@@ -3116,6 +3118,10 @@
                     </div>
 
                     <div class="input-group">
+                </div>
+
+                <div class="section">
+                    <h2>🔑 SM3-KDF 派生（GB/T 32918）</h2>
                         <label>③ SM3-KDF（GB/T 32918 密钥派生：Z || ct 计数器迭代，ct 自 1 起大端 4 字节；Z 为 Hex）</label>
                         <div class="pdf-param-row">
                             <label class="param">Z(Hex)</label><input type="text" id="kdf-sm-z" placeholder="共享密钥材料" autocomplete="off" style="width:280px;">
@@ -3129,6 +3135,10 @@
                     </div>
 
                     <div class="input-group">
+                </div>
+
+                <div class="section">
+                    <h2>🔑 TLS 1.2 PRF（RFC 5246）</h2>
                         <label>④ TLS 1.2 PRF（RFC 5246：secret + label + seed → HMAC 迭代位串；secret/seed 为 Hex，label 为文本）</label>
                         <div class="pdf-param-row">
                             <label class="param">secret</label><input type="text" id="kdf-prf-secret" placeholder="Hex" autocomplete="off" style="width:150px;">
@@ -3148,12 +3158,15 @@
                         </div>
                     </div>
 
-                    <p class="tool-hint">💡 PBKDF2 为口令存储/密钥拉伸标准；HKDF 为 TLS 1.3 与现代协议的主流提取-展开 KDF；SM3-KDF 是国密密钥协商（GB/T 32918）的派生口径；TLS 1.2 PRF 用于 TLS 会话密钥推导。全部本地计算。</p>
+                                    <p class="tool-hint">💡 PBKDF2 为口令存储/密钥拉伸标准；HKDF 为 TLS 1.3 与现代协议的主流提取-展开 KDF；SM3-KDF 是国密密钥协商（GB/T 32918）的派生口径；TLS 1.2 PRF 用于 TLS 会话密钥推导。全部本地计算。</p>
+                </div>
+
+            </div>
                 </div>
             </div>
 
             <!-- ECDSA 签名验签（Web Crypto P-256/P-384，P1363 裸签名） -->
-            <div id="page-ecdsa" class="page">
+            <div id="page-ecdsa" class="page tabbed">
                 <div class="section">
                     <h2>✍️ ECDSA 签名 / 验签</h2>
                     <div class="encoding-selector">
@@ -3202,7 +3215,7 @@
             </div>
 
             <!-- ECDH 密钥协商（双栏互证） -->
-            <div id="page-ecdh" class="page">
+            <div id="page-ecdh" class="page tabbed">
                 <div class="section">
                     <h2>🤝 ECDH 密钥协商</h2>
                     <div class="encoding-selector">
@@ -3244,7 +3257,7 @@
             </div>
 
             <!-- AES-GCM 可鉴别加密 -->
-            <div id="page-gcm" class="page">
+            <div id="page-gcm" class="page tabbed">
                 <div class="section">
                     <h2>🛡️ AES-GCM 可鉴别加密</h2>
                     <div class="input-group">
@@ -3284,7 +3297,7 @@
             </div>
 
             <!-- 数据填充：PKCS#7 / X9.23 / ISO 10126 / ISO 7816-4 -->
-            <div id="page-padding" class="page">
+            <div id="page-padding" class="page tabbed">
                 <div class="section">
                     <h2>🧩 数据填充</h2>
                     <div class="encoding-selector">
@@ -3324,7 +3337,7 @@
             </div>
 
             <!-- APDU 报文解析 -->
-            <div id="page-apdu" class="page">
+            <div id="page-apdu" class="page tabbed">
                 <div class="section">
                     <h2>💳 APDU 报文解析</h2>
                     <div class="input-group">
