@@ -45,6 +45,8 @@
                 <button type="button" class="menu-item" data-page="page-cert"><span class="menu-icon">🪪</span><span class="menu-text">证书查看</span></button>
                 <button type="button" class="menu-item" data-page="page-oid"><span class="menu-icon">🧭</span><span class="menu-text">OID 查询</span></button>
                 <button type="button" class="menu-item" data-page="page-jwt"><span class="menu-icon">🔑</span><span class="menu-text">JWT 工具</span></button>
+            <button type="button" class="menu-item" data-page="page-certcheck"><span class="menu-icon">🔍</span><span class="menu-text">X.509 合规检查</span></button>
+            <button type="button" class="menu-item" data-page="page-crl"><span class="menu-icon">📋</span><span class="menu-text">CRL 解析</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="asym2">
@@ -52,6 +54,14 @@
                         <div class="menu-sub-body">
                 <button type="button" class="menu-item" data-page="page-ecdsa"><span class="menu-icon">✍️</span><span class="menu-text">ECDSA 签名验签</span></button>
                 <button type="button" class="menu-item" data-page="page-ecdh"><span class="menu-icon">🤝</span><span class="menu-text">ECDH 密钥协商</span></button>
+            <button type="button" class="menu-item" data-page="page-eddsa"><span class="menu-icon">✒️</span><span class="menu-text">EdDSA (Ed25519)</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="analysis">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">密码分析</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+            <button type="button" class="menu-item" data-page="page-hashguess"><span class="menu-icon">🕵️</span><span class="menu-text">哈希算法猜测</span></button>
+            <button type="button" class="menu-item" data-page="page-lengthext"><span class="menu-icon">🔓</span><span class="menu-text">长度扩展攻击</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="proto">
@@ -3357,6 +3367,149 @@
                 </div>
             </div>
 
+
+            <!-- ===================== 密码工具箱 · 第三批（合规检查 / CRL / EdDSA / 哈希猜测 / 长度扩展） ===================== -->
+
+            <!-- X.509 合规检查：复用 cert.js 解析 + 密评规则分级判定 -->
+            <div id="page-certcheck" class="page tabbed">
+                <div class="section">
+                    <h2>🔍 X.509 合规检查</h2>
+                    <div class="input-group">
+                        <label>证书文件（.cer / .crt / .pem / .der）</label>
+                        <input type="file" id="cc-file" accept=".cer,.crt,.pem,.der">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="ccRun()">开始检查</button>
+                        <button type="button" class="btn btn-secondary" onclick="ccClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>检查结果（🔴 不合规 / 🟡 建议关注 / 🟢 通过）</label>
+                        <div class="result-area" id="cc-out" style="min-height:40px;">选择证书文件后点击"开始检查"</div>
+                    </div>
+                    <p class="tool-hint">💡 检查项：有效期（过期/临期）、签名哈希强度（MD5/SHA-1 判不合规）、公钥算法与长度（RSA&lt;2048 判不合规、SM2 推荐出现）、keyUsage、basicConstraints（CA 证书须含 keyCertSign）、SAN（终端证书缺失会警告）、版本与序列号长度。密评规则口径，本地计算。</p>
+                </div>
+            </div>
+
+            <!-- CRL 解析：RFC 5280 CertificateList -->
+            <div id="page-crl" class="page tabbed">
+                <div class="section">
+                    <h2>📋 CRL 解析</h2>
+                    <div class="input-group">
+                        <label>CRL 内容（PEM 粘贴 / Hex 粘贴 / 文件，三选一）</label>
+                        <textarea id="crl-in" placeholder="-----BEGIN X509 CRL----- ... 或 Hex"></textarea>
+                        <input type="file" id="crl-file" accept=".crl,.pem,.der" style="margin-top:6px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="crlRun()">解析 CRL</button>
+                        <button type="button" class="btn btn-secondary" onclick="crlClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解析结果</label>
+                        <div class="result-area" id="crl-out" style="min-height:60px;">粘贴 CRL 或选择文件后点击解析</div>
+                    </div>
+                    <p class="tool-hint">💡 RFC 5280 CertificateList：版本/签名算法/签发者/本次与下次更新/撤销条目（序列号+日期+撤销原因码）/CRL 编号。撤销原因码按 RFC 5280 释义（密钥泄露、CA 泄露、被替代等）。本地计算。</p>
+                </div>
+            </div>
+
+            <!-- EdDSA（Ed25519）签名验签 -->
+            <div id="page-eddsa" class="page tabbed">
+                <div class="section">
+                    <h2>✒️ EdDSA（Ed25519）签名验签</h2>
+                    <div class="result-area" id="eddsa-support" style="margin-bottom:8px;">探测浏览器支持中…</div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="eddsaGenPair()">生成密钥对</button>
+                    </div>
+                    <div class="input-group">
+                        <label>私钥 d / 公钥 x（Hex，32 字节；生成后自动填充，也可粘贴外部密钥）</label>
+                        <input type="text" id="eddsa-d" placeholder="d（生成后自动填充）" autocomplete="off">
+                        <input type="text" id="eddsa-x" placeholder="x（公钥，生成后自动填充）" autocomplete="off" style="margin-top:6px;">
+                    </div>
+                    <div class="input-group">
+                        <label>消息（UTF-8）</label>
+                        <textarea id="eddsa-msg" placeholder="待签名消息"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="eddsaSign()">签名</button>
+                        <button type="button" class="btn btn-secondary" onclick="eddsaVerify()">验签</button>
+                    </div>
+                    <div class="input-group">
+                        <label>签名（64 字节 Hex）</label>
+                        <textarea id="eddsa-sig-in" placeholder="签名后自动填充；验签可粘贴外部签名"></textarea>
+                        <div class="result-container" style="margin-top:6px;">
+                            <div class="result-area" id="eddsa-sig-result"></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>验签结果</label>
+                        <div class="result-area" id="eddsa-verify-result" style="font-size:16px;font-weight:bold;"></div>
+                    </div>
+                    <p class="tool-hint">💡 Ed25519（RFC 8032）：确定性签名、无哈希参数可选项；需 Chrome 113+ / Edge 113+（页面自动探测）。密钥全程浏览器内生成。</p>
+                </div>
+            </div>
+
+            <!-- 哈希算法猜测 -->
+            <div id="page-hashguess" class="page tabbed">
+                <div class="section">
+                    <h2>🕵️ 哈希算法猜测</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">消息口径：</label>
+                        <label><input type="radio" name="hg-msg-enc" value="text" checked><span>文本（UTF-8）</span></label>
+                        <label><input type="radio" name="hg-msg-enc" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>原始消息</label>
+                        <input type="text" id="hg-msg" placeholder="如 hello 或 68656c6c6f" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>待猜测的摘要（Hex）</label>
+                        <input type="text" id="hg-target" placeholder="如 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="hgGuess()">开始比对</button>
+                    </div>
+                    <div class="input-group">
+                        <label>比对结果（覆盖 MD5 / SHA-1 / SHA-2 全家族 / SM3 / CRC32）</label>
+                        <div class="result-area" id="hg-out" style="min-height:40px;">输入消息与摘要后点击比对</div>
+                    </div>
+                    <p class="tool-hint">💡 逐一计算常见哈希并与目标摘要比对，命中即显示算法名；未命中时列出全部结果供人工比对（可能消息口径不一致或为非常见算法）。本地计算。</p>
+                </div>
+            </div>
+
+            <!-- MD5 长度扩展攻击演示 -->
+            <div id="page-lengthext" class="page tabbed">
+                <div class="section">
+                    <h2>🔓 哈希长度扩展攻击（MD5）</h2>
+                    <div class="input-group">
+                        <label>secret 长度（字节；secret 内容未知也能攻击）</label>
+                        <input type="number" id="le-secretlen" value="9" min="0" step="1" style="width:100px;">
+                    </div>
+                    <div class="input-group">
+                        <label>已知消息（如 amount=100）</label>
+                        <input type="text" id="le-orig" value="amount=100" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>已知摘要 H(secret‖消息)（32 位 Hex）</label>
+                        <input type="text" id="le-hash" placeholder="如 3f2d…（32 hex）" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>要附加的后缀（如 &amp;admin=true）</label>
+                        <input type="text" id="le-suffix" value="&amp;admin=true" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="leAttack('md5')">计算扩展摘要（MD5）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>攻击结果</label>
+                        <div class="result-area" id="le-result" style="font-family:Consolas,monospace;min-height:40px;word-break:break-all;">输入后点击计算</div>
+                    </div>
+                    <div class="input-group">
+                        <label>实现自测（RFC 1321 向量）</label>
+                        <div class="result-area" id="le-selftest" style="color:#6c757d;">—</div>
+                    </div>
+                    <p class="tool-hint">💡 Merkle–Damgård 结构（MD5/SHA-1/SHA-256）的经典漏洞：知道 H(secret‖msg) 和 secret 长度，无需知道 secret 即可计算出 H(secret‖msg‖glue‖后缀)——服务端若用 H(secret‖参数) 做鉴权会被绕过。防御：改用 HMAC（RFC 2104）或 SHA-3。本页为教学演示（MD5 通道）。</p>
+                </div>
+            </div>
+
     </main>
 
     <div class="notification" id="notification">已复制到剪贴板</div>
@@ -3445,6 +3598,12 @@
     <script src="js/gcm.js"></script>
     <script src="js/padding.js"></script>
     <script src="js/apdu.js"></script>
+    <!-- 密码工具箱第三批：X.509 合规检查/CRL/EdDSA/哈希猜测/长度扩展（复用 cert.js+asn1.js+CryptoJS+sm-crypto） -->
+    <script src="js/certcheck.js"></script>
+    <script src="js/crl.js"></script>
+    <script src="js/eddsa.js"></script>
+    <script src="js/hashguess.js"></script>
+    <script src="js/lengthext.js"></script>
     <!-- 密码工具箱·运算工具页脚本（大数/取模/异或/字节逆序/移位，BigInt 纯本地计算） -->
     <script src="js/mathops.js"></script>
 </body>
