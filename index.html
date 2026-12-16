@@ -3708,7 +3708,6 @@
                 </div>
             </div>
 
-            <!-- 🤝 DH 密钥协商 -->
             <!-- 🤝 DH 密钥协商（有限域 Diffie-Hellman） -->
             <div id="page-dh" class="page tabbed">
                 <div class="section">
@@ -3760,40 +3759,39 @@
                 </div>
             </div>
 
-            <!-- 🔀 PRF 伪随机函数 -->
             <!-- 🔀 PRF 伪随机函数（TLS 1.2） -->
             <div id="page-prf" class="page tabbed">
                 <div class="section">
                     <h2>🔀 PRF 伪随机函数（RFC 5246 TLS 1.2）</h2>
                     <div class="input-group">
                         <label>secret（Hex）</label>
-                        <input type="text" id="kdf-prf-secret" placeholder="Hex" autocomplete="off">
+                        <input type="text" id="prf-secret" placeholder="Hex" autocomplete="off">
                     </div>
                     <div class="input-group">
                         <label>label（文本，如 key expansion）</label>
-                        <input type="text" id="kdf-prf-label" value="key expansion" autocomplete="off">
+                        <input type="text" id="prf-label" value="key expansion" autocomplete="off">
                     </div>
                     <div class="input-group">
                         <label>seed（Hex）</label>
-                        <input type="text" id="kdf-prf-seed" placeholder="Hex" autocomplete="off">
+                        <input type="text" id="prf-seed" placeholder="Hex" autocomplete="off">
                     </div>
                     <div class="input-group">
                         <label>输出位数</label>
-                        <input type="number" id="kdf-prf-bits" value="256" min="8" step="8" style="width:90px;">
+                        <input type="number" id="prf-bits" value="256" min="8" step="8" style="width:90px;">
                     </div>
                     <div class="encoding-selector">
                         <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
-                        <label><input type="radio" name="kdf-prf-alg" value="sha256" checked><span>SHA-256</span></label>
-                        <label><input type="radio" name="kdf-prf-alg" value="sha384"><span>SHA-384</span></label>
+                        <label><input type="radio" name="prf-alg" value="sha256" checked><span>SHA-256</span></label>
+                        <label><input type="radio" name="prf-alg" value="sha384"><span>SHA-384</span></label>
                     </div>
                     <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="kdfPrfRun()">派生</button>
+                        <button type="button" class="btn btn-primary" onclick="prfPageRun()">派生</button>
                     </div>
                     <div class="input-group">
                         <label>输出（Hex）</label>
                         <div class="result-container">
-                            <div class="result-area" id="kdf-prf-result"></div>
-                            <button class="copy-btn" onclick="appCopyById('kdf-prf-result')">复制</button>
+                            <div class="result-area" id="prf-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('prf-result')">复制</button>
                         </div>
                     </div>
                     <p class="tool-hint">💡 TLS 1.2 PRF（RFC 5246）：P_hash(secret, seed) = HMAC(secret, A(1)+seed) ‖ HMAC(secret, A(2)+seed) ‖ …，A(0) = seed，A(i) = HMAC(secret, A(i−1))。复用密钥派生页的实现。</p>
@@ -3806,30 +3804,30 @@
                     <h2>🔑 PBKDF2（RFC 2898 / 8018）</h2>
                     <div class="input-group">
                         <label>口令（UTF-8）</label>
-                        <input type="text" id="kdf-pb-pass" placeholder="口令" autocomplete="off">
+                        <input type="text" id="pb-pass" placeholder="口令" autocomplete="off">
                     </div>
                     <div class="input-group">
                         <label>盐（Hex）</label>
-                        <input type="text" id="kdf-pb-salt" value="a1b2c3d4" autocomplete="off">
+                        <input type="text" id="pb-salt" value="a1b2c3d4" autocomplete="off">
                     </div>
                     <div class="pdf-param-row">
-                        <label class="param">迭代次数</label><input type="number" id="kdf-pb-iters" value="10000" min="1" step="1" style="width:100px;">
-                        <label class="param">输出位数</label><input type="number" id="kdf-pb-bits" value="256" min="8" step="8" style="width:90px;">
+                        <label class="param">迭代次数</label><input type="number" id="pb-iters" value="10000" min="1" step="1" style="width:100px;">
+                        <label class="param">输出位数</label><input type="number" id="pb-bits" value="256" min="8" step="8" style="width:90px;">
                     </div>
                     <div class="encoding-selector">
                         <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
-                        <label><input type="radio" name="kdf-pb-alg" value="sha256" checked><span>SHA-256</span></label>
-                        <label><input type="radio" name="kdf-pb-alg" value="sha384"><span>SHA-384</span></label>
-                        <label><input type="radio" name="kdf-pb-alg" value="sha512"><span>SHA-512</span></label>
+                        <label><input type="radio" name="pb-alg" value="sha256" checked><span>SHA-256</span></label>
+                        <label><input type="radio" name="pb-alg" value="sha384"><span>SHA-384</span></label>
+                        <label><input type="radio" name="pb-alg" value="sha512"><span>SHA-512</span></label>
                     </div>
                     <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="kdfPbkdf2Run()">派生</button>
+                        <button type="button" class="btn btn-primary" onclick="pbkdf2PageRun()">派生</button>
                     </div>
                     <div class="input-group">
                         <label>派生密钥（Hex）</label>
                         <div class="result-container">
-                            <div class="result-area" id="kdf-pb-result"></div>
-                            <button class="copy-btn" onclick="appCopyById('kdf-pb-result')">复制</button>
+                            <div class="result-area" id="pb-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('pb-result')">复制</button>
                         </div>
                     </div>
                     <p class="tool-hint">💡 PBKDF2（RFC 2898/8018）：口令存储与密钥拉伸标准；Web Crypto 原生实现。迭代次数越高越抗暴力破解（OWASP 2023 建议 SHA-256 ≥ 600000 次）。</p>
@@ -3850,25 +3848,42 @@
             <div id="page-tsparser" class="page tabbed">
                 <div class="section">
                     <h2>🕐 时间戳（TSQ / TSR）解析</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="input-group">
+                        <label>TimeStampReq / TimeStampResp 内容（PEM / Base64 / Hex 自适应）</label>
+                        <textarea id="tsp-in" rows="10" placeholder="粘贴 TSA 应答（.tsr/.respond）或请求内容；支持 PEM 头尾、纯 Base64、十六进制" spellcheck="false"></textarea>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="tspParse()">解析</button>
+                        <button type="button" class="btn" onclick="tspClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解析结果</label>
+                        <div class="result-area" id="tsp-out" style="font-family:Consolas,monospace;min-height:20px;word-break:break-all;">粘贴时间戳内容后点击解析</div>
+                    </div>
+                    <p class="tool-hint">💡 RFC 3161：TimeStampResp = PKIStatusInfo（status / statusString / failInfo）+ TimeStampToken（CMS SignedData 内嵌 TSTInfo）。本页解析状态码、策略 OID、摘要算法与消息摘要、序列号、签发时间 genTime、nonce、内含证书数；同时支持解析请求 TSQ（版本 / messageImprint / reqPolicy / nonce / certReq）。ASN.1 纯本地解析，不上传数据。</p>
                 </div>
             </div>
-
-            <!-- 🎲 随机数检测（GM/T 0005） -->
+<!-- 🎲 随机数检测（GM/T 0005） -->
             <div id="page-rndcheck" class="page tabbed">
                 <div class="section">
                     <h2>🎲 随机数检测（GM/T 0005）</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="input-group">
+                        <label>待检序列（Hex 或 0/1 二进制串，≥100 比特）</label>
+                        <textarea id="rnd-in" rows="10" placeholder="粘贴 Hex 或 0/1 串" spellcheck="false"></textarea>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="rndCheckRun()">运行检测</button>
+                        <button type="button" class="btn" onclick="rndCheckSelfTest()">随机自检（100 万比特）</button>
+                        <button type="button" class="btn" onclick="rndCheckFill()">填入弱随机示例</button>
+                    </div>
+                    <div class="input-group">
+                        <label>检测结果（显著性水平 α = 0.01）</label>
+                        <div class="result-area" id="rnd-out" style="min-height:60px;">输入序列后点击运行检测</div>
+                    </div>
+                    <p class="tool-hint">💡 依据 GM/T 0005《随机性检测规范》核心项：单比特频数、块内频数(M=100)、扑克(m=4)、游程总数、自相关(d=1/2/8/16)、二元推导(k=3)、近似熵(m=3)、累加和(前向/后向)。"随机自检"用 Web Crypto 真随机生成 100 万比特作基准演示——真随机也偶尔有个别项 P&lt;0.01（约 1% 概率），多项同时不通过才提示非随机。P 值经 Python math.erfc 权威实现对拍验证。</p>
                 </div>
             </div>
-
-            <!-- 🛡️ ML-KEM 密钥封装 -->
+<!-- 🛡️ ML-KEM 密钥封装 -->
             <div id="page-mlkem" class="page tabbed">
                 <div class="section">
                     <h2>🛡️ ML-KEM 密钥封装</h2>
@@ -3986,5 +4001,9 @@
     <script src="js/lengthext.js"></script>
     <!-- 密码工具箱·运算工具页脚本（大数/取模/异或/字节逆序/移位，BigInt 纯本地计算） -->
     <script src="js/mathops.js"></script>
+    <!-- 密码工具箱第五批：时间戳解析/随机数检测/PRF-PBKDF2 独立入口（依赖 asn1.js + kdf.js 全局助手，加载顺序在它们之后） -->
+    <script src="js/tsparser.js"></script>
+    <script src="js/rndcheck.js"></script>
+    <script src="js/prfpbk.js"></script>
 </body>
 </html>
