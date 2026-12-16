@@ -1072,6 +1072,10 @@
 
     <!-- SM2 椭圆曲线点运算核心（曲线参数/密钥运算/协同签名/密钥协商 Tab 依赖，BigInt 纯本地实现） -->
     <script src="js/sm2curve.js"></script>
+    <!-- DH 密钥协商（BigInt 模幂）/ PRF（TLS 1.2 口径）/ 算法学习数据驱动渲染 -->
+    <script src="js/dh.js"></script>
+    <script src="js/prf.js"></script>
+    <script src="js/learning.js"></script>
             <!-- RSA 工具：密钥对生成（Web Crypto）/ 加解密（OAEP + PKCS1v1_5 手写）/ 签名验签 / CSR 生成（SM2 与 RSA 双支持，依赖 asn1.js/gmsm.js/keytool.js 已先加载） -->
             <div id="page-rsa" class="page tabbed">
                 <!-- Section 1：RSA 密钥对生成（一把密钥材料，加密/签名两份用途视图） -->
@@ -3666,17 +3670,23 @@
 
 
             <!-- 📚 算法学习文档库 -->
+            <!-- 📚 算法学习文档库 -->
             <div id="page-learning" class="page tabbed">
                 <div class="section">
                     <h2>📚 算法学习文档库</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">选择算法：</label>
+                        <select id="learning-select" onchange="learningShow()" style="padding:6px 12px;border-radius:6px;border:1px solid #ced4da;font-size:14px;">
+                            <option value="">— 选择算法 —</option>
+                        </select>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="input-group">
+                        <div class="result-area" id="learning-content" style="min-height:200px;line-height:1.8;font-size:14px;">选择算法后显示学习文档</div>
+                    </div>
+                    <p class="tool-hint">💡 覆盖分组密码与工作模式、SM2/SM3/SM4/SM9、SHA、MAC、RSA、ECDSA、Ed25519、数字证书、PKCS#7、数据填充与序列密码的算法要点，与工具箱页面互相跳转。内容持续补全。</p>
                 </div>
             </div>
 
-            <!-- 🔗 SM9 标识密码 -->
             <div id="page-sm9" class="page tabbed">
                 <div class="section">
                     <h2>🔗 SM9 标识密码</h2>
@@ -3699,17 +3709,36 @@
             </div>
 
             <!-- 🤝 DH 密钥协商 -->
+            <!-- 🤝 DH 密钥协商（有限域 Diffie-Hellman） -->
             <div id="page-dh" class="page tabbed">
                 <div class="section">
-                    <h2>🤝 DH 密钥协商</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <h2>🔐 Diffie-Hellman 密钥交换</h2>
+                    <div class="input-group">
+                        <label>大素数 p（Hex；推荐 ≥ 2048 位）与生成元 g（整数）</label>
+                        <div class="pdf-param-row">
+                            <label class="param">p(Hex)</label><input type="text" id="dh-p" placeholder="大素数 p" autocomplete="off" style="width:280px;">
+                            <label class="param">g</label><input type="text" id="dh-g" value="2" autocomplete="off" style="width:60px;">
+                        </div>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="input-group">
+                        <label>A 方私钥 a（Hex）</label>
+                        <input type="text" id="dh-a" placeholder="随机数" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>B 方私钥 b（Hex）</label>
+                        <input type="text" id="dh-b" placeholder="随机数" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="dhRun()">计算协商</button>
+                    </div>
+                    <div class="input-group">
+                        <label>协商结果</label>
+                        <div class="result-area" id="dh-result" style="font-family:Consolas,monospace;min-height:20px;word-break:break-all;">输入后点击计算</div>
+                    </div>
+                    <p class="tool-hint">💡 DH 协议：A 方计算 A = g^a mod p 发给 B；B 方计算 B = g^b mod p 发给 A；双方各自计算 K = B^a mod p = A^b mod p = g^(ab) mod p——第三方无法仅凭 A、B、p、g 推出 K。BigInt 模幂纯本地计算。</p>
                 </div>
             </div>
 
-            <!-- ✍️ DSA 签名验签 -->
             <div id="page-dsa" class="page tabbed">
                 <div class="section">
                     <h2>✍️ DSA 签名验签</h2>
@@ -3732,28 +3761,81 @@
             </div>
 
             <!-- 🔀 PRF 伪随机函数 -->
+            <!-- 🔀 PRF 伪随机函数（TLS 1.2） -->
             <div id="page-prf" class="page tabbed">
                 <div class="section">
-                    <h2>🔀 PRF 伪随机函数</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <h2>🔀 PRF 伪随机函数（RFC 5246 TLS 1.2）</h2>
+                    <div class="input-group">
+                        <label>secret（Hex）</label>
+                        <input type="text" id="kdf-prf-secret" placeholder="Hex" autocomplete="off">
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="input-group">
+                        <label>label（文本，如 key expansion）</label>
+                        <input type="text" id="kdf-prf-label" value="key expansion" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>seed（Hex）</label>
+                        <input type="text" id="kdf-prf-seed" placeholder="Hex" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>输出位数</label>
+                        <input type="number" id="kdf-prf-bits" value="256" min="8" step="8" style="width:90px;">
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
+                        <label><input type="radio" name="kdf-prf-alg" value="sha256" checked><span>SHA-256</span></label>
+                        <label><input type="radio" name="kdf-prf-alg" value="sha384"><span>SHA-384</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="kdfPrfRun()">派生</button>
+                    </div>
+                    <div class="input-group">
+                        <label>输出（Hex）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="kdf-prf-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('kdf-prf-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 TLS 1.2 PRF（RFC 5246）：P_hash(secret, seed) = HMAC(secret, A(1)+seed) ‖ HMAC(secret, A(2)+seed) ‖ …，A(0) = seed，A(i) = HMAC(secret, A(i−1))。复用密钥派生页的实现。</p>
                 </div>
             </div>
 
             <!-- 🔑 PBKDF2 口令密钥派生 -->
             <div id="page-pbkdf2" class="page tabbed">
                 <div class="section">
-                    <h2>🔑 PBKDF2 口令密钥派生</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <h2>🔑 PBKDF2（RFC 2898 / 8018）</h2>
+                    <div class="input-group">
+                        <label>口令（UTF-8）</label>
+                        <input type="text" id="kdf-pb-pass" placeholder="口令" autocomplete="off">
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="input-group">
+                        <label>盐（Hex）</label>
+                        <input type="text" id="kdf-pb-salt" value="a1b2c3d4" autocomplete="off">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">迭代次数</label><input type="number" id="kdf-pb-iters" value="10000" min="1" step="1" style="width:100px;">
+                        <label class="param">输出位数</label><input type="number" id="kdf-pb-bits" value="256" min="8" step="8" style="width:90px;">
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
+                        <label><input type="radio" name="kdf-pb-alg" value="sha256" checked><span>SHA-256</span></label>
+                        <label><input type="radio" name="kdf-pb-alg" value="sha384"><span>SHA-384</span></label>
+                        <label><input type="radio" name="kdf-pb-alg" value="sha512"><span>SHA-512</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="kdfPbkdf2Run()">派生</button>
+                    </div>
+                    <div class="input-group">
+                        <label>派生密钥（Hex）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="kdf-pb-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('kdf-pb-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 PBKDF2（RFC 2898/8018）：口令存储与密钥拉伸标准；Web Crypto 原生实现。迭代次数越高越抗暴力破解（OWASP 2023 建议 SHA-256 ≥ 600000 次）。</p>
                 </div>
             </div>
 
-            <!-- 📝 CSR 生成与证书签发 -->
             <div id="page-csrgen" class="page tabbed">
                 <div class="section">
                     <h2>📝 CSR 生成与证书签发</h2>
