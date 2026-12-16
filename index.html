@@ -4030,23 +4030,99 @@
             <div id="page-mlkem" class="page tabbed">
                 <div class="section">
                     <h2>🛡️ ML-KEM 密钥封装</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">参数集（FIPS 203）：</label>
+                        <label><input type="radio" name="pq-kem-param" value="ml_kem512"><span>ML-KEM-512</span></label>
+                        <label><input type="radio" name="pq-kem-param" value="ml_kem768" checked><span>ML-KEM-768（推荐）</span></label>
+                        <label><input type="radio" name="pq-kem-param" value="ml_kem1024"><span>ML-KEM-1024</span></label>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="pdf-param-row">
+                        <label class="param">种子 d‖z(Hex，可空随机)</label><input type="text" id="pq-kem-seed" placeholder="64 字节 = 128 hex" autocomplete="off" style="width:320px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pqKemKeygen()">生成密钥对</button>
+                        <button type="button" class="btn" onclick="pqKemFillKat()">填入 NIST ACVP 向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>封装公钥 ek（Hex）</label>
+                        <textarea id="pq-kem-pk" rows="4" placeholder="800/1184/1568 字节" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>解封装私钥 dk（Hex）</label>
+                        <textarea id="pq-kem-sk" rows="4" placeholder="1632/2400/3168 字节" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>确定性输入 m（Hex 32 字节，可空随机；KAT 复现时必填）</label>
+                        <input type="text" id="pq-kem-m" placeholder="32 字节 = 64 hex" autocomplete="off" style="width:320px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pqKemEncaps()">封装（Encapsulate）</button>
+                        <button type="button" class="btn btn-primary" onclick="pqKemDecaps()">解封装（Decapsulate）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>密文 c（Hex）</label>
+                        <textarea id="pq-kem-ct" rows="3" placeholder="768/1088/1568 字节" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>共享密钥 K（32 字节 Hex）</label>
+                        <div class="result-container">
+                            <input type="text" id="pq-kem-ss" placeholder="64 hex" autocomplete="off" style="width:420px;">
+                            <button class="copy-btn" onclick="appCopyById('pq-kem-ss')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="pq-kem-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 ML-KEM（FIPS 203，原 CRYSTALS-Kyber）：发送方用接收方公钥 ek 封装出共享密钥 K 与密文 c；接收方用私钥 dk 解封装得到同一 K——抗量子（Shor/Grover 无有效攻击），2024 年 NIST 标准化。实现为 @noble/post-quantum 0.6.0（MIT）纯 JS，已通过 NIST ACVP 官方向量逐字节对拍（512/768/1024 三参数集）。</p>
                 </div>
             </div>
-
-            <!-- ✍️ ML-DSA 签名验签 -->
+<!-- ✍️ ML-DSA 签名验签 -->
             <div id="page-mldsa" class="page tabbed">
                 <div class="section">
                     <h2>✍️ ML-DSA 签名验签</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 此功能正在建设中——参照灵析密码工具箱同款功能设计，后续批次实现。
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">参数集（FIPS 204）：</label>
+                        <label><input type="radio" name="pq-dsa-param" value="ml_dsa44"><span>ML-DSA-44</span></label>
+                        <label><input type="radio" name="pq-dsa-param" value="ml_dsa65" id="pq-dsa-param-65" checked><span>ML-DSA-65（推荐）</span></label>
+                        <label><input type="radio" name="pq-dsa-param" value="ml_dsa87"><span>ML-DSA-87</span></label>
                     </div>
-                    <p class="tool-hint">💡 规划中：参照 https://tools.huijusa.cn/tools 对应功能页面实现。</p>
+                    <div class="pdf-param-row">
+                        <label class="param">种子 ξ(Hex，可空随机)</label><input type="text" id="pq-dsa-seed" placeholder="32 字节 = 64 hex" autocomplete="off" style="width:320px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pqDsaKeygen()">生成密钥对</button>
+                        <button type="button" class="btn" onclick="pqDsaFillDemo()">填入 Wycheproof 向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>验签公钥 pk（Hex）</label>
+                        <textarea id="pq-dsa-pk" rows="3" placeholder="1312/1952/2592 字节" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>签名私钥 sk（Hex）</label>
+                        <textarea id="pq-dsa-sk" rows="3" placeholder="2560/4032/4880 字节" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>消息（文本或 Hex 自适应）</label>
+                        <textarea id="pq-dsa-msg" rows="3" placeholder="输入消息" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">context(Hex，可空)</label><input type="text" id="pq-dsa-ctx" placeholder="签名上下文 ≤255 字节" autocomplete="off" style="width:260px;">
+                        <label><input type="checkbox" id="pq-dsa-det"><span>确定性签名（FIPS 204 默认推荐，可复现）</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pqDsaSign()">签名</button>
+                        <button type="button" class="btn btn-primary" onclick="pqDsaVerify()">验签</button>
+                    </div>
+                    <div class="input-group">
+                        <label>签名（Hex）</label>
+                        <div class="result-container">
+                            <textarea id="pq-dsa-sig" rows="3" placeholder="2420/3309/4627 字节" spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('pq-dsa-sig')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="pq-dsa-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 ML-DSA（FIPS 204，原 CRYSTALS-Dilithium）：NIST 2024 标准化的抗量子数字签名。context 是可选的签名字节串（双方必须一致），确定性模式不引入随机熵、同一消息签名可复现。实现为 @noble/post-quantum 0.6.0（MIT）纯 JS，已通过 Project Wycheproof ML-DSA-65 向量对拍（确定性命中 + 带 context 验签）。</p>
                 </div>
             </div>
+
 
     </main>
 
@@ -4159,5 +4235,8 @@
     <script src="js/vendor/sm9lib.wasm.js"></script>
     <script src="js/vendor/sm9lib.bundle.js"></script>
     <script src="js/sm9page.js"></script>
+    <!-- 密码工具箱第八批：抗量子 ML-KEM/ML-DSA（@noble/post-quantum 0.6.0 本地化，MIT，纯 JS 无 wasm） -->
+    <script src="js/vendor/pqlib.bundle.js"></script>
+    <script src="js/pqpage.js"></script>
 </body>
 </html>
