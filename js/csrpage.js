@@ -124,11 +124,11 @@ async function csrGenerate() {
     try {
         var algSel = moRadio('csr-alg');
         var dn = {
-            CN: document.getElementById('csr-cn').value.trim(),
-            O: document.getElementById('csr-o').value.trim(),
-            OU: document.getElementById('csr-ou').value.trim(),
-            C: document.getElementById('csr-c').value.trim(),
-            E: document.getElementById('csr-e').value.trim()
+            CN: document.getElementById('pcsr-cn').value.trim(),
+            O: document.getElementById('pcsr-o').value.trim(),
+            OU: document.getElementById('pcsr-ou').value.trim(),
+            C: document.getElementById('pcsr-c').value.trim(),
+            E: document.getElementById('pcsr-e').value.trim()
         };
         if (!dn.CN) throw new Error('CN 必填');
         var cryptoObj = window.crypto || window.msCrypto;
@@ -161,7 +161,7 @@ async function csrGenerate() {
         var privPkcs8 = new Uint8Array(await cryptoObj.subtle.exportKey('pkcs8', kp.privateKey));
 
         CSR_STATE = { keyPair: kp, alg: algSel, subject: subject };
-        document.getElementById('csr-result').value = csrPem('CERTIFICATE REQUEST', csrDer);
+        document.getElementById('pcsr-result').value = csrPem('CERTIFICATE REQUEST', csrDer);
         document.getElementById('csr-priv').value = csrPem('PRIVATE KEY', privPkcs8);
         pqSetOut(out, 'CSR 生成完成（' + algName + '，CSR ' + csrDer.length + ' 字节，私钥 PKCS#8 ' + privPkcs8.length + ' 字节）。可点击"自签发证书"。');
         showNotification('CSR 生成完成');
@@ -222,7 +222,7 @@ async function csrIssueCert() {
 async function csrSelfCheck() {
     var out = 'csr-out';
     try {
-        var csrPemText = document.getElementById('csr-result').value.trim();
+        var csrPemText = document.getElementById('pcsr-result').value.trim();
         if (!csrPemText) throw new Error('请先生成 CSR');
         // PEM → DER
         var b64 = csrPemText.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
@@ -248,7 +248,7 @@ async function csrSelfCheck() {
 }
 
 function csrClear() {
-    ['csr-cn', 'csr-o', 'csr-ou', 'csr-c', 'csr-e', 'csr-san'].forEach(function (id) { document.getElementById(id).value = ''; });
+    ['csr-cn', 'pcsr-o', 'csr-ou', 'pcsr-c', 'pcsr-e', 'csr-san'].forEach(function (id) { document.getElementById(id).value = ''; });
     ['csr-result', 'csr-priv', 'csr-cert'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('csr-days').value = '365';
     CSR_STATE = { keyPair: null, alg: null, subject: null };

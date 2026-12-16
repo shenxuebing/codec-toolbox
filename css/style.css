@@ -2188,7 +2188,7 @@ h3.pdfcmp-title {
    以各 Section 的 h2 文本为标签自动生成顶部 Tab 栏；单 Section 页自动跳过。 */
 .page-tabs {
     display: flex;
-    align-items: flex-end;
+    align-items: center; /* 居中对齐：emoji 变体选择器导致行盒高矮不一时文字不再贴底裁切 */
     gap: 4px;
     flex-wrap: nowrap;
     overflow-x: auto;

@@ -3986,11 +3986,11 @@
                         <label><input type="radio" name="csr-alg" value="ec"><span>EC P-256 / SHA-256</span></label>
                     </div>
                     <div class="pdf-param-row" style="flex-wrap:wrap;gap:6px;">
-                        <label class="param">CN *</label><input type="text" id="csr-cn" placeholder="通用名称（必填）" autocomplete="off" style="width:170px;">
-                        <label class="param">O</label><input type="text" id="csr-o" placeholder="组织" autocomplete="off" style="width:130px;">
-                        <label class="param">OU</label><input type="text" id="csr-ou" placeholder="部门" autocomplete="off" style="width:130px;">
-                        <label class="param">C</label><input type="text" id="csr-c" placeholder="国家（2 字母）" autocomplete="off" style="width:110px;">
-                        <label class="param">E</label><input type="text" id="csr-e" placeholder="邮箱" autocomplete="off" style="width:150px;">
+                        <label class="param">CN *</label><input type="text" id="pcsr-cn" placeholder="通用名称（必填）" autocomplete="off" style="width:170px;">
+                        <label class="param">O</label><input type="text" id="pcsr-o" placeholder="组织" autocomplete="off" style="width:130px;">
+                        <label class="param">OU</label><input type="text" id="pcsr-ou" placeholder="部门" autocomplete="off" style="width:130px;">
+                        <label class="param">C</label><input type="text" id="pcsr-c" placeholder="国家（2 字母）" autocomplete="off" style="width:110px;">
+                        <label class="param">E</label><input type="text" id="pcsr-e" placeholder="邮箱" autocomplete="off" style="width:150px;">
                     </div>
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="csrGenerate()">生成 CSR</button>
@@ -4001,8 +4001,8 @@
                     <div class="input-group">
                         <label>CSR（PKCS#10 PEM）</label>
                         <div class="result-container">
-                            <textarea id="csr-result" rows="6" readonly spellcheck="false"></textarea>
-                            <button class="copy-btn" onclick="appCopyById('csr-result')">复制</button>
+                            <textarea id="pcsr-result" rows="6" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('pcsr-result')">复制</button>
                         </div>
                     </div>
                     <div class="input-group">
