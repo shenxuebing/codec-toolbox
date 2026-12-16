@@ -3497,6 +3497,7 @@
                     </div>
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="leAttack('md5')">计算扩展摘要（MD5）</button>
+                        <button type="button" class="btn btn-primary" onclick="leAttack('sha256')">计算扩展摘要（SHA-256）</button>
                     </div>
                     <div class="input-group">
                         <label>攻击结果</label>
@@ -3506,7 +3507,7 @@
                         <label>实现自测（RFC 1321 向量）</label>
                         <div class="result-area" id="le-selftest" style="color:#6c757d;">—</div>
                     </div>
-                    <p class="tool-hint">💡 Merkle–Damgård 结构（MD5/SHA-1/SHA-256）的经典漏洞：知道 H(secret‖msg) 和 secret 长度，无需知道 secret 即可计算出 H(secret‖msg‖glue‖后缀)——服务端若用 H(secret‖参数) 做鉴权会被绕过。防御：改用 HMAC（RFC 2104）或 SHA-3。本页为教学演示（MD5 通道）。</p>
+                    <p class="tool-hint">💡 Merkle–Damgård 结构（MD5/SHA-1/SHA-256）的经典漏洞：知道 H(secret‖msg) 和 secret 长度，无需知道 secret 即可计算出 H(secret‖msg‖glue‖后缀)——服务端若用 H(secret‖参数) 做鉴权会被绕过。防御：改用 HMAC（RFC 2104）或 SHA-3。本页为教学演示（MD5 / SHA-256 双通道均已验证）。</p>
                 </div>
             </div>
 
