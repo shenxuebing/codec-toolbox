@@ -759,7 +759,154 @@
                     </div>
                     <p class="tool-hint">💡 结构为 RFC 5958 PrivateKeyInfo：SEQUENCE { INTEGER 1, OCTET STRING(32) 私钥, [0] SM2 曲线 OID 1.2.156.10197.1.301, [1] 公钥 BIT STRING（可选） }。自测锚点：私钥 cec3bd2d... 生成的 DER 前缀应为 30770201010420。</p>
                 </div>
-            </div>
+
+                <!-- SM2 新增 Tab：曲线参数（GB/T 32918 权威值 + 自洽验证） -->
+                <div class="section">
+                    <h2>📐 SM2 曲线参数</h2>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm2ShowCurveParams()">显示曲线参数</button>
+                        <button type="button" class="btn btn-secondary" onclick="sm2VerifyG()">验证基点（G 在曲线 + n·G=∞）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>GB/T 32918.5 sm2p256v1 权威参数</label>
+                        <div class="result-area" id="sm2cp-out" style="min-height:20px;">点击"显示曲线参数"</div>
+                    </div>
+                    <div class="input-group">
+                        <label>自洽验证结果</label>
+                        <div class="result-area" id="sm2cp-verify" style="min-height:20px;">—</div>
+                    </div>
+                    <p class="tool-hint">💡 参数来源：sm-crypto 内嵌的 GB/T 32918 权威值（此前手抄参数经 hash 与附录 A 向量对拍证伪后已全部替换）。基点 G 满足曲线方程且 n·G = 无穷远点，即参数自洽的数学证明。</p>
+                </div>
+
+                <!-- SM2 新增 Tab：密钥运算（点加/点倍/标量乘） -->
+                <div class="section">
+                    <h2>🔑 SM2 密钥运算（椭圆曲线点运算）</h2>
+                    <div class="input-group">
+                        <label>P1（04 开头 130 位 Hex 公钥）</label>
+                        <input type="text" id="sm2ko-p1" placeholder="04…" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>P2（仅"点加"使用；04 开头 130 位 Hex）</label>
+                        <input type="text" id="sm2ko-p2" placeholder="04…" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>标量 k（仅"标量乘"使用；Hex 或十进制）</label>
+                        <input type="text" id="sm2ko-k" placeholder="如 2 或 0x02" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm2KeyOpRun('add')">P1 + P2（点加）</button>
+                        <button type="button" class="btn btn-primary" onclick="sm2KeyOpRun('dbl')">2·P1（点倍）</button>
+                        <button type="button" class="btn btn-primary" onclick="sm2KeyOpRun('mul')">k·P1（标量乘）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>运算结果（04 开头公钥；无穷远点时特殊标注）</label>
+                        <div class="result-area" id="sm2ko-result" style="min-height:40px;word-break:break-all;">输入后点击运算</div>
+                    </div>
+                    <p class="tool-hint">💡 椭圆曲线群运算：点加/点倍是 SM2 全部功能的数学地基（公钥 = 私钥·G 即标量乘）；结果点自动通过曲线方程封闭性验证。模逆用扩展欧几里得；标量乘用 Montgomery ladder（恒定步数口径）。</p>
+                </div>
+
+                <!-- SM2 新增 Tab：计算 e 值（ZA 预处理独立展示） -->
+                <div class="section">
+                    <h2>🧾 计算 e 值（ZA 预处理）</h2>
+                    <div class="input-group">
+                        <label>用户标识 ID（UTF-8，如 1234567812345678）</label>
+                        <input type="text" id="sm2za-id" value="1234567812345678" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>签名方公钥（04 开头 130 位 Hex）</label>
+                        <input type="text" id="sm2za-pub" placeholder="04…" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm2ZaRun()">计算 ZA</button>
+                    </div>
+                    <div class="input-group">
+                        <label>ZA = SM3(ENTL‖ID‖a‖b‖Gx‖Gy‖px‖py)</label>
+                        <div class="result-container">
+                            <div class="result-area" id="sm2za-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('sm2za-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 e = SM3(ZA‖M) 是 SM2 签名的摘要；ZA 是签名的身份绑定预处理——GB/T 32918.2 口径（ENTL 为 ID 位长 2 字节大端）。输入此页公钥后可与 gmsm 签名 Tab 的 SM3 预处理(ZA) 交叉对拍。</p>
+                </div>
+
+                <!-- SM2 新增 Tab：私钥解析（d → 公钥推导） -->
+                <div class="section">
+                    <h2>🔑 SM2 私钥解析（公钥推导）</h2>
+                    <div class="input-group">
+                        <label>私钥 d（64 位 Hex，1 ≤ d &lt; n）</label>
+                        <input type="text" id="sm2pp-d" placeholder="64 位 Hex" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm2PrivParse()">推导公钥（d·G）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>推导结果（04 开头公钥，已通过曲线方程验证）</label>
+                        <div class="result-area" id="sm2pp-result" style="min-height:20px;word-break:break-all;">输入私钥后点击推导</div>
+                    </div>
+                    <p class="tool-hint">💡 公钥 = d·G（椭圆曲线标量乘）；推导用 Montgomery ladder（恒定步数），结果经曲线方程封闭性验证。与"密钥与加解密"Tab 的 PEM 提取互为验证通道。</p>
+                </div>
+
+                <!-- SM2 新增 Tab：协同签名（密钥分割形态演示） -->
+                <div class="section">
+                    <h2>🤝 SM2 协同签名（密钥分割形态演示）</h2>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm2CoopKeyGen()">生成协同密钥对（d1 / d2）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>联合公钥 P = P1 + P2 = (d1+d2)·G</label>
+                        <div class="result-area" id="sm2co-result" style="min-height:20px;word-break:break-all;">点击"生成协同密钥对"后显示</div>
+                    </div>
+                    <div class="input-group">
+                        <label>A 方部分私钥 d1（Hex）</label>
+                        <input type="text" id="sm2co-d1" readonly autocomplete="off" style="background:#f8f9fa;">
+                    </div>
+                    <div class="input-group">
+                        <label>B 方部分私钥 d2（Hex）</label>
+                        <input type="text" id="sm2co-d2" readonly autocomplete="off" style="background:#f8f9fa;">
+                    </div>
+                    <div class="input-group">
+                        <label>A 方部分公钥 P1 = d1·G（Hex）</label>
+                        <textarea id="sm2co-p1" readonly style="background:#f8f9fa;"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>B 方部分公钥 P2 = d2·G（Hex）</label>
+                        <textarea id="sm2co-p2" readonly style="background:#f8f9fa;"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>待签名消息（UTF-8）</label>
+                        <input type="text" id="sm2co-msg" value="协同签名测试消息" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm2CoopSign()">联合签名并验签</button>
+                    </div>
+                    <div class="input-group">
+                        <label>联合签名与验签结果</label>
+                        <div class="result-area" id="sm2co-sign-result" style="min-height:40px;word-break:break-all;">先生成协同密钥对，再点击联合签名</div>
+                    </div>
+                    <p class="tool-hint">💡 协同签名的密钥生成阶段形态：联合私钥 d = d1+d2（加法分割）、联合公钥 P = P1+P2——两方各持部分私钥，单方无法伪造。完整 GB/T 两方交互协议（r1/r2 交互轮）在此基础上叠加交互轮，建设中。</p>
+                </div>
+
+                <!-- SM2 新增 Tab：密钥协商（简化演示） -->
+                <div class="section">
+                    <h2>🤝 SM2 密钥协商（简化演示）</h2>
+                    <div class="input-group">
+                        <label>A 方临时随机数 rA（Hex，1 ≤ rA &lt; n）</label>
+                        <input type="text" id="sm2ka-ra" placeholder="Hex 随机数" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>B 方临时随机数 rB（Hex，1 ≤ rB &lt; n）</label>
+                        <input type="text" id="sm2ka-rb" placeholder="Hex 随机数" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sm2KeyAgreeRun()">计算双方共享点</button>
+                    </div>
+                    <div class="input-group">
+                        <label>协商结果（RA/RB 与双方共享点）</label>
+                        <div class="result-area" id="sm2ka-result" style="min-height:40px;word-break:break-all;">输入双方随机数后点击计算</div>
+                    </div>
+                    <p class="tool-hint">💡 共享点数学：rA·RB = rB·RA（椭圆曲线乘法交换律）——GB/T 32918.2 完整协商在此基础上叠加 ZA/ZB 拼接与 KDF（见"密钥派生"Tab 的 SM3-KDF）。可手动填入 rA=rB 观察共享点必相同。</p>
+                </div>
+
             </div>
 
             <!-- EnDataUtil 兼容页：SM4EnData/SM4DeData 封装格式互通（自原页拆分，gmsm.js 共享） -->
@@ -920,6 +1067,8 @@
                 </div>
             </div>
 
+    <!-- SM2 椭圆曲线点运算核心（曲线参数/密钥运算/协同签名/密钥协商 Tab 依赖，BigInt 纯本地实现） -->
+    <script src="js/sm2curve.js"></script>
             <!-- RSA 工具：密钥对生成（Web Crypto）/ 加解密（OAEP + PKCS1v1_5 手写）/ 签名验签 / CSR 生成（SM2 与 RSA 双支持，依赖 asn1.js/gmsm.js/keytool.js 已先加载） -->
             <div id="page-rsa" class="page tabbed">
                 <!-- Section 1：RSA 密钥对生成（一把密钥材料，加密/签名两份用途视图） -->
