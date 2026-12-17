@@ -24,7 +24,7 @@ body {
 .sidebar {
     width: 232px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #3a3f7d 0%, #2e3163 100%); /* 调浅：蓝紫层次感 */
+    background: linear-gradient(180deg, #2e3a52 0%, #22304a 100%); /* 管理系统风：深蓝灰，菜单对比清晰 */
     color: white;
     display: flex;
     flex-direction: column;
@@ -67,8 +67,8 @@ body {
     padding: 8px 12px 8px 16px;
     border: none;
     border-radius: 0 6px 6px 0;
-    background: rgba(0, 0, 0, 0.10); /* 功能项层级微暗背景，与子分组头区分 */
-    color: rgba(255, 255, 255, 0.78);
+    background: transparent;
+    color: #b6c3d9;
     font-family: inherit;
     font-size: 12.5px;
     text-align: left;
@@ -78,14 +78,15 @@ body {
 }
 
 .menu-item:hover {
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(0, 0, 0, 0.25);
     color: #ffffff;
 }
 
 .menu-item.active {
-    background: linear-gradient(90deg, rgba(102, 126, 234, 0.22) 0%, rgba(102, 126, 234, 0.05) 100%);
+    background: #409eff; /* 管理后台标志性：主题蓝实底整块高亮 */
     color: #ffffff;
     font-weight: 600;
+    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.35);
 }
 
 .menu-item.active::before {
@@ -93,6 +94,7 @@ body {
     position: absolute;
     left: 0;
     top: 6px;
+    background: rgba(255, 255, 255, 0.85);
     bottom: 6px;
     width: 3px;
     border-radius: 2px;
@@ -2081,10 +2083,10 @@ h3.pdfcmp-title {
     justify-content: space-between;
     width: 100%;
     margin-top: 10px;
-    padding: 8px 14px 6px;
+    padding: 9px 14px 7px;
     border: none;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
-    color: #f4f6fc;
+    background: transparent;
+    color: #ffffff;
     font-family: inherit;
     font-size: 14.5px;
     font-weight: 700;
@@ -2093,25 +2095,23 @@ h3.pdfcmp-title {
     cursor: pointer;
     user-select: none;
     transition: color 0.2s, background 0.2s;
-    border-radius: 0 8px 8px 0;
 }
+.menu-sec-head:hover { background: rgba(0, 0, 0, 0.18); }
 
 .menu-sec-head:hover { color: #ffffff; }
 
 /* 密码工具箱：全侧栏唯一强调组（渐变徽条 + 渐变文字） */
 .menu-sec[data-key="pkitool"] > .menu-sec-head {
-    background: linear-gradient(90deg, rgba(102, 126, 234, 0.16) 0%, transparent 85%);
-    border-left: 3px solid transparent;
-    border-image: linear-gradient(180deg, #8ba2f3, #667eea) 1;
+    background: rgba(64, 158, 255, 0.15);
+    border-left: 3px solid #409eff;
     padding-left: 11px;
     color: #ffffff;
 }
 
 .menu-sec[data-key="pkitool"] > .menu-sec-head .menu-sec-title {
-    background: linear-gradient(90deg, #a5b8f7 0%, #c3a8ee 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #e8f2ff;
+    background: none;
+    -webkit-text-fill-color: currentColor;
 }
 
 .menu-sec:not(.folded) + .menu-sec .menu-sec-head,
@@ -2166,62 +2166,8 @@ h3.pdfcmp-title {
 
 .menu-sub-head:hover { color: rgba(198, 210, 250, 1); }
 
-/* ---------- 三级层次区分（2026-12-17 优化：一级粗白 → 二级淡蓝紫缩进 → 三级薄荷青更深缩进） ----------
-   结构：menu-sec（一级）> menu-sub（二级）> menu-sub（三级，如 分组密码/序列密码/可鉴别加密）> menu-item */
-/* 二级子分组头：13px（小于一级 14.5px）淡蓝紫 + 左侧短竖线 + 微背景 */
-.menu-sec > .menu-sec-body > .menu-sub > .menu-sub-head {
-    padding-left: 16px;
-    padding-top: 6px;
-    padding-bottom: 5px;
-    color: rgba(198, 209, 250, 0.95);
-    font-size: 13px;
-    letter-spacing: 1px;
-    background: rgba(255, 255, 255, 0.035);
-    border-left: 2px solid rgba(139, 162, 243, 0.45);
-    margin-left: 10px;
-    padding-top: 6px;
-    padding-bottom: 4px;
-    border-radius: 0 4px 4px 0;
-    transition: color 0.2s, background 0.2s;
-}
-.menu-sec > .menu-sec-body > .menu-sub > .menu-sub-head:hover {
-    color: rgba(210, 220, 255, 1);
-    background: rgba(139, 162, 243, 0.08);
-}
-/* 二级内的功能项：对齐二级文字 */
-.menu-sec > .menu-sec-body > .menu-sub > .menu-sub-body > .menu-item { padding-left: 24px; }
-
-/* 三级子分组头（嵌套 menu-sub）：薄荷青 + 更深缩进 + 细虚线左缘，与二级形成色差 */
-.menu-sub .menu-sub > .menu-sub-head {
-    padding-left: 18px;
-    color: rgba(143, 215, 196, 0.9);
-    font-size: 12px;
-    background: rgba(0, 0, 0, 0.14);
-    letter-spacing: 1px;
-    border-left: 2px dashed rgba(143, 215, 196, 0.35);
-    margin-left: 26px;
-    padding-top: 5px;
-    padding-bottom: 3px;
-    border-radius: 0 4px 4px 0;
-    transition: color 0.2s, background 0.2s;
-}
-.menu-sub .menu-sub > .menu-sub-head:hover {
-    color: rgba(170, 235, 216, 1);
-    background: rgba(143, 215, 196, 0.08);
-}
-/* 三级内的功能项：最深缩进 + 激活态薄荷青点缀 */
-.menu-sub .menu-sub > .menu-sub-body > .menu-item { padding-left: 44px; }
-.menu-sub .menu-sub > .menu-sub-body > .menu-item.active {
-    background: linear-gradient(90deg, rgba(143, 215, 196, 0.14) 0%, transparent 85%);
-}
-.menu-sub .menu-sub > .menu-sub-body > .menu-item.active::before {
-    background: linear-gradient(180deg, #8fd7c4, #5bbfa5);
-}
-/* 三级功能项 hover 淡青底 */
-.menu-sub .menu-sub > .menu-sub-body > .menu-item:hover { background: rgba(143, 215, 196, 0.08); }
-
-/* 一级组头微强化：底部细分隔渐变，压住二级 */
-.menu-sec-head { border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+/* ---------- 层级区分（扁平化后：一级组头 → 二级子分组 → 功能项，靠字号/缩进/hover 底色） ---------- */
+.menu-sec-head { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 
 /* 子分组下的功能项：缩进对齐子分组文字 */
 .menu-sub .menu-item { padding-left: 26px; }
