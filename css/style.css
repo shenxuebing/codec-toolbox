@@ -24,7 +24,7 @@ body {
 .sidebar {
     width: 232px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #2b2856 0%, #191634 100%);
+    background: linear-gradient(180deg, #3a3f7d 0%, #2e3163 100%); /* 调浅：蓝紫层次感 */
     color: white;
     display: flex;
     flex-direction: column;
@@ -67,10 +67,10 @@ body {
     padding: 8px 12px 8px 16px;
     border: none;
     border-radius: 0 6px 6px 0;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.72);
+    background: rgba(0, 0, 0, 0.10); /* 功能项层级微暗背景，与子分组头区分 */
+    color: rgba(255, 255, 255, 0.78);
     font-family: inherit;
-    font-size: 13.5px;
+    font-size: 12.5px;
     text-align: left;
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
@@ -2081,18 +2081,19 @@ h3.pdfcmp-title {
     justify-content: space-between;
     width: 100%;
     margin-top: 10px;
-    padding: 7px 14px 5px;
+    padding: 8px 14px 6px;
     border: none;
-    background: transparent;
-    color: #eef2f8;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+    color: #f4f6fc;
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 14.5px;
+    font-weight: 700;
     letter-spacing: 0.5px;
     text-align: left;
     cursor: pointer;
     user-select: none;
-    transition: color 0.2s;
+    transition: color 0.2s, background 0.2s;
+    border-radius: 0 8px 8px 0;
 }
 
 .menu-sec-head:hover { color: #ffffff; }
@@ -2167,12 +2168,15 @@ h3.pdfcmp-title {
 
 /* ---------- 三级层次区分（2026-12-17 优化：一级粗白 → 二级淡蓝紫缩进 → 三级薄荷青更深缩进） ----------
    结构：menu-sec（一级）> menu-sub（二级）> menu-sub（三级，如 分组密码/序列密码/可鉴别加密）> menu-item */
-/* 二级子分组头：淡蓝紫 + 左侧短竖线装饰 */
+/* 二级子分组头：13px（小于一级 14.5px）淡蓝紫 + 左侧短竖线 + 微背景 */
 .menu-sec > .menu-sec-body > .menu-sub > .menu-sub-head {
     padding-left: 16px;
-    color: rgba(185, 198, 245, 0.92);
-    font-size: 12.5px;
+    padding-top: 6px;
+    padding-bottom: 5px;
+    color: rgba(198, 209, 250, 0.95);
+    font-size: 13px;
     letter-spacing: 1px;
+    background: rgba(255, 255, 255, 0.035);
     border-left: 2px solid rgba(139, 162, 243, 0.45);
     margin-left: 10px;
     padding-top: 6px;
@@ -2192,6 +2196,7 @@ h3.pdfcmp-title {
     padding-left: 18px;
     color: rgba(143, 215, 196, 0.9);
     font-size: 12px;
+    background: rgba(0, 0, 0, 0.14);
     letter-spacing: 1px;
     border-left: 2px dashed rgba(143, 215, 196, 0.35);
     margin-left: 26px;
@@ -2371,7 +2376,7 @@ h3.pdfcmp-title {
 .seg-item input:disabled + span { background: #f1f3f6; color: #b0b4c0; cursor: not-allowed; }
 .seg-item:hover input:not(:disabled):not(:checked) + span { background: #eef2fd; }
 .bc-size { margin-left: auto; font-size: 12px; color: #7c7fa8; background: #f0f0f8; border-radius: 8px; padding: 2px 8px; align-self: center; }
-textarea[id^="bc-"], #h-msg, #mac-msg, #ae-msg, #ae-ct {
+textarea[id^="bc-"], #h-msg, #h-result, #mac-msg, #mac-result, #ae-msg, #ae-ct {
     width: 100%;
     border: 1px solid #d7dbe6;
     border-radius: 6px;
