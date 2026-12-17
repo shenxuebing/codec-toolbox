@@ -1187,7 +1187,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function applyFold() {
         var st = loadFold();
         document.querySelectorAll('.menu-sec, .menu-sub').forEach(function (sec) {
-            sec.classList.toggle('folded', !!st[sec.getAttribute('data-key')]);
+            var key = sec.getAttribute('data-key');
+            // 无历史记录时：一级组默认展开，二级子分组默认折叠（点组头才逐级展开）
+            var def = sec.classList.contains('menu-sub');
+            sec.classList.toggle('folded', key in st ? !!st[key] : def);
         });
     }
 

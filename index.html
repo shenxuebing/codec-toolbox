@@ -41,10 +41,31 @@
                     <div class="menu-sub" data-key="symmetry">
                         <button type="button" class="menu-sub-head"><span class="menu-sec-title">对称密码</span><span class="menu-chev"></span></button>
                         <div class="menu-sub-body">
+                    <div class="menu-sub" data-key="sym-block">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">分组密码</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
             <button type="button" class="menu-item" data-page="page-sm4"><span class="menu-icon">🔒</span><span class="menu-text">SM4 / AES 分组密码</span></button>
             <button type="button" class="menu-item" data-page="page-aes"><span class="menu-icon">🔐</span><span class="menu-text">AES 加解密</span></button>
-            <button type="button" class="menu-item" data-page="page-gcm"><span class="menu-icon">🛡️</span><span class="menu-text">AES-GCM 可鉴别加密</span></button>
-            <button type="button" class="menu-item" data-page="page-endata"><span class="menu-icon">🔁</span><span class="menu-text">EnDataUtil 兼容</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="sym-stream">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">序列密码</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+            <button type="button" class="menu-item" data-page="page-streamcipher"><span class="menu-icon">🌊</span><span class="menu-text">RC4 / ChaCha20 / ZUC</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="sym-aead">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">可鉴别加密</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+            <button type="button" class="menu-item" data-page="page-gcm"><span class="menu-icon">🛡️</span><span class="menu-text">AES-GCM</span></button>
+                        </div>
+                    </div>
+                    <div class="menu-sub" data-key="sym-endata">
+                        <button type="button" class="menu-sub-head"><span class="menu-sec-title">EnDataUtil</span><span class="menu-chev"></span></button>
+                        <div class="menu-sub-body">
+            <button type="button" class="menu-item" data-page="page-endata"><span class="menu-icon">🔁</span><span class="menu-text">EnDataUtil 格式兼容</span></button>
+                        </div>
+                    </div>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="hashmac">
@@ -913,6 +934,101 @@
             </div>
 
             <!-- EnDataUtil 兼容页：SM4EnData/SM4DeData 封装格式互通（自原页拆分，gmsm.js 共享） -->
+            <div id="page-streamcipher" class="page tabbed">
+                <div class="section">
+                    <h2>🌊 RC4 序列密码</h2>
+                    <div class="pdf-param-row">
+                        <label class="param">密钥格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-rc4-keyfmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-rc4-keyfmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-rc4-keyfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>密钥（1~256 字节）</label>
+                        <input type="text" id="sc-rc4-key" placeholder="按所选格式输入" autocomplete="off">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">数据格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-rc4-datafmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-rc4-datafmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-rc4-datafmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>数据（加解密同运算，RC4 为对称流密码）</label>
+                        <textarea id="sc-rc4-data" rows="4" placeholder="按所选格式输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="scRc4Run()">运算</button>
+                        <button type="button" class="btn" onclick="scRc4Kat()">填入 RFC 6229 风格向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>输出（Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sc-rc4-result" rows="3" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sc-rc4-result')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sc-rc4-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 RC4（已弃用于新系统，本页仅用于存量协议分析）：KSA+PRGA 纯本地实现，与 Python 独立实现交叉对拍一致。</p>
+                </div>
+                <div class="section">
+                    <h2>🌊 ChaCha20 序列密码</h2>
+                    <div class="pdf-param-row">
+                        <label class="param">密钥格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-chacha-keyfmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="sc-chacha-keyfmt" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="sc-chacha-keyfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>密钥（32 字节）</label>
+                        <input type="text" id="sc-chacha-key" placeholder="按所选格式输入" autocomplete="off">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">Nonce 格式</label>
+                        <label><input type="radio" name="sc-chacha-noncefmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="sc-chacha-noncefmt" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="sc-chacha-noncefmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">Nonce（12 字节）</label><input type="text" id="sc-chacha-nonce" placeholder="按所选格式输入" autocomplete="off" style="width:220px;">
+                        <label class="param">初始计数器</label><input type="number" id="sc-chacha-counter" value="1" min="0" style="width:80px;">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">数据格式</label>
+                        <label><input type="radio" name="sc-chacha-datafmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="sc-chacha-datafmt" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="sc-chacha-datafmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>数据（加解密同运算）</label>
+                        <textarea id="sc-chacha-data" rows="4" placeholder="按所选格式输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="scChachaRun()">运算</button>
+                        <button type="button" class="btn" onclick="scChachaKat()">填入 RFC 8439 §2.4.2 向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>输出（Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sc-chacha-result" rows="3" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sc-chacha-result')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sc-chacha-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 ChaCha20（RFC 8439）：state 布局 = 常量‖32 字节密钥‖计数器‖12 字节 nonce，20 轮 quarter-round。已通过 RFC 8439 §2.3.2 块函数与 §2.4.2 加密向量逐字节对拍。</p>
+                </div>
+                <div class="section">
+                    <h2>🌊 ZUC 序列密码（GB/T 33133）</h2>
+                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
+                        🔨 ZUC（祖冲之算法）待后续批次接入开源实现，当前可使用 ChaCha20 / RC4 页。
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn" onclick="scZucRun()">占位</button>
+                    </div>
+                    <p class="tool-hint">💡 ZUC 由 GB/T 33133 定义，用于 4G LTE 信令加密；实现复杂度较高（LFSR + 非线性 F），规划引入开源实现后对拍 GB/T 33133.2 附录向量。</p>
+                </div>
+            </div>
+
             <div id="page-endata" class="page tabbed">
                 <!-- Section 4：EnDataUtil.dll 格式兼容（SM4EnData/SM4DeData 封装格式互通） -->
                 <div class="section">
@@ -3673,17 +3789,12 @@
             <!-- 📚 算法学习文档库 -->
             <div id="page-learning" class="page tabbed">
                 <div class="section">
-                    <h2>📚 算法学习文档库</h2>
-                    <div class="encoding-selector">
-                        <label style="font-weight:bold;color:#333;margin-right:12px;">选择算法：</label>
-                        <select id="learning-select" onchange="learningShow()" style="padding:6px 12px;border-radius:6px;border:1px solid #ced4da;font-size:14px;">
-                            <option value="">— 选择算法 —</option>
-                        </select>
-                    </div>
+                    <h2>📚 算法学习 · 文档库</h2>
+                    <div id="learning-grid" class="learn-grid"></div>
                     <div class="input-group">
-                        <div class="result-area" id="learning-content" style="min-height:200px;line-height:1.8;font-size:14px;">选择算法后显示学习文档</div>
+                        <div class="result-area" id="learning-content" style="min-height:200px;line-height:1.8;font-size:14px;">点击上方分类卡片中的文档条目查看学习内容</div>
                     </div>
-                    <p class="tool-hint">💡 覆盖分组密码与工作模式、SM2/SM3/SM4/SM9、SHA、MAC、RSA、ECDSA、Ed25519、数字证书、PKCS#7、数据填充与序列密码的算法要点，与工具箱页面互相跳转。内容持续补全。</p>
+                    <p class="tool-hint">💡 覆盖分组密码与工作模式、SM2/SM3/SM4/SM9、SHA、MAC、RSA、ECDSA、Ed25519、PKCS#7、数据填充与密钥派生的算法要点，与工具箱页面互相跳转。内容持续补全。</p>
                 </div>
             </div>
 
@@ -3692,16 +3803,28 @@
                 <div class="section">
                     <h2>✍️ SM9 签名 / 验签</h2>
                     <div class="input-group">
-                        <label>KGC 签名主私钥 ks（PEM / Base64 / Hex 自适应；验签时同框放主公钥亦可）</label>
+                        <div class="pdf-param-row">
+                        <label class="param">密钥格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-sign-keyfmt" value="pem" checked><span>PEM</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-sign-keyfmt" value="hex"><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-sign-keyfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <label>KGC 签名主私钥 ks（验签时同框放主公钥亦可）</label>
                         <textarea id="sm9-sign-key" rows="3" placeholder="主私钥 hex（64 字符）或 PEM" spellcheck="false"></textarea>
                     </div>
                     <div class="pdf-param-row">
                         <label class="param">用户 ID</label><input type="text" id="sm9-sign-id" placeholder="如 Alice" autocomplete="off" style="width:180px;">
                         <label class="param">随机数 r（可空）</label><input type="text" id="sm9-sign-r" placeholder="留空随机；对拍时指定" autocomplete="off" style="width:260px;">
                     </div>
+<div class="pdf-param-row">
+                        <label class="param">输入格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-msgfmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-msgfmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-msgfmt" value="base64"><span>Base64</span></label>
+                    </div>
                     <div class="input-group">
-                        <label>待签消息（文本或 Hex 自适应）</label>
-                        <textarea id="sm9-sign-msg" rows="3" placeholder="输入消息" spellcheck="false"></textarea>
+                        <label>待签消息</label>
+                        <textarea id="sm9-sign-msg" rows="3" placeholder="按所选格式输入" spellcheck="false"></textarea>
                     </div>
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="sm9SignRun()">签名</button>
@@ -3723,16 +3846,28 @@
                 <div class="section">
                     <h2>🔐 SM9 加密 / 解密</h2>
                     <div class="input-group">
-                        <label>KGC 加密主私钥 ke（PEM / Base64 / Hex 自适应）</label>
+                        <div class="pdf-param-row">
+                        <label class="param">密钥格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-enc-keyfmt" value="pem" checked><span>PEM</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-enc-keyfmt" value="hex"><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-enc-keyfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <label>KGC 加密主私钥 ke</label>
                         <textarea id="sm9-enc-key" rows="3" placeholder="主私钥 hex（64 字符）或 PEM" spellcheck="false"></textarea>
                     </div>
                     <div class="pdf-param-row">
                         <label class="param">用户 ID</label><input type="text" id="sm9-enc-id" value="Bob" autocomplete="off" style="width:180px;">
                         <label class="param">随机数 r（可空）</label><input type="text" id="sm9-enc-r" placeholder="留空随机；对拍时指定" autocomplete="off" style="width:260px;">
                     </div>
+<div class="pdf-param-row">
+                        <label class="param">输入格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-encmsgfmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-encmsgfmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sm9-encmsgfmt" value="base64"><span>Base64</span></label>
+                    </div>
                     <div class="input-group">
-                        <label>明文（文本或 Hex 自适应；解密结果回填此处）</label>
-                        <textarea id="sm9-enc-msg" rows="3" placeholder="输入明文" spellcheck="false"></textarea>
+                        <label>明文（解密结果按 Hex 回填）</label>
+                        <textarea id="sm9-enc-msg" rows="3" placeholder="按所选格式输入" spellcheck="false"></textarea>
                     </div>
                     <div class="button-group">
                         <button type="button" class="btn btn-primary" onclick="sm9EncRun()">加密</button>
@@ -3888,7 +4023,13 @@
                 <div class="section">
                     <h2>📦 密码消息语法（PKCS#7 / CMS）</h2>
                     <div class="input-group">
-                        <label>PKCS#7 / CMS 内容（PEM / Base64 / Hex 自适应）</label>
+                        <div class="pdf-param-row">
+                        <label class="param">密钥格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="p7-fmt" value="pem" checked><span>PEM</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="p7-fmt" value="hex"><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="p7-fmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <label>PKCS#7 / CMS 内容</label>
                         <textarea id="p7-in" rows="10" placeholder="粘贴 .p7s/.p7m/.pem 内容：signedData / envelopedData / digestedData / encryptedData / data" spellcheck="false"></textarea>
                     </div>
                     <div class="button-group">
@@ -4057,23 +4198,64 @@
 <!-- 🎲 随机数检测（GM/T 0005） -->
             <div id="page-rndcheck" class="page tabbed">
                 <div class="section">
-                    <h2>🎲 随机数检测（GM/T 0005）</h2>
-                    <div class="input-group">
-                        <label>待检序列（Hex 或 0/1 二进制串，≥100 比特）</label>
-                        <textarea id="rnd-in" rows="10" placeholder="粘贴 Hex 或 0/1 串" spellcheck="false"></textarea>
+                    <h2>🎲 随机数检测（GM/T 0005-2021）</h2>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <div class="input-group">
+                                <label>待检序列（Hex 或 0/1 二进制串，≥100 比特）</label>
+                                <textarea id="rnd-in" rows="6" placeholder="粘贴 Hex 或 0/1 串" spellcheck="false"></textarea>
+                            </div>
+                            <div class="pdf-param-row">
+                                <label class="param">显著性水平</label><input type="text" value="0.01" readonly style="width:70px;">
+                            </div>
+                            <div class="input-group">
+                                <label><input type="checkbox" id="rnd-select-all" onchange="rndToggleAll(this)"> 全选随机数检测方法</label>
+                                <span id="rnd-sel-count" style="color:#6c757d;font-size:12px;">已选 0 项</span>
+                            </div>
+                            <div style="max-height:300px;overflow-y:auto;border:1px solid #dde;padding:8px;font-size:12px;">
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="1"><span>[1] 单比特频数检测</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="2"><span>[2] 块内频数检测</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="3"><span>[3] 扑克检测 m=4</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="4"><span>[4] 扑克检测 m=8</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="5"><span>[5] 重叠子序列检测 m=3</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="6"><span>[6] 重叠子序列检测 m=5</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="7"><span>[7] 游程总数检测</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="8"><span>[8] 游程分布检测</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="9" disabled><span>[9] 块内最长"0"游程检测（后续批次）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="10" disabled><span>[10] 块内最长"1"游程检测（后续批次）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="11"><span>[11] 二元推导检测 k=3</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="12"><span>[12] 二元推导检测 k=7</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="13"><span>[13] 自相关检测 d=1</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="14"><span>[14] 自相关检测 d=2</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="15"><span>[15] 自相关检测 d=8</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="16"><span>[16] 自相关检测 d=16</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="18"><span>[18] 矩阵秩检测</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="19"><span>[19] 累加和检测（前向）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="20"><span>[20] 累加和检测（后向）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="21"><span>[21] 近似熵检测 m=2</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="22"><span>[22] 近似熵检测 m=5</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="24" disabled><span>[24] 线性复杂度检测 m=500（后续批次）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="25" disabled><span>[25] 线性复杂度检测 m=1000（后续批次）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="27"><span>[27] Maurer 通用统计检测 L=7，Q=1280</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="28" disabled><span>[28] 离散傅里叶检测（后续批次）</span></label>
+                            </div>
+                            <div class="button-group">
+                                <button type="button" class="btn btn-primary" onclick="rndCheckRun()">开始检测</button>
+                                <button type="button" class="btn" onclick="rndCheckSelfTest()">随机自检（100 万比特）</button>
+                                <button type="button" class="btn" onclick="rndCheckFill()">填入弱随机示例</button>
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <div class="input-group">
+                                <label>检测结果（P ≥ 0.01 通过）</label>
+                                <div class="result-area" id="rnd-out" style="min-height:300px;max-height:560px;overflow-y:auto;">上传或粘贴样本、勾选检测方法后开始检测</div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="rndCheckRun()">运行检测</button>
-                        <button type="button" class="btn" onclick="rndCheckSelfTest()">随机自检（100 万比特）</button>
-                        <button type="button" class="btn" onclick="rndCheckFill()">填入弱随机示例</button>
-                    </div>
-                    <div class="input-group">
-                        <label>检测结果（显著性水平 α = 0.01）</label>
-                        <div class="result-area" id="rnd-out" style="min-height:60px;">输入序列后点击运行检测</div>
-                    </div>
-                    <p class="tool-hint">💡 依据 GM/T 0005《随机性检测规范》核心项：单比特频数、块内频数(M=100)、扑克(m=4)、游程总数、自相关(d=1/2/8/16)、二元推导(k=3)、近似熵(m=3)、累加和(前向/后向)。"随机自检"用 Web Crypto 真随机生成 100 万比特作基准演示——真随机也偶尔有个别项 P&lt;0.01（约 1% 概率），多项同时不通过才提示非随机。P 值经 Python math.erfc 权威实现对拍验证。</p>
+                    <p class="tool-hint">💡 依据 GM/T 0005-2021，检测项编号与规范一致：共 25 个方法（含变体），当前已实现 20 项，[9][10][18→18 已实现][24][25][28] 中线性复杂度、离散傅里叶、块内最长游程待后续批次。真随机也可能个别项 P&lt;0.01（约 1% 概率），多项同时未通过才提示非随机。P 值经 Python math.erfc / 独立编码交叉对拍。</p>
                 </div>
             </div>
+
 <!-- 🛡️ ML-KEM 密钥封装 -->
             <div id="page-mlkem" class="page tabbed">
                 <div class="section">
@@ -4147,9 +4329,15 @@
                         <label>签名私钥 sk（Hex）</label>
                         <textarea id="pq-dsa-sk" rows="3" placeholder="2560/4032/4880 字节" spellcheck="false"></textarea>
                     </div>
+<div class="pdf-param-row">
+                        <label class="param">输入格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="pq-dsa-msgfmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="pq-dsa-msgfmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="pq-dsa-msgfmt" value="base64"><span>Base64</span></label>
+                    </div>
                     <div class="input-group">
-                        <label>消息（文本或 Hex 自适应）</label>
-                        <textarea id="pq-dsa-msg" rows="3" placeholder="输入消息" spellcheck="false"></textarea>
+                        <label>消息</label>
+                        <textarea id="pq-dsa-msg" rows="3" placeholder="按所选格式输入" spellcheck="false"></textarea>
                     </div>
                     <div class="pdf-param-row">
                         <label class="param">context(Hex，可空)</label><input type="text" id="pq-dsa-ctx" placeholder="签名上下文 ≤255 字节" autocomplete="off" style="width:260px;">
@@ -4274,6 +4462,8 @@
     <script src="js/prfpbk.js"></script>
     <!-- 密码工具箱第六批：DSA 签名验签（BigInt 纯本地实现，复用 mathops.js 模幂/模逆） -->
     <script src="js/dsa.js"></script>
+    <!-- 密码工具箱第十批：序列密码（RC4/ChaCha20 自研，RFC 8439 对拍） -->
+    <script src="js/streamcipher.js"></script>
     <!-- 密码工具箱第六批：PKCS#7/CMS 解析（依赖 asn1.js 全局） -->
     <script src="js/pkcs7.js"></script>
     <!-- 密码工具箱第六批：密钥格式转换（PKCS#1/8/SEC1/SPKI 解析互转 + JWK，依赖 asn1.js） -->

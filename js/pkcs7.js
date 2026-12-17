@@ -10,26 +10,31 @@ function p7Content(node) { return node.rawBytes.slice(node.headerLen); }
 
 // PEM / Base64 / Hex 自适应 → 字节
 function p7InputToBytes(raw) {
-    var b64Match = raw.match(/-----BEGIN[\s\S]*?-----([A-Za-z0-9+/=\s]+)-----END/);
-    if (!b64Match) {
-        // 纯 Hex 判定优先于裸 Base64 启发式（纯 hex 且偶长，避免 4 倍长 hex 被误当 Base64）
-        var hexTry = raw.replace(/0[xX]/g, '').replace(/[\s:]+/g, '');
-        if (/^[0-9a-fA-F]+$/.test(hexTry) && hexTry.length % 2 === 0) b64Match = null;
-        else if (/^[A-Za-z0-9+/=\s]+$/.test(raw) && raw.replace(/\s+/g, '').length % 4 === 0 && /[A-Za-z]/.test(raw)) b64Match = [null, raw];
+    // 按用户手工选择的格式（pem/base64/hex）严格解码，不做自适应
+    var fmt = moRadio('p7-fmt');
+    var s = (raw || '').trim();
+    if (!s) throw new Error('请粘贴 PKCS#7 / CMS 内容');
+    if (fmt === 'pem') {
+        var pm = s.match(/-----BEGIN[\s\S]*?-----([A-Za-z0-9+/=\s]+)-----END/);
+        if (!pm) throw new Error('所选格式为 PEM，但内容缺少 -----BEGIN/END 头');
+        var bin = atob(pm[1].replace(/\s+/g, ''));
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
     }
-    var b64;
-    if (b64Match) b64 = b64Match[1];
-    if (b64) {
-        var bin = atob(b64.replace(/\s+/g, ''));
-        var bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
+    if (fmt === 'base64') {
+        var b = s.replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b) || b.length % 4 !== 0) throw new Error('所选格式为 Base64，但内容不合法（需 4 倍长）');
+        var bin2 = atob(b);
+        var out2 = new Uint8Array(bin2.length);
+        for (var j = 0; j < bin2.length; j++) out2[j] = bin2.charCodeAt(j);
+        return out2;
     }
-    var hex = raw.replace(/0[xX]/g, '').replace(/[\s:]+/g, '');
-    if (!/^[0-9a-fA-F]+$/.test(hex) || hex.length % 2 !== 0) throw new Error('内容不是合法的 PEM / Base64 / Hex');
-    var out = new Uint8Array(hex.length / 2);
-    for (var j = 0; j < out.length; j++) out[j] = parseInt(hex.substr(j * 2, 2), 16);
-    return out;
+    var h = s.replace(/^0[xX]/, '').replace(/[\s:]+/g, '');
+    if (!/^[0-9a-fA-F]+$/.test(h) || h.length % 2 !== 0) throw new Error('所选格式为 Hex，但内容不合法（需偶长十六进制）');
+    var out3 = new Uint8Array(h.length / 2);
+    for (var k = 0; k < out3.length; k++) out3[k] = parseInt(h.substr(k * 2, 2), 16);
+    return out3;
 }
 
 function p7Hex(bytes, max) {

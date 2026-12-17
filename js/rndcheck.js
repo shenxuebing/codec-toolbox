@@ -207,13 +207,151 @@ function rcCusum(b) {
     ];
 }
 
-// 全套检测
+
+// ---------- GM/T 0005 全套补充检测（编号与参考站一致） ----------
+// ③' 扑克 m=8（同 rcPoker，m=8）
+// ⑤⑥ 重叠子序列检测（Serial Test）：所有 m 位模式的频次偏差 χ²
+function rcSerial(b, m) {
+    var n = b.length;
+    if (n < m * 100) return { name: '重叠子序列(m=' + m + ')', stat: '—', p: -1, note: '长度不足' };
+    // NIST/GM/T Serial：n 个循环 m 位子串（首尾相接），∇ψ²(m) = ψ²(m) − ψ²(m−1)
+    function psiSeq(mm) {
+        var cnt2 = 1 << mm;
+        var counts = new Array(cnt2).fill(0);
+        var v2 = 0, mask2 = cnt2 - 1;
+        for (var i2 = 0; i2 < n + mm - 1; i2++) {
+            v2 = ((v2 << 1) | b[i2 % n]) & mask2;
+            if (i2 >= mm - 1) counts[v2]++;
+        }
+        var s = 0;
+        for (var k2 = 0; k2 < cnt2; k2++) s += counts[k2] * counts[k2];
+        return cnt2 / n * s - n;
+    }
+    var psiM = psiSeq(m);
+    var psiM1 = m > 1 ? psiSeq(m - 1) : 0;
+    var dv = psiM - psiM1;
+    var df = (1 << m) - (1 << (m - 1));
+    return { name: '重叠子序列(m=' + m + ')', stat: 'Δψ²=' + dv.toFixed(4), p: rcIgac(df / 2, dv / 2) };
+}
+// ⑧ 游程分布检测：各长度游程个数的 χ² 检验（长度 1..maxRun 桶 + ≥maxRun 尾桶）
+function rcRunsDist(b) {
+    // GM/T 0005 游程分布：0 游程与 1 游程分别按长度 1..V 统计（V=⌈log2 n⌉−2），
+    // 期望 e_i = (n+2−i)/2^(i+2)，χ² = Σ (obs−e)²/e，自由度 2V−2
+    var n = b.length;
+    var V = Math.max(4, Math.ceil(Math.log2(n)) - 2);
+    if (n < 100) return { name: '游程分布', stat: '—', p: -1, note: '长度不足' };
+    var obs0 = new Array(V).fill(0), obs1 = new Array(V).fill(0);
+    var runLen = 1;
+    for (var i = 1; i < n; i++) {
+        if (b[i] === b[i - 1]) { runLen++; continue; }
+        var bucket = Math.min(runLen, V) - 1;
+        if (b[i - 1]) obs1[bucket]++; else obs0[bucket]++;
+        runLen = 1;
+    }
+    var last = Math.min(runLen, V) - 1;
+    if (b[n - 1]) obs1[last]++; else obs0[last]++;
+    var chi2 = 0, df = 0;
+    for (var L = 1; L <= V; L++) {
+        var e = (n + 2 - L) / Math.pow(2, L + 2);
+        if (e >= 5) {
+            chi2 += (obs0[L - 1] - e) * (obs0[L - 1] - e) / e + (obs1[L - 1] - e) * (obs1[L - 1] - e) / e;
+            df += 2;
+        }
+    }
+    df = Math.max(1, df - 2);
+    return { name: '游程分布', stat: 'χ²=' + chi2.toFixed(2), p: rcIgac(df / 2, chi2 / 2) };
+}
+// ⑪' 二元推导 k=7（同 rcDerivative 参数化）
+// ⑱ 矩阵秩检测（32×32 GF(2) 高斯消元，秩 3 桶 χ²）
+function rcMatrixRank(b) {
+    var Q = 32, rows = Math.floor(b.length / (Q * Q));
+    if (rows < 20) return { name: '矩阵秩', stat: '—', p: -1, note: '长度不足（需 ≥20 个 32×32 矩阵）' };
+    var cnt = [0, 0, 0]; // 桶：秩=Q、秩=Q-1、秩<Q-1
+    for (var m = 0; m < rows; m++) {
+        var mat = new Array(Q);
+        var rr, cc;
+        for (rr = 0; rr < Q; rr++) {
+            var row = new Uint8Array(Q);
+            for (cc = 0; cc < Q; cc++) row[cc] = b[m * Q * Q + rr * Q + cc];
+            mat[rr] = row;
+        }
+        var rank = 0;
+        for (var col2 = 0; col2 < Q && rank < Q; col2++) {
+            var piv = -1;
+            for (rr = rank; rr < Q; rr++) if (mat[rr][col2]) { piv = rr; break; }
+            if (piv >= 0) {
+                var tmp = mat[rank]; mat[rank] = mat[piv]; mat[piv] = tmp;
+                for (var r2 = rank + 1; r2 < Q; r2++)
+                    if (mat[r2][col2])
+                        for (var c2 = col2; c2 < Q; c2++) mat[r2][c2] ^= mat[rank][c2];
+                rank++;
+            }
+        }
+        if (rank === Q) cnt[2]++;
+        else if (rank === Q - 1) cnt[1]++;
+        else cnt[0]++;
+    }
+    // NIST 理论概率（Q=32）：p0≈0.2888, p1≈0.5776, p2≈0.1336
+    var p0 = 0.2888, p1 = 0.5776, p2 = 0.1336;
+    // 桶-概率配对：cnt[2]=秩Q↔p0、cnt[1]=秩Q-1↔p1、cnt[0]=秩<Q-1↔p2
+    var chi2 = (cnt[2] - rows * p0) * (cnt[2] - rows * p0) / (rows * p0) +
+        (cnt[1] - rows * p1) * (cnt[1] - rows * p1) / (rows * p1) +
+        (cnt[0] - rows * p2) * (cnt[0] - rows * p2) / (rows * p2);
+    return { name: '矩阵秩', stat: '秩Q/Q-1/<Q-1=' + cnt[2] + '/' + cnt[1] + '/' + cnt[0], p: rcIgac(2, chi2 / 2) };
+}
+// ㉗ Maurer 通用统计（L=7, Q=1280 简化版）
+function rcMaurer(b, L, Q) {
+    var n = b.length;
+    if (n < Q * L + 10 * L * (1 << L)) return { name: 'Maurer(L=' + L + ')', stat: '—', p: -1, note: '长度不足' };
+    var table = new Array(1 << L).fill(0);
+    var i;
+    for (i = 0; i < Q; i++) {
+        var v = 0;
+        for (var j = 0; j < L; j++) v = (v << 1) | b[i * L + j];
+        table[v] = i + 1;
+    }
+    var sum = 0, count = 0;
+    for (i = Q; i < Math.floor(n / L); i++) {
+        var v2 = 0;
+        for (var j2 = 0; j2 < L; j2++) v2 = (v2 << 1) | b[i * L + j2];
+        var dist = i + 1 - table[v2];
+        table[v2] = i + 1;
+        sum += Math.log(dist) / Math.LN2;
+        count++;
+    }
+    var f = sum / count;
+    // 期望与方差（L=7 近似）：E≈6.195, σ≈3.125/√count（NIST 表）
+    var expected = [null, null, null, null, null, null, 6.195][L] || 6.195;
+    var sigma = 3.125 / Math.sqrt(count);
+    var z = Math.abs(f - expected) / sigma;
+    return { name: 'Maurer(L=' + L + ',Q=' + Q + ')', stat: 'f=' + f.toFixed(5), p: rcClamp01(rcErfc(z / Math.SQRT2)) };
+}
+
+// 全套检测（按参考站编号组织）
 function rcRunAll(bits) {
-    var rs = [rcMonobit(bits), rcBlockFreq(bits, 100), rcPoker(bits, 4), rcRuns(bits)];
-    [1, 2, 8, 16].forEach(function (d) { rs.push(rcAutocorr(bits, d)); });
-    rs.push(rcDerivative(bits, 3));
-    rs.push(rcApEn(bits, 3));
-    rs = rs.concat(rcCusum(bits));
+    // 按参考站编号（GM/T 0005-2021）：[9][10][18][24][25][27][28] 待后续批次
+    var rs = [
+        rcMonobit(bits),                                        // [1]
+        rcBlockFreq(bits, 100),                                 // [2]
+        rcPoker(bits, 4),                                       // [3]
+        rcPoker(bits, 8),                                       // [4]
+        rcSerial(bits, 3),                                      // [5]
+        rcSerial(bits, 5),                                      // [6]
+        rcRuns(bits),                                           // [7]
+        rcRunsDist(bits),                                       // [8]
+        rcDerivative(bits, 3),                                  // [11]
+        rcDerivative(bits, 7),                                  // [12]
+        rcAutocorr(bits, 1),                                    // [13]
+        rcAutocorr(bits, 2),                                    // [14]
+        rcAutocorr(bits, 8),                                    // [15]
+        rcAutocorr(bits, 16),                                   // [16]
+        rcMatrixRank(bits),                                     // [18]
+        rcCusum(bits)[0],                                       // [19]
+        rcCusum(bits)[1],                                       // [20]
+        rcApEn(bits, 2),                                        // [21]
+        rcApEn(bits, 5),                                        // [22]
+        rcMaurer(bits, 7, 1280)                                 // [27]
+    ];
     return rs;
 }
 
@@ -244,6 +382,48 @@ function rcRender(outEl, results, alpha) {
     html += '<div style="margin-top:10px;font-weight:bold;">总体：' + pass + ' / ' + total + ' 项通过' +
         (pass === total ? ' —— 未发现显著非随机特征' : ' —— 存在未通过项，序列可能具有非随机特征') + '</div>';
     outEl.innerHTML = html;
+}
+
+// 检测项编号→函数映射（参考站编号；false = 已规划待实现）
+var RC_ITEMS = [
+    { id: 1, label: '单比特频数检测', fn: function (b) { return [rcMonobit(b)]; } },
+    { id: 2, label: '块内频数检测', fn: function (b) { return [rcBlockFreq(b, 100)]; } },
+    { id: 3, label: '扑克检测 m=4', fn: function (b) { return [rcPoker(b, 4)]; } },
+    { id: 4, label: '扑克检测 m=8', fn: function (b) { return [rcPoker(b, 8)]; } },
+    { id: 5, label: '重叠子序列检测 m=3', fn: function (b) { return [rcSerial(b, 3)]; } },
+    { id: 6, label: '重叠子序列检测 m=5', fn: function (b) { return [rcSerial(b, 5)]; } },
+    { id: 7, label: '游程总数检测', fn: function (b) { return [rcRuns(b)]; } },
+    { id: 8, label: '游程分布检测', fn: function (b) { return [rcRunsDist(b)]; } },
+    { id: 9, label: '块内最长"0"游程检测', fn: null },
+    { id: 10, label: '块内最长"1"游程检测', fn: null },
+    { id: 11, label: '二元推导检测 k=3', fn: function (b) { return [rcDerivative(b, 3)]; } },
+    { id: 12, label: '二元推导检测 k=7', fn: function (b) { return [rcDerivative(b, 7)]; } },
+    { id: 13, label: '自相关检测 d=1', fn: function (b) { return [rcAutocorr(b, 1)]; } },
+    { id: 14, label: '自相关检测 d=2', fn: function (b) { return [rcAutocorr(b, 2)]; } },
+    { id: 15, label: '自相关检测 d=8', fn: function (b) { return [rcAutocorr(b, 8)]; } },
+    { id: 16, label: '自相关检测 d=16', fn: function (b) { return [rcAutocorr(b, 16)]; } },
+    { id: 18, label: '矩阵秩检测', fn: function (b) { return [rcMatrixRank(b)]; } },
+    { id: 19, label: '累加和检测（前向）', fn: function (b) { return [rcCusum(b)[0]]; } },
+    { id: 20, label: '累加和检测（后向）', fn: function (b) { return [rcCusum(b)[1]]; } },
+    { id: 21, label: '近似熵检测 m=2', fn: function (b) { return [rcApEn(b, 2)]; } },
+    { id: 22, label: '近似熵检测 m=5', fn: function (b) { return [rcApEn(b, 5)]; } },
+    { id: 24, label: '线性复杂度检测 m=500', fn: null },
+    { id: 25, label: '线性复杂度检测 m=1000', fn: null },
+    { id: 27, label: 'Maurer 通用统计检测 L=7，Q=1280', fn: function (b) { return [rcMaurer(b, 7, 1280)]; } },
+    { id: 28, label: '离散傅里叶检测', fn: null }
+];
+
+function rcRunSelected(bits, selectedIds) {
+    var rs = [];
+    RC_ITEMS.forEach(function (item) {
+        if (selectedIds.indexOf(item.id) < 0) return;
+        if (!item.fn) {
+            rs.push({ name: item.label, stat: '—', p: -1, note: '待后续批次实现' });
+        } else {
+            item.fn(bits).forEach(function (r) { rs.push(r); });
+        }
+    });
+    return rs;
 }
 
 function rndCheckRun() {
@@ -289,3 +469,16 @@ function rndCheckFill() {
     for (var i = 0; i < 20000; i++) s += (i % 8 < 4) ? '1' : '0';
     document.getElementById('rnd-in').value = s;
 }
+
+function rndToggleAll(master) {
+    document.querySelectorAll('.rnd-method:not([disabled])').forEach(function (el) { el.checked = master.checked; });
+    rndUpdateCount();
+}
+function rndUpdateCount() {
+    var n = document.querySelectorAll('.rnd-method:checked').length;
+    var el = document.getElementById('rnd-sel-count');
+    if (el) el.textContent = '已选 ' + n + ' 项';
+}
+document.addEventListener('change', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('rnd-method')) rndUpdateCount();
+});

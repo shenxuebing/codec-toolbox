@@ -127,9 +127,8 @@ function pqDsaKeygen() {
 function pqDsaMsgToBytes(str) {
     var s = (str || '').trim();
     if (!s) return new Uint8Array(0);
-    var hex = s.replace(/^0[xX]/, '').replace(/[\s:]+/g, '').toLowerCase();
-    if (/^[0-9a-f]+$/.test(hex) && hex.length % 2 === 0) return pqHexToBytes(hex);
-    return new TextEncoder().encode(s);
+    var fmt = moRadio('pq-dsa-msgfmt');
+    return scDecodeInput(s, fmt); // 复用三格式严格解码
 }
 
 function pqDsaSign() {

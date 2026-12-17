@@ -14,17 +14,12 @@ function sm9Ensure() {
     return SM9_READY;
 }
 
-// 消息输入自适应：合法偶长 hex → 字节；否则按 UTF-8 文本
+// 消息解码：按用户手工选择的格式（Hex/文本/Base64）严格解码，不做自适应
 function sm9MsgToBytes(str) {
     var s = (str || '').trim();
     if (!s) throw new Error('消息不能为空');
-    var hex = s.replace(/^0[xX]/, '').replace(/[\s:]+/g, '');
-    if (/^[0-9a-fA-F]+$/.test(hex) && hex.length % 2 === 0) {
-        var out = new Uint8Array(hex.length / 2);
-        for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-        return out;
-    }
-    return new TextEncoder().encode(s);
+    var fmt = moRadio('sm9-msgfmt');
+    return scDecodeInput(s, fmt); // 复用序列密码页的三格式严格解码（含合法性校验）
 }
 
 function sm9HexToBytes(hex) {
@@ -38,17 +33,17 @@ function sm9BytesToHex(bytes) {
     return Array.prototype.map.call(bytes, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
 }
 
-// 主私钥/主公钥输入自适应：PEM 透传；裸 hex；裸 Base64 → hex
-function sm9KeyNormalize(v) {
+// 主密钥输入：按手工选择的格式（PEM/Hex/Base64）严格解码，不做自适应
+function sm9KeyNormalize(v, fmtName) {
     var s = (v || '').trim();
     if (!s) throw new Error('请输入主密钥（PEM 或 hex）');
-    if (s.indexOf('-----BEGIN') >= 0) return s;
-    var hex = s.replace(/^0[xX]/, '').replace(/[\s:]+/g, '');
-    if (/^[0-9a-fA-F]+$/.test(hex) && hex.length % 2 === 0) return hex;
-    var bin = atob(s.replace(/\s+/g, ''));
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return sm9BytesToHex(bytes);
+    var fmt = fmtName || 'pem';
+    if (fmt === 'pem') {
+        if (s.indexOf('-----BEGIN') < 0) throw new Error('所选格式为 PEM，但内容缺少 -----BEGIN 头');
+        return s; // 库 keyArg 支持 PEM 透传
+    }
+    var bytes = scDecodeInput(s, fmt);
+    return sm9BytesToHex(bytes); // hex 透传给库
 }
 
 function sm9SetOut(elId, text, ok) {
@@ -73,7 +68,7 @@ async function sm9SignRun() {
     var out = 'sm9-sign-out';
     try {
         await sm9Ensure();
-        var ks = sm9KeyNormalize(document.getElementById('sm9-sign-key').value);
+        var ks = sm9KeyNormalize(document.getElementById('sm9-sign-key').value, moRadio('sm9-sign-keyfmt'));
         var id = document.getElementById('sm9-sign-id').value.trim();
         if (!id) throw new Error('用户标识不能为空');
         var msg = sm9MsgToBytes(document.getElementById('sm9-sign-msg').value);
@@ -89,7 +84,7 @@ async function sm9VerifyRun() {
     var out = 'sm9-sign-out';
     try {
         await sm9Ensure();
-        var ppub = sm9KeyNormalize(document.getElementById('sm9-sign-key').value);
+        var ppub = sm9KeyNormalize(document.getElementById('sm9-sign-key').value, moRadio('sm9-sign-keyfmt'));
         var id = document.getElementById('sm9-id-warning') ? document.getElementById('sm9-sign-id').value.trim() : document.getElementById('sm9-sign-id').value.trim();
         var msg = sm9MsgToBytes(document.getElementById('sm9-sign-msg').value);
         var sig = document.getElementById('sm9-sign-sig').value.trim().replace(/^0[xX]/i, '');
@@ -123,7 +118,7 @@ async function sm9EncRun() {
     var out = 'sm9-enc-out';
     try {
         await sm9Ensure();
-        var ke = sm9KeyNormalize(document.getElementById('sm9-enc-key').value);
+        var ke = sm9KeyNormalize(document.getElementById('sm9-enc-key').value, moRadio('sm9-enc-keyfmt'));
         var id = document.getElementById('sm9-enc-id').value.trim() || 'Bob';
         var msg = sm9MsgToBytes(document.getElementById('sm9-enc-msg').value);
         var rHex = document.getElementById('sm9-enc-r').value.trim().replace(/^0[xX]/i, '');
@@ -139,7 +134,7 @@ async function sm9DecRun() {
     var out = 'sm9-enc-out';
     try {
         await sm9Ensure();
-        var ke = sm9KeyNormalize(document.getElementById('sm9-enc-key').value);
+        var ke = sm9KeyNormalize(document.getElementById('sm9-enc-key').value, moRadio('sm9-enc-keyfmt'));
         var id = document.getElementById('sm9-enc-id').value.trim();
         var ct = document.getElementById('sm9-enc-ct').value.trim().replace(/^0[xX]/i, '');
         if (!ct || !/^[0-9a-fA-F]+$/.test(ct)) throw new Error('密文需为 hex');

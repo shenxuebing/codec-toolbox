@@ -2243,3 +2243,54 @@ h3.pdfcmp-title {
     padding: 1px 6px;
     margin-left: 4px;
 }
+
+/* ===================== 算法学习文档库：分类卡片网格（参照灵析版式） ===================== */
+.learn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.learn-card {
+    background: #fff;
+    border: 1px solid #e3e6ee;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(43, 40, 86, 0.06);
+}
+.learn-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: #2b2856;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef0f5;
+    margin-bottom: 8px;
+}
+.learn-badge {
+    font-size: 12px;
+    font-weight: normal;
+    color: #7c7fa8;
+    background: #f0f0f8;
+    border-radius: 10px;
+    padding: 1px 10px;
+}
+.learn-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 7px 6px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    border-radius: 6px;
+}
+.learn-item:hover { background: #f4f2fb; color: #2b2856; }
+.learn-item.active { background: #ece9fb; color: #2b2856; font-weight: bold; }
+.learn-doc-icon { font-size: 13px; }
