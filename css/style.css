@@ -2144,39 +2144,51 @@ h3.pdfcmp-title {
 .menu-sec.folded > .menu-sec-body,
 .menu-sub.folded > .menu-sub-body { display: none; }
 
-/* 子分组头 */
+/* 子分组头（管理后台风：圆角亮块、展开态左蓝条+蓝色亮底） */
 .menu-sub-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
-    padding: 7px 12px 5px 20px;
+    width: auto;
+    margin: 3px 10px;
+    padding: 8px 12px;
     border: none;
-    background: transparent;
-    color: rgba(165, 184, 247, 0.85);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #dfe7f5;
     font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
     text-align: left;
     cursor: pointer;
     user-select: none;
-    transition: color 0.2s;
+    transition: color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
-.menu-sub-head:hover { color: rgba(198, 210, 250, 1); }
+/* 展开态：左蓝条 + 蓝色 14% 亮块 + 纯白字（与折叠态明显区分） */
+.menu-sub:not(.folded) > .menu-sub-head {
+    background: rgba(64, 158, 255, 0.14);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 #409eff;
+}
+
+.menu-sub-head:hover {
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.28);
+}
 
 /* ---------- 层级区分（扁平化后：一级组头 → 二级子分组 → 功能项，靠字号/缩进/hover 底色） ---------- */
 .menu-sec-head { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 
 /* 子分组下的功能项：缩进对齐子分组文字 */
-.menu-sub .menu-item { padding-left: 26px; }
+.menu-sub .menu-item { padding-left: 34px; }
 
 /* 无子分组直接挂功能项的一级组（编解码转换等）：项缩进对齐组头 */
 .menu-sec > .menu-sec-body > .menu-item { padding-left: 16px; }
 
 /* 密码工具箱子分组内的项：更深缩进 */
-.menu-sec[data-key="pkitool"] .menu-sub .menu-item { padding-left: 32px; }
+.menu-sec[data-key="pkitool"] .menu-sub .menu-item { padding-left: 40px; }
 
 .menu-sec-body, .menu-sub-body { display: block; }
 
