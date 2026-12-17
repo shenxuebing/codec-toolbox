@@ -2294,3 +2294,36 @@ h3.pdfcmp-title {
 .learn-item:hover { background: #f4f2fb; color: #2b2856; }
 .learn-item.active { background: #ece9fb; color: #2b2856; font-weight: bold; }
 .learn-doc-icon { font-size: 13px; }
+
+/* ===================== 分组密码/哈希/可鉴别加密：算法按钮条（参照灵析版式） ===================== */
+.bc-block { margin-bottom: 10px; }
+.bc-label { font-size: 13px; font-weight: bold; color: #333; margin: 10px 0 6px; }
+.seg-group { display: flex; flex-wrap: wrap; gap: 0; }
+.seg-item { display: inline-block; margin: 0; }
+.seg-item input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-item span {
+    display: inline-block;
+    padding: 7px 16px;
+    border: 1px solid #d7dbe6;
+    background: #fff;
+    color: #444;
+    font-size: 13px;
+    cursor: pointer;
+    margin-left: -1px;
+    user-select: none;
+}
+.seg-item:first-of-type span { border-radius: 6px 0 0 6px; }
+.seg-group .seg-item:last-of-type span { border-radius: 0 6px 6px 0; }
+.seg-item input:checked + span { background: #4a7de2; border-color: #4a7de2; color: #fff; font-weight: bold; }
+.seg-item input:disabled + span { background: #f1f3f6; color: #b0b4c0; cursor: not-allowed; }
+.seg-item:hover input:not(:disabled):not(:checked) + span { background: #eef2fd; }
+.bc-size { margin-left: auto; font-size: 12px; color: #7c7fa8; background: #f0f0f8; border-radius: 8px; padding: 2px 8px; align-self: center; }
+textarea[id^="bc-"], #h-msg, #mac-msg, #ae-msg, #ae-ct {
+    width: 100%;
+    border: 1px solid #d7dbe6;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 13px;
+    box-sizing: border-box;
+    font-family: inherit;
+}

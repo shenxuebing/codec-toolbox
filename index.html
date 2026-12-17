@@ -71,7 +71,8 @@
                     <div class="menu-sub" data-key="hashmac">
                         <button type="button" class="menu-sub-head"><span class="menu-sec-title">哈希与 MAC</span><span class="menu-chev"></span></button>
                         <div class="menu-sub-body">
-            <button type="button" class="menu-item" data-page="page-hash"><span class="menu-icon">🔒</span><span class="menu-text">SM3 / SHA / MD5 哈希计算</span></button>
+            <button type="button" class="menu-item" data-page="page-hash"><span class="menu-icon">🔒</span><span class="menu-text">哈希算法</span></button>
+            <button type="button" class="menu-item" data-page="page-mac"><span class="menu-icon">🔏</span><span class="menu-text">MAC 算法</span></button>
             <button type="button" class="menu-item" data-page="page-hmac"><span class="menu-icon">🔏</span><span class="menu-text">HMAC 消息认证码</span></button>
             <button type="button" class="menu-item" data-page="page-hashguess"><span class="menu-icon">🕵️</span><span class="menu-text">哈希算法猜测</span></button>
                         </div>
@@ -450,170 +451,153 @@
             <!-- 哈希计算（自旧版哈希 section 迁移） -->
             <div id="page-hash" class="page tabbed">
                 <div class="section">
-                    <h2>🔒 哈希计算</h2>
-
-                    <div class="input-group">
-                        <label>输入内容</label>
-                        <textarea id="hash-input" placeholder="输入要计算哈希值的内容..."></textarea>
+                    <h2>🔒 哈希算法</h2>
+                    <div class="bc-block">
+                        <div class="bc-label">算法选择</div>
+                        <div class="seg-group">
+ <label class="seg-item"><input type="radio" name="h-alg" value="sm3" checked><span>SM3</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha224"><span>SHA-224</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha256"><span>SHA-256</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha384"><span>SHA-384</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha512"><span>SHA-512</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha3224"><span>SHA3-224</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha3256"><span>SHA3-256</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha3384"><span>SHA3-384</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha3512"><span>SHA3-512</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="sha1"><span>SHA-1</span></label>
+ <label class="seg-item"><input type="radio" name="h-alg" value="md5"><span>MD5</span></label>
+                        </div>
                     </div>
-                    <div class="encoding-selector">
-                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入格式：</label>
-                        <label><input type="radio" name="hash-input-format" value="text" checked><span>文本</span></label>
-                        <label><input type="radio" name="hash-input-format" value="hex"><span>Hex</span></label>
-                        <label><input type="radio" name="hash-input-format" value="base64"><span>Base64</span></label>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">* 输入消息</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="h-infmt" value="text" checked><span>UTF8</span></label>
+                                <label class="seg-item"><input type="radio" name="h-infmt" value="hex"><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="h-infmt" value="base64"><span>Base64</span></label>
+                            </div>
+                            <textarea id="h-msg" rows="6" placeholder="请输入待计算的文本" spellcheck="false"></textarea>
+                            <div class="pdf-param-row" style="margin-top:8px;">
+                                <label class="param">盐值（可选）</label><input type="text" id="h-salt" placeholder="十六进制盐值，参与前置" autocomplete="off" style="width:200px;">
+                            </div>
+                            <div class="pdf-param-row">
+                                <label class="param">迭代次数</label><input type="number" id="h-iters" value="1" min="1" max="1000000" style="width:100px;">
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">哈希 / HMAC 结果</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="h-outfmt" value="hex" checked><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="h-outfmt" value="base64"><span>Base64</span></label>
+                            </div>
+                            <div class="result-container">
+                                <textarea id="h-result" rows="6" readonly spellcheck="false"></textarea>
+                                <button class="copy-btn" onclick="appCopyById('h-result')">复制</button>
+                            </div>
+                            <div class="pdf-param-row" style="margin-top:8px;">
+                                <label class="param">* HMAC 密钥（Hex）</label><input type="text" id="h-hmackey" placeholder="计算 HMAC 时使用" autocomplete="off" style="width:280px;">
+                            </div>
+                        </div>
                     </div>
-                    <div class="encoding-selector" id="hash-text-encoding-selector">
-                        <label style="margin-right: 20px; font-weight: bold; color: #333;">文本编码：</label>
-                        <label><input type="radio" name="hash-encoding" value="utf8" checked><span>UTF-8编码</span></label>
-                        <label><input type="radio" name="hash-encoding" value="gbk"><span>GBK编码</span></label>
-                    </div>
-                    <!-- 输出格式不再需要选择，默认显示 Hex 与 Base64 两种结果 -->
                     <div class="button-group">
-                        <button class="btn btn-primary" onclick="calculateAllHashes()">计算所有哈希</button>
-                        <button class="btn btn-secondary" onclick="clearHashArea()">清空</button>
+                        <button type="button" class="btn btn-primary" onclick="hHashRun()">计算哈希</button>
+                        <button type="button" class="btn btn-primary" onclick="hHmacRun()">计算 HMAC</button>
+                        <button type="button" class="btn" onclick="hClear()">清空</button>
                     </div>
-                    <div class="hash-results">
-                        <div class="hash-item">
-                            <h4>MD5</h4>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="md5-hex">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('md5','hex')">复制</button>
-                                </div>
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="md5-base64">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('md5','base64')">复制</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="hash-item">
-                            <h4>SHA-1</h4>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sha1-hex">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sha1','hex')">复制</button>
-                                </div>
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sha1-base64">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sha1','base64')">复制</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="hash-item">
-                            <h4>SHA-256</h4>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sha256-hex">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sha256','hex')">复制</button>
-                                </div>
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sha256-base64">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sha256','base64')">复制</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="hash-item">
-                            <h4>SHA-512</h4>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sha512-hex">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sha512','hex')">复制</button>
-                                </div>
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sha512-base64">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sha512','base64')">复制</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="hash-item">
-                            <h4>SM3</h4>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sm3-hex">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sm3','hex')">复制</button>
-                                </div>
-                                <div class="result-container" style="flex:1;min-width:200px;position:relative;">
-                                    <div class="hash-value" id="sm3-base64">-</div>
-                                    <button class="copy-btn" onclick="copySpecific('sm3','base64')">复制</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <p class="tool-hint">💡 SM3（GM/T 0004）与 SHA-2 系列走 sm-crypto / Web Crypto 双通道，SHA-3 / SHA-1 / MD5 按可用性选择；"盐值前置 + 迭代次数"为迭代哈希（每次对上一次摘要结果再哈希，盐前置拼接在消息前）。HMAC 密钥按十六进制输入。</p>
                 </div>
             </div>
+
 
             <!-- 国密 SM2/SM4：SM4 加解密 / SM2 密钥与加解密 / SM2 签名验签（sm-crypto 0.3.2 本地化） -->
             <!-- SM4 算法页：自原"国密 SM2/SM4"页按功能拆分（元素 id/函数名不变，gmsm.js 共享加载） -->
             <div id="page-sm4" class="page tabbed">
-                <!-- Section 1：SM4 加解密（ECB/CBC × PKCS7/无填充，多输入输出格式） -->
                 <div class="section">
-                    <h2>🛡️ SM4 加解密</h2>
-                    <div class="input-group">
-                        <label>输入内容（加密时为明文，解密时为密文）</label>
-                        <textarea id="sm4-input" placeholder="加密：输入明文（按下方“输入格式”解释）；解密：输入密文。国标向量自测：ECB + 无填充 + 密钥/明文均为 0123456789abcdeffedcba9876543210（Hex）→ 密文 681edf34d206965e86b3e94f536e4246"></textarea>
-                    </div>
-                    <div class="encoding-selector">
-                        <label style="margin-right: 12px; font-weight: bold; color: #333;">模式：</label>
-                        <label><input type="radio" name="sm4-mode" value="ecb" checked onchange="sm4ModeChanged()"><span>ECB</span></label>
-                        <label><input type="radio" name="sm4-mode" value="cbc" onchange="sm4ModeChanged()"><span>CBC</span></label>
-                        <label style="margin-right: 12px; margin-left: 20px; font-weight: bold; color: #333;">填充：</label>
-                        <label><input type="radio" name="sm4-padding" value="pkcs#5" checked><span>PKCS7</span></label>
-                        <label><input type="radio" name="sm4-padding" value="none"><span>无填充</span></label>
-                    </div>
-                    <div class="encoding-selector">
-                        <label style="margin-right: 12px; font-weight: bold; color: #333;">密钥：</label>
-                        <input type="text" id="sm4-key" placeholder="32 位 Hex 密钥，如 0123456789abcdeffedcba9876543210" autocomplete="off">
-                        <button type="button" class="btn btn-secondary" onclick="sm4GenKey()">生成随机密钥</button>
-                    </div>
-                    <!-- IV 行：仅在 CBC 模式显示（sm4ModeChanged 切换 display） -->
-                    <div class="encoding-selector" id="sm4-iv-row" style="display:none;">
-                        <label style="margin-right: 12px; font-weight: bold; color: #333;">IV：</label>
-                        <input type="text" id="sm4-iv" placeholder="32 位 Hex IV，如 000102030405060708090a0b0c0d0e0f" autocomplete="off">
-                        <button type="button" class="btn btn-secondary" onclick="sm4GenIv()">生成随机 IV</button>
-                    </div>
-                    <div class="encoding-selector">
-                        <label style="margin-right: 12px; font-weight: bold; color: #333;">输入格式：</label>
-                        <label><input type="radio" name="sm4-input-format" value="text" checked><span>文本(UTF-8)</span></label>
-                        <label><input type="radio" name="sm4-input-format" value="hex"><span>Hex</span></label>
-                        <label><input type="radio" name="sm4-input-format" value="base64"><span>Base64</span></label>
-                        <label style="margin-right: 12px; margin-left: 20px; font-weight: bold; color: #333;">输出格式：</label>
-                        <label><input type="radio" name="sm4-output-format" value="text"><span>文本(UTF-8)，仅解密</span></label>
-                        <label><input type="radio" name="sm4-output-format" value="hex" checked><span>Hex</span></label>
-                        <label><input type="radio" name="sm4-output-format" value="base64"><span>Base64</span></label>
-                    </div>
-                    <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="sm4DoEncrypt()">加密</button>
-                        <button type="button" class="btn btn-primary" onclick="sm4DoDecrypt()">解密</button>
-                        <button type="button" class="btn btn-secondary" onclick="sm4Clear()">清空</button>
-                    </div>
-                    <div class="input-group">
-                        <label>结果</label>
-                        <div class="result-container">
-                            <div class="result-area" id="sm4-result"></div>
-                            <button class="copy-btn" onclick="copyToClipboard('sm4-result')">复制</button>
+                    <h2>🔒 分组密码综合</h2>
+                    <div class="bc-block">
+                        <div class="bc-label">算法选择</div>
+                        <div class="seg-group">
+ <label class="seg-item"><input type="radio" name="bc-alg" value="sm4" checked><span>SM4</span></label>
+ <label class="seg-item"><input type="radio" name="bc-alg" value="aes128"><span>AES-128</span></label>
+ <label class="seg-item"><input type="radio" name="bc-alg" value="aes192"><span>AES-192</span></label>
+ <label class="seg-item"><input type="radio" name="bc-alg" value="aes256"><span>AES-256</span></label>
+ <label class="seg-item"><input type="radio" name="bc-alg" value="des"><span>DES</span></label>
+ <label class="seg-item"><input type="radio" name="bc-alg" value="des2"><span>3DES-2KEY</span></label>
+ <label class="seg-item"><input type="radio" name="bc-alg" value="des3"><span>3DES-3KEY</span></label>
+                        </div>
+                        <div class="bc-label">加密模式</div>
+                        <div class="seg-group">
+ <label class="seg-item"><input type="radio" name="bc-mode" value="ecb" checked><span>ECB</span></label>
+ <label class="seg-item"><input type="radio" name="bc-mode" value="cbc"><span>CBC</span></label>
+ <label class="seg-item"><input type="radio" name="bc-mode" value="ctr"><span>CTR</span></label>
+ <label class="seg-item"><input type="radio" name="bc-mode" value="ofb"><span>OFB</span></label>
+ <label class="seg-item"><input type="radio" name="bc-mode" value="cfb"><span>CFB-128</span></label>
+ <label class="seg-item"><input type="radio" name="bc-mode" value="xts"><span>XTS</span></label>
+                        </div>
+                        <div class="bc-label">填充方式</div>
+                        <div class="seg-group">
+ <label class="seg-item"><input type="radio" name="bc-pad" value="pkcs7" checked><span>PKCS7</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="iso10126"><span>ISO10126</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="iso7816"><span>ISO7816-4</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="iso9797m3"><span>ISO9797-1 M3</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="ansix923"><span>ANSI X9.23</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="ansix923r"><span>ANSI X9.23 Random</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="zero"><span>ZERO</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="none"><span>NO PADDING</span></label>
+ <label class="seg-item"><input type="radio" name="bc-pad" value="tls"><span>TLS</span></label>
                         </div>
                     </div>
-                    <p class="tool-hint">💡 解密时"输入格式"指密文格式（选"文本"按 Hex 处理）；"文本(UTF-8)"输出仅解密可用，加密输出恒为二进制（Hex/Base64）。无填充时数据长度必须是 16 字节的整数倍。密钥/IV 均为 32 位 Hex。</p>
-
-                    <!-- SM3 摘要顺手一行：文本或 Hex 输入 → 64 位 Hex 摘要 -->
-                    <div class="encoding-selector" style="margin-top: 14px;">
-                        <label style="margin-right: 12px; font-weight: bold; color: #333;">SM3 摘要：</label>
-                        <input type="text" id="sm3-input" placeholder="输入文本或 Hex（按右侧格式解释）" autocomplete="off">
-                        <label><input type="radio" name="sm3-format" value="text" checked><span>文本</span></label>
-                        <label><input type="radio" name="sm3-format" value="hex"><span>Hex</span></label>
-                        <button type="button" class="btn btn-primary" onclick="sm3Calc()">计算 SM3</button>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">输入文本</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="bc-infmt" value="text" checked><span>UTF8</span></label>
+                                <label class="seg-item"><input type="radio" name="bc-infmt" value="hex"><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="bc-infmt" value="base64"><span>Base64</span></label>
+                                <span class="bc-size" id="bc-in-size">0 字节</span>
+                            </div>
+                            <textarea id="bc-in" rows="5" placeholder="请输入待处理的文本" spellcheck="false" oninput="bcUpdateSizes()"></textarea>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">结果输出</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="bc-outfmt" value="hex" checked><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="bc-outfmt" value="base64"><span>Base64</span></label>
+                            </div>
+                            <div class="result-container">
+                                <textarea id="bc-result" rows="5" readonly spellcheck="false"></textarea>
+                                <button class="copy-btn" onclick="appCopyById('bc-result')">复制</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="result-container">
-                        <div class="result-area gm-oneline" id="sm3-result">输入内容并点击"计算 SM3"后此处显示 64 位 Hex 摘要</div>
-                        <button class="copy-btn" onclick="copyToClipboard('sm3-result')">复制</button>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">* 密钥</div>
+                            <div class="gm-key-row">
+                                <input type="text" id="bc-key" placeholder="十六进制密钥（按算法 8/16/24/32 字节）" autocomplete="off">
+                                <button type="button" class="btn btn-secondary" onclick="bcGenKey()">生成密钥</button>
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">* IV</div>
+                            <div class="gm-key-row">
+                                <input type="text" id="bc-iv" placeholder="16 字节的十六进制 IV" autocomplete="off">
+                                <button type="button" class="btn btn-secondary" onclick="bcGenIv()">生成 IV</button>
+                            </div>
+                        </div>
                     </div>
+                    <div class="button-group">
+                        <button type="button" class="btn" onclick="bcEncrypt()">加密</button>
+                        <button type="button" class="btn" onclick="bcDecrypt()">解密</button>
+                        <button type="button" class="btn" onclick="bcFillVector()">填入标准向量</button>
+                        <button type="button" class="btn" onclick="bcCleanSpaces()">清理空格和换行</button>
+                        <button type="button" class="btn" onclick="bcClearAll()">清空</button>
+                    </div>
+                    <div class="result-area" id="bc-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 SM4（GM/T 0002，ECB/CBC + CTR/OFB/CFB 自研流模式）与 AES-128/192/256、DES、3DES-2KEY/3KEY（FIPS 46-3，六种模式）纯本地运算；XTS 模式与 TLS 填充待后续批次。加密输出/解密输入的密文为十六进制或 Base64。已按 FIPS 197 / GB/T 32907 标准向量对拍。</p>
                 </div>
-
             </div>
+
 
             <!-- SM2 算法页：密钥与加解密 / 签名验签 / 密文格式互转 / 私钥转 PKCS#8（自原页拆分，gmsm.js 共享） -->
             <div id="page-sm2" class="page tabbed">
@@ -3541,42 +3525,74 @@
             <!-- AES-GCM 可鉴别加密 -->
             <div id="page-gcm" class="page tabbed">
                 <div class="section">
-                    <h2>🛡️ AES-GCM 可鉴别加密</h2>
-                    <div class="input-group">
-                        <label>密钥（Hex，16/24/32 字节；推荐 32）</label>
-                        <div class="pdf-param-row">
-                            <input type="text" id="gcm-key" placeholder="点击右侧生成" autocomplete="off">
-                            <button type="button" class="btn btn-secondary" onclick="gcmGenKey()">生成密钥</button>
-                            <button type="button" class="btn btn-secondary" onclick="gcmGenIv()">生成 IV</button>
+                    <h2>🛡️ 可鉴别加密</h2>
+                    <div class="bc-block">
+                        <div class="bc-label">认证加密模式</div>
+                        <div class="seg-group">
+                            <label class="seg-item"><input type="radio" name="ae-mode" value="gcm" checked><span>GCM</span></label>
+                            <label class="seg-item"><input type="radio" name="ae-mode" value="ccm" disabled><span>CCM（后续批次）</span></label>
+                            <label class="seg-item"><input type="radio" name="ae-mode" value="eax" disabled><span>EAX（后续批次）</span></label>
+                            <label class="seg-item"><input type="radio" name="ae-mode" value="ccp" disabled><span>ChaCha20-Poly1305（后续批次）</span></label>
+                        </div>
+                        <div class="bc-label">算法选择</div>
+                        <div class="seg-group">
+                            <label class="seg-item"><input type="radio" name="ae-alg" value="aes128" checked><span>AES-128</span></label>
+                            <label class="seg-item"><input type="radio" name="ae-alg" value="aes192"><span>AES-192</span></label>
+                            <label class="seg-item"><input type="radio" name="ae-alg" value="aes256"><span>AES-256</span></label>
+                            <label class="seg-item"><input type="radio" name="ae-alg" value="sm4" disabled><span>SM4-GCM（后续批次）</span></label>
                         </div>
                     </div>
-                    <div class="input-group">
-                        <label>IV（Hex，推荐 12 字节随机；同一密钥下 IV 绝不可重复）</label>
-                        <input type="text" id="gcm-iv" placeholder="点击上方"生成 IV"" autocomplete="off">
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">消息</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="ae-infmt" value="text" checked><span>UTF8</span></label>
+                                <label class="seg-item"><input type="radio" name="ae-infmt" value="hex"><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="ae-infmt" value="base64"><span>Base64</span></label>
+                            </div>
+                            <textarea id="ae-msg" rows="5" placeholder="请输入待加密或解密后的文本" spellcheck="false"></textarea>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">密文</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="ae-ctfmt" value="hex" checked><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="ae-ctfmt" value="base64"><span>Base64</span></label>
+                            </div>
+                            <textarea id="ae-ct" rows="5" placeholder="请输入待解密或十六进制格式的密文" spellcheck="false"></textarea>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label>AAD 附加鉴别数据（Hex，可选；参与完整性校验但不进入密文）</label>
-                        <input type="text" id="gcm-aad" placeholder="如报文头 0a0b0c" autocomplete="off">
+                    <div class="pdf-param-row">
+                        <label class="param">附加认证数据（AAD，Hex）</label><input type="text" id="ae-aad" placeholder="可空" autocomplete="off" style="width:260px;">
                     </div>
-                    <div class="input-group">
-                        <label>明文（UTF-8）</label>
-                        <textarea id="gcm-pt" placeholder="待加密内容"></textarea>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">* 密钥</div>
+                            <div class="gm-key-row">
+                                <input type="text" id="ae-key" placeholder="16/24/32 字节十六进制密钥" autocomplete="off">
+                                <button type="button" class="btn btn-secondary" onclick="aeGenKey()">生成密钥</button>
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">* IV/Nonce</div>
+                            <div class="gm-key-row">
+                                <input type="text" id="ae-iv" placeholder="GCM 推荐使用 12 字节 IV/Nonce" autocomplete="off">
+                                <button type="button" class="btn btn-secondary" onclick="aeGenIv()">生成 IV</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">认证标签 Tag（Hex）</label><input type="text" id="ae-tag" placeholder="加密后自动填充；解密时用于校验" autocomplete="off" style="width:420px;">
                     </div>
                     <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="gcmEncrypt()">加密</button>
-                        <button type="button" class="btn btn-secondary" onclick="gcmDecrypt()">解密</button>
+                        <button type="button" class="btn" onclick="aeEncrypt()">加密</button>
+                        <button type="button" class="btn" onclick="aeDecrypt()">解密</button>
+                        <button type="button" class="btn" onclick="aeClear()">清空</button>
                     </div>
-                    <div class="input-group">
-                        <label>密文 + Tag（Hex，Tag 128 位附加在尾部；解密时整段粘入下方）</label>
-                        <textarea id="gcm-ct" placeholder="加密后自动填充；解密粘入密文+Tag"></textarea>
-                    </div>
-                    <div class="input-group">
-                        <label>结果</label>
-                        <div class="result-area" id="gcm-result" style="font-family:Consolas,monospace;min-height:20px;word-break:break-all;"></div>
-                    </div>
-                    <p class="tool-hint">💡 GCM = 加密 + 完整性鉴别一体（AEAD）：解密时密文/Tag/IV/AAD 任一被篡改都会失败——这也是"密钥流复用/IV 重用攻击"的靶点（同密钥重复 IV 会泄露 XOR 关系）。Tag 128 位；其余长度（96~104/112/120/104 位等）在 Web Crypto 受限。</p>
+                    <div class="result-area" id="ae-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 GCM（NIST SP 800-38D）：Web Crypto 原生实现，Tag 128 位；加密后密文与 Tag 分开显示，解密时校验 Tag 不匹配即鉴别失败。CCM/EAX/ChaCha20-Poly1305/SM4-GCM 待后续批次。</p>
                 </div>
             </div>
+
 
             <!-- 数据填充：PKCS#7 / X9.23 / ISO 10126 / ISO 7816-4 -->
             <div id="page-padding" class="page tabbed">
@@ -3720,6 +3736,56 @@
             </div>
 
             <!-- 哈希算法猜测 -->
+            <div id="page-mac" class="page tabbed">
+                <div class="section">
+                    <h2>🔏 MAC 算法</h2>
+                    <div class="bc-block">
+                        <div class="bc-label">MAC 算法选择</div>
+                        <div class="seg-group">
+                            <label class="seg-item"><input type="radio" name="mac-alg" value="hmac_sm3" checked><span>HMAC-SM3</span></label>
+                            <label class="seg-item"><input type="radio" name="mac-alg" value="hmac_sha256"><span>HMAC-SHA256</span></label>
+                            <label class="seg-item"><input type="radio" name="mac-alg" value="hmac_sha384"><span>HMAC-SHA384</span></label>
+                            <label class="seg-item"><input type="radio" name="mac-alg" value="hmac_sha512"><span>HMAC-SHA512</span></label>
+                            <label class="seg-item"><input type="radio" name="mac-alg" value="hmac_sha1"><span>HMAC-SHA1</span></label>
+                            <label class="seg-item"><input type="radio" name="mac-alg" value="hmac_md5"><span>HMAC-MD5</span></label>
+                            <label class="seg-item"><input type="radio" name="mac-alg" value="cbcmac_sm4"><span>SM4-CBC-MAC</span></label>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">* 消息</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="mac-infmt" value="text" checked><span>UTF8</span></label>
+                                <label class="seg-item"><input type="radio" name="mac-infmt" value="hex"><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="mac-infmt" value="base64"><span>Base64</span></label>
+                            </div>
+                            <textarea id="mac-msg" rows="5" placeholder="请输入消息" spellcheck="false"></textarea>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <div class="bc-label">MAC 结果</div>
+                            <div class="seg-group">
+                                <label class="seg-item"><input type="radio" name="mac-outfmt" value="hex" checked><span>十六进制</span></label>
+                                <label class="seg-item"><input type="radio" name="mac-outfmt" value="base64"><span>Base64</span></label>
+                            </div>
+                            <div class="result-container">
+                                <textarea id="mac-result" rows="5" readonly spellcheck="false"></textarea>
+                                <button class="copy-btn" onclick="appCopyById('mac-result')">复制</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bc-label">* 密钥（Hex）</div>
+                    <div class="gm-key-row">
+                        <input type="text" id="mac-key" placeholder="HMAC 任意长度；SM4-CBC-MAC 需 16 字节" autocomplete="off">
+                        <button type="button" class="btn btn-secondary" onclick="macGenKey()">生成密钥</button>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="macRun()">计算 MAC</button>
+                    </div>
+                    <div class="result-area" id="mac-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 HMAC-SM3 按 GB/T 15852.2 口径（ipad=0x36 重复 64 字节、opad=0x5C 重复 64 字节，内层 SM3(0x36‖key‖msg)、外层 SM3(0x5C‖内层摘要)）自实现；HMAC-SHA 系列走 Web Crypto；SM4-CBC-MAC 取 SM4-CBC 最后一块（GB/T 15852.1 CBC-MAC 口径）。</p>
+                </div>
+            </div>
+
             <div id="page-hashguess" class="page tabbed">
                 <div class="section">
                     <h2>🕵️ 哈希算法猜测</h2>
@@ -3727,6 +3793,7 @@
                         <label style="margin-right: 20px; font-weight: bold; color: #333;">消息口径：</label>
                         <label><input type="radio" name="hg-msg-enc" value="text" checked><span>文本（UTF-8）</span></label>
                         <label><input type="radio" name="hg-msg-enc" value="hex"><span>Hex</span></label>
+                        <label><input type="radio" name="hg-msg-enc" value="base64"><span>Base64</span></label>
                     </div>
                     <div class="input-group">
                         <label>原始消息</label>
@@ -4464,6 +4531,9 @@
     <script src="js/dsa.js"></script>
     <!-- 密码工具箱第十批：序列密码（RC4/ChaCha20 自研，RFC 8439 对拍） -->
     <script src="js/streamcipher.js"></script>
+    <script src="js/blockcipher.js"></script>
+    <script src="js/mac.js"></script>
+    <script src="js/hashpage.js"></script>
     <!-- 密码工具箱第六批：PKCS#7/CMS 解析（依赖 asn1.js 全局） -->
     <script src="js/pkcs7.js"></script>
     <!-- 密码工具箱第六批：密钥格式转换（PKCS#1/8/SEC1/SPKI 解析互转 + JWK，依赖 asn1.js） -->

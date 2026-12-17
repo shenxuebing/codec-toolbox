@@ -41,6 +41,14 @@ function hgMessageBytes() {
     var enc = moRadio('hg-msg-enc');
     var raw = document.getElementById('hg-msg').value;
     if (enc === 'hex') return hgHexToBytes(raw);
+    if (enc === 'base64') {
+        var b = String(raw == null ? '' : raw).trim().replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b) || b.length % 4 !== 0) throw new Error('所选格式为 Base64，但内容不合法（需 4 倍长）');
+        var bin = atob(b);
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+    }
     return new TextEncoder().encode(String(raw == null ? '' : raw));
 }
 
@@ -48,12 +56,12 @@ function hgMessageBytes() {
 function hgSyncHashes(bytes) {
     var list = [];
     var w = window;
-    try { list.push({ name: 'MD5', hex: w.CryptoJS.MD5(w.CryptoJS.lib.WordArray.create(bytes)).toString() }); } catch (e) { /* 库未加载 */ }
-    try { list.push({ name: 'SHA-1', hex: w.CryptoJS.SHA1(w.CryptoJS.lib.WordArray.create(bytes)).toString() }); } catch (e) { /* */ }
-    try { list.push({ name: 'SHA-224', hex: w.CryptoJS.SHA224(w.CryptoJS.lib.WordArray.create(bytes)).toString() }); } catch (e) { /* */ }
-    try { list.push({ name: 'SHA-256', hex: w.CryptoJS.SHA256(w.CryptoJS.lib.WordArray.create(bytes)).toString() }); } catch (e) { /* */ }
-    try { list.push({ name: 'SHA-384', hex: w.CryptoJS.SHA384(w.CryptoJS.lib.WordArray.create(bytes)).toString() }); } catch (e) { /* */ }
-    try { list.push({ name: 'SHA-512', hex: w.CryptoJS.SHA512(w.CryptoJS.lib.WordArray.create(bytes)).toString() }); } catch (e) { /* */ }
+    try { list.push({ name: 'MD5', hex: w.CryptoJS.MD5(w.CryptoJS.lib.WordArray.create(new Uint8Array(bytes))).toString() }); } catch (e) { /* 库未加载 */ }
+    try { list.push({ name: 'SHA-1', hex: w.CryptoJS.SHA1(w.CryptoJS.lib.WordArray.create(new Uint8Array(bytes))).toString() }); } catch (e) { /* */ }
+    try { list.push({ name: 'SHA-224', hex: w.CryptoJS.SHA224(w.CryptoJS.lib.WordArray.create(new Uint8Array(bytes))).toString() }); } catch (e) { /* */ }
+    try { list.push({ name: 'SHA-256', hex: w.CryptoJS.SHA256(w.CryptoJS.lib.WordArray.create(new Uint8Array(bytes))).toString() }); } catch (e) { /* */ }
+    try { list.push({ name: 'SHA-384', hex: w.CryptoJS.SHA384(w.CryptoJS.lib.WordArray.create(new Uint8Array(bytes))).toString() }); } catch (e) { /* */ }
+    try { list.push({ name: 'SHA-512', hex: w.CryptoJS.SHA512(w.CryptoJS.lib.WordArray.create(new Uint8Array(bytes))).toString() }); } catch (e) { /* */ }
     try { list.push({ name: 'SM3', hex: w.smCrypto.sm3(Array.prototype.slice.call(bytes)) }); } catch (e) { /* */ }
     list.push({ name: 'CRC32', hex: hgCrc32(bytes).toString(16).padStart(8, '0') });
     return list;
