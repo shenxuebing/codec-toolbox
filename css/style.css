@@ -2165,6 +2165,59 @@ h3.pdfcmp-title {
 
 .menu-sub-head:hover { color: rgba(198, 210, 250, 1); }
 
+/* ---------- 三级层次区分（2026-12-17 优化：一级粗白 → 二级淡蓝紫缩进 → 三级薄荷青更深缩进） ----------
+   结构：menu-sec（一级）> menu-sub（二级）> menu-sub（三级，如 分组密码/序列密码/可鉴别加密）> menu-item */
+/* 二级子分组头：淡蓝紫 + 左侧短竖线装饰 */
+.menu-sec > .menu-sec-body > .menu-sub > .menu-sub-head {
+    padding-left: 16px;
+    color: rgba(185, 198, 245, 0.92);
+    font-size: 12.5px;
+    letter-spacing: 1px;
+    border-left: 2px solid rgba(139, 162, 243, 0.45);
+    margin-left: 10px;
+    padding-top: 6px;
+    padding-bottom: 4px;
+    border-radius: 0 4px 4px 0;
+    transition: color 0.2s, background 0.2s;
+}
+.menu-sec > .menu-sec-body > .menu-sub > .menu-sub-head:hover {
+    color: rgba(210, 220, 255, 1);
+    background: rgba(139, 162, 243, 0.08);
+}
+/* 二级内的功能项：对齐二级文字 */
+.menu-sec > .menu-sec-body > .menu-sub > .menu-sub-body > .menu-item { padding-left: 24px; }
+
+/* 三级子分组头（嵌套 menu-sub）：薄荷青 + 更深缩进 + 细虚线左缘，与二级形成色差 */
+.menu-sub .menu-sub > .menu-sub-head {
+    padding-left: 18px;
+    color: rgba(143, 215, 196, 0.9);
+    font-size: 12px;
+    letter-spacing: 1px;
+    border-left: 2px dashed rgba(143, 215, 196, 0.35);
+    margin-left: 26px;
+    padding-top: 5px;
+    padding-bottom: 3px;
+    border-radius: 0 4px 4px 0;
+    transition: color 0.2s, background 0.2s;
+}
+.menu-sub .menu-sub > .menu-sub-head:hover {
+    color: rgba(170, 235, 216, 1);
+    background: rgba(143, 215, 196, 0.08);
+}
+/* 三级内的功能项：最深缩进 + 激活态薄荷青点缀 */
+.menu-sub .menu-sub > .menu-sub-body > .menu-item { padding-left: 44px; }
+.menu-sub .menu-sub > .menu-sub-body > .menu-item.active {
+    background: linear-gradient(90deg, rgba(143, 215, 196, 0.14) 0%, transparent 85%);
+}
+.menu-sub .menu-sub > .menu-sub-body > .menu-item.active::before {
+    background: linear-gradient(180deg, #8fd7c4, #5bbfa5);
+}
+/* 三级功能项 hover 淡青底 */
+.menu-sub .menu-sub > .menu-sub-body > .menu-item:hover { background: rgba(143, 215, 196, 0.08); }
+
+/* 一级组头微强化：底部细分隔渐变，压住二级 */
+.menu-sec-head { border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+
 /* 子分组下的功能项：缩进对齐子分组文字 */
 .menu-sub .menu-item { padding-left: 26px; }
 
