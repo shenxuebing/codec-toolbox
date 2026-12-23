@@ -2187,8 +2187,27 @@ h3.pdfcmp-title {
 /* 子分组下的功能项：缩进对齐子分组文字 */
 .menu-sub .menu-item { padding-left: 34px; }
 
-/* 无子分组直接挂功能项的一级组（编解码转换等）：项缩进对齐组头 */
-.menu-sec > .menu-sec-body > .menu-item { padding-left: 16px; }
+/* 无子分组直接挂功能项的组（算法学习/综合工具等）：与二级子分组头同款块状样式 */
+.menu-sec > .menu-sec-body > .menu-item {
+    width: calc(100% - 16px);
+    margin: 2px 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.055);
+    color: #dbe4f5;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.menu-sec > .menu-sec-body > .menu-item:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+.menu-sec > .menu-sec-body > .menu-item.active {
+    background: #409eff;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.35);
+}
+.menu-sec > .menu-sec-body > .menu-item.active::before { display: none; }
 
 /* 密码工具箱子分组内的项：更深缩进 */
 .menu-sec[data-key="pkitool"] .menu-sub .menu-item { padding-left: 40px; }
