@@ -2744,7 +2744,7 @@
 
                 <!-- Section 7：图片转 PDF（pdf-lib：JPEG/PNG 原字节直嵌，其余格式 canvas 归一化为 PNG） -->
                 <div class="section">
-                    <h3 class="pdfimg-title">🖼️ 图片转 PDF</h3>
+                    <h2 class="pdfimg-title">🖼️ 图片转 PDF</h2>
                     <div class="input-group">
                         <label>选择图片（可多选、可分批追加；列表顺序即页序，每张图一页）</label>
                         <!-- 拖拽/点击二合一的多选图片区：隐藏 input 实际负责弹出文件选择框（写法同第 1 节，multiple） -->
@@ -2775,7 +2775,7 @@
 
                 <!-- Section 8：PDF 压缩（栅格化重编码：pdfjs 逐页渲染位图 + pdf-lib embedJpg 重新封装） -->
                 <div class="section">
-                    <h3 class="pdfcmp-title">📉 PDF 压缩（栅格化重编码）</h3>
+                    <h2 class="pdfcmp-title">📉 PDF 压缩（栅格化重编码）</h2>
                     <!-- 诚实说明：原理与代价必须明示，不夸大为"无损压缩" -->
                     <p class="tool-hint">⚠️ <b>压缩原理：</b>把每一页渲染为位图，再以 JPEG 重新封装成新 PDF，体积通常显著减小；<b>代价：压缩后文本不再可选中、不再可搜索，清晰度随 DPI / 质量设置下降</b>。矢量内容的无损压缩无法在浏览器端完成，本功能是"有损压缩"。基于第 1 节选择的文件操作，加密口令 PDF 不支持。</p>
                     <div class="encoding-selector">
@@ -2818,7 +2818,7 @@
 
                 <!-- Section 9：SVG 转图片 / PDF（浏览器原生 <img> 渲染 SVG + canvas 栅格化 + pdf-lib 组页） -->
                 <div class="section">
-                    <h3 class="pdfimg-title">🎨 SVG 转图片 / PDF</h3>
+                    <h2 class="pdfimg-title">🎨 SVG 转图片 / PDF</h2>
                     <div class="input-group">
                         <label>选择 SVG 文件（可多选、可分批追加）</label>
                         <!-- 拖拽/点击二合一的多选区：隐藏 input 负责弹出文件选择框（写法同第 7 节） -->

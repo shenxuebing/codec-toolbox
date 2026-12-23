@@ -78,7 +78,7 @@ body {
 }
 
 .menu-item:hover {
-    background: rgba(0, 0, 0, 0.25);
+    background: rgba(64, 158, 255, 0.14);
     color: #ffffff;
 }
 
@@ -2144,18 +2144,18 @@ h3.pdfcmp-title {
 .menu-sec.folded > .menu-sec-body,
 .menu-sub.folded > .menu-sub-body { display: none; }
 
-/* 子分组头（管理后台风：圆角亮块、展开态左蓝条+蓝色亮底） */
+/* 子分组头（二级）：全宽统一块、微背景、hover 亮、展开态蓝条+蓝底 */
 .menu-sub-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: auto;
-    margin: 3px 10px;
+    width: calc(100% - 16px);
+    margin: 2px 8px;
     padding: 8px 12px;
     border: none;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.05);
-    color: #dfe7f5;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.055);
+    color: #dbe4f5;
     font-family: inherit;
     font-size: 13.5px;
     font-weight: 600;
@@ -2166,16 +2166,19 @@ h3.pdfcmp-title {
     transition: color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
-/* 展开态：左蓝条 + 蓝色 14% 亮块 + 纯白字（与折叠态明显区分） */
+.menu-sub-head:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+/* 展开态：左蓝条 + 蓝色亮块 + 纯白字（与折叠态明显区分） */
 .menu-sub:not(.folded) > .menu-sub-head {
-    background: rgba(64, 158, 255, 0.14);
+    background: rgba(64, 158, 255, 0.20);
     color: #ffffff;
     box-shadow: inset 3px 0 0 #409eff;
 }
-
-.menu-sub-head:hover {
-    color: #ffffff;
-    background: rgba(0, 0, 0, 0.28);
+.menu-sub:not(.folded) > .menu-sub-head:hover {
+    background: rgba(64, 158, 255, 0.26);
 }
 
 /* ---------- 层级区分（扁平化后：一级组头 → 二级子分组 → 功能项，靠字号/缩进/hover 底色） ---------- */
