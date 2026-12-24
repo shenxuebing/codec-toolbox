@@ -1,172 +1,91 @@
 'use strict';
 
-// ---------------- 算法学习文档库 · 数据（第二部分：SM9/RSA/DSA/ECDSA/Ed25519/PKCS#7/数字证书） ----------------
+// ---------------- 算法学习文档库 · 数据（B：SM2 5 篇深度版 + 序列密码 3 + MAC 1 + 数据填充 1） ----------------
+// 内容基于公开标准（GB/T 32918、RFC 8439、GB/T 15852 等）自撰撰写。
 
 var LEARN_DOCS_B = [
-// ===================== SM9 标识密码（6 篇） =====================
-{ cat: 'SM9 标识密码', title: 'SM9总则', std: 'GM/T 0044.1-2016 / GB/T 42890',
+
+// ===================== SM2 椭圆曲线公钥（5 篇 · 深度版） =====================
+{ cat: 'SM2 椭圆曲线公钥', title: 'SM2总则', std: 'GB/T 32918.1-2016 / GM/T 0003-2012',
   body: [
-    { h: '什么是标识密码（IBC）', p: '标识密码以用户身份标识（邮箱、手机号、设备号）直接作为公钥，由密钥生成中心（KGC）用主密钥为用户派生私钥——无需证书分发与验证，大幅简化 PKI。SM9 由国密局 2016 年发布（GM/T 0044），2017 年纳入 ISO/IEC 14888-3（签名部分）。' },
-    { h: '数学基础', p: 'SM9 定义在 256 位 BN（Barreto-Naehrig）曲线上的双线性对 e(P, Q) ∈ G_T，满足双线性 e(aP, bQ) = e(P, Q)^{ab}。曲线 y² = x³ + b，参数（t、q、n）由 GM/T 0044 附录 A 给出。' },
-    { h: '系统角色', p: 'KGC：生成主密钥对（ks 签名主私钥/ke 加密主私钥）并公开主公钥（Ppub-s/Ppub-e）；用户：ID 即公钥，私钥由 KGC 通过安全信道下发。' }
+    { h: '标准体系', p: 'GB/T 32918《SM2 椭圆曲线公钥密码算法》共五部分：第 1 部分总则（域参数、辅助函数、数据编码）、第 2 部分数字签名、第 3 部分密钥交换协议、第 4 部分公钥加密、第 5 部分参数定义。配套 GM/T 0003（RFC 化）与 GM/T 0009/0010（密钥与消息语法）。' },
+    { h: '椭圆曲线数学', p: 'SM2 定义在 256 位素域 GF(p) 上的椭圆曲线 y² = x³ + ax + b（4a³+27b² ≠ 0），点集与无穷远点 O 构成阿贝尔群。\n点加法：P1 + P2，斜率 λ = (y2−y1)/(x2−x1)，x3 = λ² − x1 − x2，y3 = λ(x1−x3) − y1；\n倍点：λ = (3x² + a)/(2y)；\n标量乘 kP：Montgomery ladder（每 bit 一次倍点 + 条件加法）是核心运算，256 位约需 256 次倍点。' },
+    { h: '数据编码', p: '私钥：32 字节大端整数；公钥：非压缩 04‖x‖y（65 字节）或压缩 02/03‖x（33 字节，y 按奇偶选 02/03）；签名：r‖s 各 32 字节定长；密文：C1(65)‖C3(32)‖C2（GB/T 新口径）。' },
+    { h: '辅助函数', p: '密码杂凑辅助函数：H_v(Z, m) = SM3(Z ‖ m) 截取左侧 v 位；密钥派生函数：KDF(Z, klen) 计数器迭代（ct 从 1 起大端 4 字节，每轮 SM3(Z ‖ ct)，逐段拼接截取 klen 位）。' }
   ]},
-{ cat: 'SM9 标识密码', title: 'SM9数字签名算法', std: 'GM/T 0044.2-2016 / GB/T 38635.2',
+{ cat: 'SM2 椭圆曲线公钥', title: 'SM2数字签名算法', std: 'GB/T 32918.2-2016',
   body: [
-    { h: '签名流程', p: '1) 计算 H1(ID ‖ hid) 得 e1；2) 用户私钥 ds = [ks·(e1 + ks)⁻¹]P2（G2 上点）；3) 选随机 r：g = e([P1]Ppub-s, g2)，w = g^r；4) h = H2(M ‖ w) mod n；5) S = [r − h]·ds（G1 点）。签名 = h ‖ S（96 字节）。' },
-    { h: '验签流程', p: '1) 由 ID 计算用户公钥 QA = [H1(ID‖hid)]P2 + Ppub-s；2) g = e(Ppub-s 的 G1 分量, g2)；3) u = e(QA, [h]S)；4) w′ = u·g^h；5) H2(M‖w′) == h 则验签通过。' },
-    { h: '对拍', p: 'GM/T 0044.5 附录 A 给出定 r 端到端向量（ks = 00130E78…，ID Alice，消息 "Chinese IBS standard"）：签名 96 字节、加密密文 117 字节。本工具箱 SM9 页已按此向量精确命中。' }
+    { h: 'ZA 预处理（用户身份绑定）', p: 'ZA = SM3(ENTL_A ‖ IDA ‖ a ‖ b ‖ Gx ‖ Gy ‖ xA ‖ yA)。ENTL_A 为 ID 位长（2 字节大端）；默认 ID = "1234567812345678"（ENTL = 0x0080）。待签摘要 e = SM3(ZA ‖ M)。ZA 将用户身份、曲线参数与公钥全部绑进签名——任何一方（包括同名 ID 的不同用户）都无法冒充。' },
+    { h: '签名五步', code: '输入：摘要 e、私钥 d\n1. 生成密码安全随机数 k ∈ [1, n-1]\n2. (x1, y1) = [k]G\n3. r = (e + x1) mod n，若 r = 0 或 r + k = n 则重选 k\n4. s = ((1 + d)^(-1) · (k - r·d)) mod n，若 s = 0 则重选 k\n5. 输出签名 (r, s)，各按 32 字节定长大端编码' },
+    { h: '验签五步', code: '输入：摘要 e、签名 (r, s)、公钥 PA、用户 ID\n1. 校验 r, s ∈ [1, n-1]，否则拒绝\n2. 由 ID 计算 ZA，e = SM3(ZA ‖ M)\n3. (x1, y1) = [s]G + [r]PA\n4. R = (e + x1) mod n\n5. R == r 则验签通过' },
+    { h: '与 ECDSA 的差异', p: '① s 公式：SM2 为 ((1+d)⁻¹(k−rd))，ECDSA 为 k⁻¹(e+rd)——两者签名格式不可互换；② SM2 摘要含 ZA 身份绑定，ECDSA 无；③ SM2 曲线为 sm2p256v1，ECDSA 常用 P-256。签名解析库混用两种口径会导致验签失败或安全缺陷。' },
+    { h: '随机数要求与攻击', p: 'k 必须来自 CSPRNG 且一次性：k 重用 → 直接解方程恢复 d；k 部分泄露 → 格点攻击；k 可预测（如共享熵源）→ 2010 年 Android Bitcoin 钱包事件重演。工程建议采用 RFC 6979 式确定性派生（SM2 版：k 从 d 与摘要派生）。' },
+    { h: '对拍验证', p: 'GB/T 32918.2 附录 A 给出完整示例（ID Alice、私钥、消息、k、签名与中间值）。本工具箱 SM2 签名页已按附录 A 对拍，ZA 与 r/s 全链命中。' }
   ]},
-{ cat: 'SM9 标识密码', title: 'SM9密钥交换协议', std: 'GM/T 0044.3-2016',
+{ cat: 'SM2 椭圆曲线公钥', title: 'SM2密钥交换协议', std: 'GB/T 32918.3-2016',
   body: [
-    { h: '协议目标', p: '两方基于各自 ID 与 KGC 主密钥，经一次半交互协商共享密钥，并双向确认（比 ECDH 少了证书交换）。' },
-    { h: '流程概要', p: '1) 发起方 A 生成随机 rA，计算 RA = [rA]P1 与可选杂凑；2) 响应方 B 生成 rB、RB，双方向计算 g1/g2/g3 双线性对值（涉及双方用户公钥与主公钥）；3) KDF 派生会话密钥；4) 交换 S1/S2 杂凑确认对端持有正确私钥。' },
-    { h: '实现要点', p: '双方 ID 在杂凑输入中的先后顺序、hid 字节（0x02 签名/0x03 加密）必须严格对齐标准；Fp12 元素序列化按 a2‖a1‖a0。' }
+    { h: '协议目标与角色', p: '双方（发起方 A 与响应方 B）各持自身签名私钥与对方公钥证书，经一次半往返交互协商共享密钥 S_B/S_A，并可选完成双向密钥确认。相比裸 ECDH，SM2 协议通过双方 ID、长期公钥与临时点共同参与杂凑，天然抗中间人。' },
+    { h: '关键中间量 w', p: 'w = ⌈⌈log2(n)⌉/2⌉ − 1（256 位曲线为 127）；x̄ = 2^w + (x & (2^w − 1))——将临时点 x 坐标的高位置 1，防止小值攻击。' },
+    { h: '交互流程', code: 'A 方：rA 随机 → RA = [rA]G + [x̄A]PA（杂凑点）\nB 方：rB 随机 → RB = [rB]G + [xB̄]PB\n双方各自计算：\n  xB̄ = 2^w + (xB & (2^w−1))\n  [RB + [xB̄]PB] 杂凑点参与推导\n  (xV, yV) = 协商点乘\n  KDF(xV ‖ yV ‖ ZA ‖ ZB, klen) → 会话密钥\n可选确认：S1 = SM3(xV ‖ yV ‖ ZA ‖ ZB ‖ …)，S2 方向相反' },
+    { h: '实现要点', p: '1) 双方 ID 在所有杂凑中的拼接顺序（A 前 B 后）必须一致；2) 临时点 RA/RB 需校验非无穷远；3) 杂凑输入的每一字段有长度前缀（ENTL），字段顺序错一格即协商失败；4) 会话密钥长度 klen 小于杂凑输出时直接截断。' }
   ]},
-{ cat: 'SM9 标识密码', title: 'SM9密钥封装机制', std: 'GM/T 0044.4-2016 / GB/T 38635.1',
+{ cat: 'SM2 椭圆曲线公钥', title: 'SM2公钥加密算法', std: 'GB/T 32918.4-2016',
   body: [
-    { h: 'KEM 概念', p: '密钥封装机制（Key Encapsulation Mechanism）不直接加密消息，而是"封装"一个会话密钥：发送方用 (ID, Ppub-e) 生成封装密文 + 会话密钥；接收方用私钥 de 解封同一会话密钥，再用会话密钥做对称加密（KEM/DEM 构造）。' },
-    { h: '流程', p: '封装：选随机 r，C = [r]P1 相关的点运算 + KDF 派生 K；解封装：de 计算 K。封装密文固定 32 字节（非压缩点 + 杂凑）。' },
-    { h: '应用', p: 'SM9-KEM + SM4-GCM 组合可构成 SM9 混合加密（对应 sm-crypto-wasm 的 hybridEncrypt）。KEM/DEM 是后量子算法（ML-KEM）通用的接口范式。' }
+    { h: '加密流程', code: '输入：明文 M（klen 位）、接收方公钥 PB\n1. 生成随机 k ∈ [1, n-1]\n2. C1 = [k]G  （输出 04‖x1‖y1，65 字节）\n3. (x2, y2) = [k]PB\n4. t = KDF(x2‖y2, klen)，若 t 全零则重选 k\n5. C2 = M ⊕ t\n6. C3 = SM3(x2 ‖ M ‖ y2)\n输出：C1 ‖ C3 ‖ C2' },
+    { h: '解密流程', code: '输入：密文 C1 ‖ C3 ‖ C2、私钥 dB\n1. 校验 C1 为曲线上合法点\n2. (x2, y2) = [dB]C1\n3. t = KDF(x2‖y2, klen)\n4. M′ = C2 ⊕ t\n5. 校验 SM3(x2 ‖ M′ ‖ y2) == C3\n6. 通过则输出 M′' },
+    { h: '两种密文排布', p: 'GB/T 32918.4（新标准）：C1C3C2；GM/T 0003 旧口径：C1C2C3。工程互通时必须先约定排布——密文长度同为 klen+97，排布错误无法通过 C3 校验。本工具箱 SM2 页提供两种排布切换。' },
+    { h: '安全要点', p: 'k 重用两条消息 → C1 相同、t 相同 → C2 异或即泄露差分；k 可预测则可直接恢复明文与私钥线索。解密端必须校验 C1 在曲线上（无效曲线攻击可恢复私钥）。密文总长 = 明文 + 97 字节。' }
   ]},
-{ cat: 'SM9 标识密码', title: 'SM9公钥加密算法', std: 'GM/T 0044.5-2016',
+{ cat: 'SM2 椭圆曲线公钥', title: 'SM2参数定义与示例', std: 'GB/T 32918.5-2016',
   body: [
-    { h: '加密流程', p: '1) 由接收方 ID 计算 QB = [H1(ID‖hid)]P1 + Ppub-e；2) 选随机 r：C1 = [r]P1；g = e(QB, P2)；w = g^r；3) KDF(w ‖ C1 ‖ C2, klen) 得密钥；C2 = M ⊕ K；C3 = SM3(x2 ‖ C1 ‖ C2 ‖ y2)。密文 = C1 ‖ C3 ‖ C2。' },
-    { h: '解密流程', p: '私钥 de 计算 w′ = e(C1, de)；K = KDF(w′ ‖ C1 ‖ C2, klen)；M = C2 ⊕ K；校验 C3 后输出。' },
-    { h: '与 SM2 加密的对比', p: 'SM2 需要证书传递公钥，SM9 只需 ID——适合大规模终端、无 PKI 基础的场景；代价是双线性对运算开销显著高于椭圆曲线点乘，且 KGC 主密钥泄露影响全系统用户。' }
-  ]},
-{ cat: 'SM9 标识密码', title: 'SM9参数与算法示例', std: 'GM/T 0044.5-2016 附录 A',
-  body: [
-    { h: '曲线参数', p: 'SM9 BN 曲线：q = B6400000 00000000 00000000 00000000 0E8F0F68 7E0D8C1C C6BF8A1B 1D19E5A9（256 位素数）；t = 06668E4A 4FC09E43；n = q + 1 − t；b = 05；Fp2/Fp4/Fp12 经 1-2-4-12 塔式扩域构造。' },
-    { h: '附录 A 示例向量', p: '签名：ks = 00130E78 459D7854 5CB54C58 7E02CF48 0CE0B663 40F319F3 48A1D5B1 F2DC5F4；用户 Alice；消息 "Chinese IBS standard"；定 r = 同 ks 值；期望签名以 a6060daa6491c735 开头（h 段）。加密：ke = 0001EDEE 3778F441 F8DEA3D9 FA0ACC4E 07EE36C9 3F9A0861 8AF4AD85 CEDE1C22；Bob；定 r = 00018B98 C44BEF9F…；密文 117 字节以 0433a18f 开头。' },
-    { h: '对拍来源', p: '本工具箱 SM9 页的向量取自库 repo tests/vectors/sm9/params.json（标注来源 GmSSL tests/sm9test.c 附录 A 转录），已实现签名/加密双端到端精确命中。' }
+    { h: '曲线参数（完整值）', code: 'p  = FFFFFFFE FFFFFFFF FFFFFFFF FFFFFFFF\n     FFFFFFFF 00000000 FFFFFFFF FFFFFFFF\na  = FFFFFFFE FFFFFFFF FFFFFFFF FFFFFFFF\n     FFFFFFFF 00000000 FFFFFFFF FFFFFFFC\nb  = 28E9FA9E 9D9F5E34 4D5A9E4B CF6509A7\n     F39789F5 15AB8F92 DDBCBD41 4D940E93\nn  = FFFFFFFE FFFFFFFF FFFFFFFF FFFFFFFF\n     7203DF6B 21C6052B 53BBF409 39D54123\nGx = 32C4AE2C 1F198119 5F990446 6A39C994\n     8FE30BBF F2660BE1 715A4589 334C74C7\nGy = BC3736A2 F4F6779C 59BDCEE3 6B692153\n     D0A9877C C62A4740 02DF32E5 2139F0A0' },
+    { h: '参数提取方法论', p: '历史教训：手抄 256 位参数极易出错（本工具箱曾因 Gx 多抄一个 C 导致附录 A 公钥不在曲线上）。正确做法：从权威源码（sm-crypto 的 generateEcparam）或标准文本程序化提取，再用 d·G 与附录 A 公钥对拍验证——公钥 x 坐标以 0F17F7E2 起始（网上流传的 0BA33ACA 开头值有误）。' },
+    { h: '实现自检清单', p: '① 点在曲线方程上校验；② n 阶校验（[n]G = O）；③ 素域求逆用扩展欧几里得；④ 标量乘用 Montgomery ladder 抗时序；⑤ 随机 k 用 CSPRNG；⑥ 附录 A 向量全链对拍（签名 r/s、加密密文、ZA 中间值）。' }
   ]},
 
-// ===================== RSA 公钥密码（4 篇） =====================
-{ cat: 'RSA 公钥密码', title: 'RSA概述与密钥', std: 'RFC 8017 (PKCS#1 v2.2)',
+// ===================== 序列密码（3 篇 · 扩写） =====================
+{ cat: '序列密码', title: '序列密码概述', std: 'GB/T 33133 / RFC 8439',
   body: [
-    { h: '数学基础', p: 'RSA 安全性基于大整数分解难题：n = p·q（两个大素数），e·d ≡ 1 (mod λ(n))。公钥 = (n, e)，私钥 = (n, d)（或 CRT 参数 p/q/dP/dQ/qInv）。1977 年由 Rivest/Shamir/Adleman 提出。' },
-    { h: '密钥生成', p: '1) 选两个大素数 p、q（各自 ≥1024 位，|p|≈|q|）；2) n = p·q；3) e 取 65537（费马素数，加密快）；4) d = e⁻¹ mod λ(n)，λ(n) = lcm(p−1, q−1)。' },
-    { h: '密钥长度', p: 'RSA-2048 为当前最低安全线（NIST 2030 后建议 3072+）；RSA-1024 已禁止用于新系统。RSA 对量子计算（Shor 算法）无抵抗力——长期保密需求应规划 PQC 迁移。' },
-    { h: 'CRT 解密加速', p: '解密使用 dP = d mod (p−1)、dQ = d mod (q−1)、qInv = q⁻¹ mod p 做 CRT 合并，速度约为直接 d 的 4 倍；实现须防 Bellcore 故障攻击（CRT 结果必须校验）。' }
+    { h: '工作原理', p: '序列密码以密钥与 IV（初始向量/nonce）驱动内部状态机，产出伪随机密钥流（keystream），明文逐字节与密钥流异或得密文。解密即同流程再异或。理想序列密码的密钥流应与真随机不可区分（一次一密的工程近似）。' },
+    { h: '同步与自同步', p: '同步序列密码：密钥流与明文无关（ZUC/ChaCha20/RC4）——失位即乱，但无错误传播；自同步序列密码：密钥流依赖前若干位密文（CFB 模式）——插入/删除后自动重新同步，错误传播有限位数。' },
+    { h: '与分组密码的取舍', table: [['维度', '序列密码', '分组密码'], ['填充', '不需要', '需要（除 CTR/CFB 分段）'], ['并行', '流式天然串行（CTR 化可并行）', 'ECB/CTR 可并行'], ['随机访问', '按块计数器实现', '天然支持'], ['硬件面积', '小（LFSR/简单轮）', '较大（多轮多查表）']] }
   ]},
-{ cat: 'RSA 公钥密码', title: 'RSA加密方案', std: 'RFC 8017 §7.2',
+{ cat: '序列密码', title: 'ZUC', std: 'GB/T 33133.1-2016',
   body: [
-    { h: 'RSAES-PKCS1-v1_5', p: '填充格式：00 ‖ 02 ‖ 非零随机 PS ‖ 00 ‖ M。1998 年 Bleichenbacher 自适应选择密文攻击（百万次查询恢复明文）针对该方案，虽经 TLS 反制（ROBOT 仍不断复现），新系统应使用 OAEP。' },
-    { h: 'RSAES-OAEP', p: '最优非对称加密填充（Bellare/Rogaway）：MGP1 = seed⊕dbMask、maskedDB = DB⊕seedMask 两层 MGF1（基于 Hash）掩码，安全性可归约到 RSA 问题（ROSE 模型）。推荐 Hash=SHA-256、label 为空。' },
-    { h: '限制', p: 'RSA 加密明文长度受模数限制（OAEP-SHA256/2048 位：最大 190 字节）；大数据加密采用"RSA 包裹对称密钥 + 对称算法加密数据"的数字信封结构。' }
+    { h: '算法概况', p: 'ZUC（祖冲之算法）2011 年发布，是 3GPP LTE/5G 空口加密与完整性保护的标准算法（EEA3 加密 / EIA3 完整性），中国自主密码首次进入国际通信标准体系。输出 32 位密钥字。' },
+    { h: '算法结构', p: '三层组成：① 16 级 LFSR（31 比特字，特征多项式定义在 GF(2^31−1)）；② 比特重组 BR——从 LFSR 取 4 个 31 比特字拼装出 4 个 32 位字 X0~X3；③ 非线性函数 F（两个 32 位记忆单元 R1/R2，S 盒 S0/S1 与 L1/L2 线性变换）。' },
+    { h: '初始化与输出', p: '装载：128 位密钥与 128 位 IV 按 32 拍灌入 LFSR；初始化：空转 32 拍（每拍输出被丢弃，且最后一次不更新 R1/R2）；工作阶段：每拍输出 32 位密钥字 Z，按字输出（或按位截取）。' },
+    { h: '使用场景', p: 'LTE PDCP 层：EEA3 用 ZUC 密钥流加密用户面数据，EIA3 用同一内核的 MAC 变体生成完整性标签。5G 中 ZUC 与 AES 同列为必选算法。' },
+    { h: '实现风险点', p: 'S0/S1 S 盒查表索引、31 比特 LFSR 的掩码运算、比特重组的拼接顺序都极易出错——必须用 GB/T 33133.2 附录 A 示例向量逐拍对拍（初始化后的 LFSR 状态与首个输出 Z1 都有标准值）。' }
   ]},
-{ cat: 'RSA 公钥密码', title: 'RSA数字签名方案', std: 'RFC 8017 §8.2 / FIPS 186-5',
+{ cat: '序列密码', title: '安全实践与教训', std: 'RFC 8439 / RFC 7465 / WEP 案例',
   body: [
-    { h: 'RSASSA-PKCS1-v1_5', p: '签名填充：00 ‖ 01 ‖ FF…FF ‖ 00 ‖ DigestInfo ‖ H(M)。DigestInfo 为 DER 编码的算法标识+摘要。实现简单且兼容性最好，TLS 证书签名仍大量使用；实现须防签名验签分离的 Bleichenbacher 伪造（e=3 且验签宽松时）。' },
-    { h: 'RSASSA-PSS', p: '概率签名方案：随机盐 salt 参与 MGF1 掩码与摘要，安全性可证明归约（严格安全证明），FIPS 186-5 推荐。salt 长度通常等于 Hash 输出长度。' },
-    { h: '推荐', p: '新系统签名统一 RSASSA-PSS + SHA-256/384；PGP/JWT 常见 RS256（PKCS1-SHA256）；PS256 为 PSS 版本。' }
-  ]},
-{ cat: 'RSA 公钥密码', title: 'RSA安全性与实现要点', std: 'RFC 8017 / NIST SP 800-56B',
-  body: [
-    { h: '参数陷阱', p: '共享素数（两个模数含同一素数，GCD 即可分解）——CA 历史上屡次出现；小指数 e=3 且无填充的广播攻击（同一明文发给 3 个接收方）；低私钥指数 d < n^0.25 的 Wiener 攻击；p、q 过近的 Fermat 分解。生成密钥必须用 CSPRNG 且独立来源。' },
-    { h: '侧信道', p: '简单功耗分析（SPA）可从 CRT 解密的分支恢复 d——实现需恒定时间化；滑动攻击针对 Montgomery 乘法。密钥导出后应清零内存。' },
-    { h: '格式要点', p: 'DER 编码 RSAPrivateKey 九字段（version/n/e/d/p/q/dP/dQ/qInv）；PKCS#8 包装（AlgorithmIdentifier rsaEncryption + NULL）；SPKI 公钥。本工具箱密钥格式转换页已按 node crypto 权威对拍。' }
+    { h: 'RC4 覆灭记', p: 'RC4 曾统治 TLS（RC4-MD5 套件）、WEP、Office 加密。三波打击：1995 年 Fluhrer-Mantin-Shamir 指出前若干字节密钥流偏差；2001 年 WEP 因 IV 组合缺陷数分钟破解；2013-2015 年 RC4 NOMORE 攻击 2^26 次即可恢复 Cookie。RFC 7465 已禁止在 TLS 使用 RC4。教训：有偏差的 keystream 经海量统计必然崩溃。' },
+    { h: 'WEP 的三重错误', p: 'WEP 同时踩了三个雷：① RC4 弱算法；② 24 位 IV 太短导致重用；③ IV 拼接方式使特定弱密钥系统性出现。对每次加密使用唯一 IV 的纪律必须由协议层保证。' },
+    { h: 'nonce 管理纪律', p: '① CTR/GCM 类：每 (key, IV) 绝不重复，推荐每密钥会话计数器 + 随机会话 IV；② GCM 随机 IV 上限 2^32 条；③ ChaCha20 推荐每条消息独立 96 位 nonce；④ nonce 不可预测（对某些协议随机 nonce 可预测同样致命）。' },
+    { h: 'CSPRNG 纪律', p: 'keystream 的源头是 CSPRNG：浏览器用 crypto.getRandomValues，服务端 /dev/urandom 或系统 API。Math.random()、时间戳、进程 ID 全部禁止。随机数质量是序列密码安全的生命线。' }
   ]},
 
-// ===================== DSA 数字签名（3 篇） =====================
-{ cat: 'DSA 数字签名', title: 'DSA概述与密钥', std: 'FIPS 186-5',
+// ===================== MAC 消息鉴别码（1 篇） =====================
+{ cat: 'MAC 消息鉴别码', title: 'MAC算法', std: 'GB/T 15852.1-2020 / RFC 2104',
   body: [
-    { h: '算法概况', p: 'DSA（Digital Signature Algorithm）由 NIST 1994 年 FIPS 186 标准化，基于有限域离散对数问题（DLP），是首个获政府背书的数字签名专用算法（ElGamal 签名的变体，签名更短）。' },
-    { h: '域参数', p: 'p（模数，1024/2048/3072 位）、q（子群阶，160/256 位，q | p−1）、g = h^{(p−1)/q} mod p（子群生成元）。用户私钥 x ∈ [1, q−1]，公钥 y = g^x mod p。' },
-    { h: '现状', p: 'FIPS 186-5（2023）已将 DSA 从标准算法中移除（仅保留存量验证），新系统应使用 ECDSA/EdDSA/RSA-PSS。Chrome 等 Web Crypto 实现不支持 DSA——本工具箱 DSA 页为 BigInt 纯本地实现并按 RFC 6979 对拍。' }
-  ]},
-{ cat: 'DSA 数字签名', title: 'DSA签名生成与验证', std: 'FIPS 186-5 §4.2',
-  body: [
-    { h: '签名', p: '1) 计算消息摘要 h = H(M)；2) 选随机 k ∈ [1, q−1]（或 RFC 6979 确定性 k = HMAC_d(h ‖ x…)）；3) r = (g^k mod p) mod q；4) s = k⁻¹(h + x·r) mod q。若 r 或 s 为 0 重选。签名 = (r, s)。' },
-    { h: '验证', p: '检查 r、s ∈ [1, q−1]；w = s⁻¹ mod q；u1 = h·w mod q；u2 = r·w mod q；v = (g^{u1}·y^{u2} mod p) mod q；v == r 则通过。' },
-    { h: '致命陷阱——k', p: 'k 重用直接恢复私钥（x = (k·s − h)·r⁻¹ mod q）；索尼 PS3 全平台签名私钥泄露即因固定 k。RFC 6979 确定性 k 从私钥+消息派生，彻底消除该风险——本工具箱 DSA 页已按 RFC 6979 A.2.1 向量对拍。' }
-  ]},
-{ cat: 'DSA 数字签名', title: 'DSA安全性与弃用历程', std: 'FIPS 186-5 / RFC 6979',
-  body: [
-    { h: '参数强度', p: '1024 位 DSA（L=1024, N=160）安全强度约 80 位——已不足；2048/256（强度 128）为最低新部署线；3072/256（强度 192）用于高安全。' },
-    { h: '随机数质量', p: '除 k 重用外，k 的部分泄露（几比特）即可通过多个签名格点攻击（lattice attack，2010 年 Debian 弱随机事件下的 OpenSSL DSA/ECDSA 签名被批量恢复私钥）。' },
-    { h: '弃用时间线', p: 'NIST SP 800-131A rev2：DSA 生成签名 2023 年后不再允许（验证保留）；FIPS 186-5 正式移除。迁移路径：ECDSA P-256/P-384 或 EdDSA。' }
+    { h: 'MAC 与签名的区别', p: 'MAC 基于共享密钥：通信双方都能计算同一标签，提供完整性与来源认证，但不提供不可否认（接收方可伪造）；签名基于非对称密钥，只有私钥持有方可签，可不可否认。协议选择时需明确需求。' },
+    { h: 'HMAC 结构详解', code: 'ipad = 0x36 重复 blocklen 次\nopad = 0x5C 重复 blocklen 次\n若 len(K) > blocklen：K = H(K)，其后补零至 blocklen\nHMAC(K, m) = H( (K ⊕ opad) ‖ H( (K ⊕ ipad) ‖ m ) )' },
+    { h: 'HMAC 的安全性质', p: 'HMAC 的安全性不依赖底层哈希的抗碰撞，只要求其压缩函数是伪随机函数（PRF）——因此即使 MD5/SHA1 碰撞被攻破，HMAC-MD5/HMAC-SHA1 作为 MAC 依然安全（但组合出摘要用于其他目的时仍有风险）。新系统仍推荐 HMAC-SHA256/HMAC-SM3。' },
+    { h: 'SM3-HMAC（GB/T 15852.2）', p: '块长 64 字节、摘要 32 字节，结构同 RFC 2104：内层 SM3(0x36-pad ‖ K ‖ M)、外层 SM3(0x5C-pad ‖ K ‖ 内层摘要)。本工具箱 MAC 页 HMAC-SM3 与 node 独立编码交叉一致。' },
+    { h: 'SM4-CBC-MAC（GB/T 15852.1）', p: 'IV=0 的 SM4-CBC 加密整条消息（数据须为 16 字节倍数，可先按约定填充），取最后一块 16 字节作 MAC。可变长度消息存在拼接伪造攻击，必须配合长度绑定或使用 CMAC（子密钥 K1/K2 修正变体，NIST SP 800-38B）。' },
+    { h: '恒定时间比较', p: '校验 MAC 时使用逐字节异或累积再判零的恒定时间比较，避免逐字节提前返回造成时序泄露（远程时序攻击可在数千次尝试内逐字节猜出正确 MAC）。' }
   ]},
 
-// ===================== ECDSA 椭圆曲线签名（3 篇） =====================
-{ cat: 'ECDSA 椭圆曲线签名', title: 'ECDSA概述与密钥', std: 'FIPS 186-5 / SEC 1',
+// ===================== 数据填充（1 篇） =====================
+{ cat: '数据填充', title: '填充模式原理', std: 'RFC 5652 / ISO/IEC 10116 / NIST SP 800-38A',
   body: [
-    { h: '算法概况', p: 'ECDSA（Elliptic Curve DSA）将 DSA 的有限域指数运算替换为椭圆曲线点乘（ECDLP 难题），同等安全强度下密钥与签名大幅缩短：256 位 ECDSA ≈ 3072 位 RSA。比特币、TLS 证书、JWT ES256 均使用。' },
-    { h: '常用曲线', p: 'NIST P-256（secp256r1，FIPS 186-4/5 与 NSA Suite B）、P-384、P-521；Bitcoin secp256k1；国密 SM2 曲线（公式同构，参数与签名公式不同）。Curve25519 仅用于 X25519/Ed25519（非 ECDSA）。' },
-    { h: '密钥', p: '私钥 d 为 [1, n−1] 随机整数；公钥 Q = [d]G（非压缩 04‖x‖y 65 字节 / P-256）。RFC 6979 还定义了从 seed 确定性生成 d 的方法。' }
-  ]},
-{ cat: 'ECDSA 椭圆曲线签名', title: 'ECDSA签名生成与验证', std: 'FIPS 186-5 §6.4.1',
-  body: [
-    { h: '签名', p: '1) e = H(M) 左截 n 位；2) 选随机 k（或 RFC 6979 确定性）；3) (x1, y1) = [k]G；r = x1 mod n；4) s = k⁻¹(e + d·r) mod n。签名 (r, s)，输出 P1363 定长 r‖s 或 DER SEQ{r,s}（TLS/证书用 DER）。' },
-    { h: '验证', p: '检查 r、s ∈ [1, n−1]；u1 = e·s⁻¹；u2 = r·s⁻¹；R = [u1]G + [u2]Q；r′ = R.x mod n == r 则通过。' },
-    { h: '实现要点', p: 'k 的随机性/确定性同 DSA 教训；签名验证必须检查点的在曲线上与范围（否则 Invalid Curve Attack 可恢复密钥）；DER 编码的 r/s 可能比定长短（高位零去除）——解析需容忍。本工具箱 ECDSA 页（Web Crypto P-256/P-384）与 RFC 6979 对拍一致。' }
-  ]},
-{ cat: 'ECDSA 椭圆曲线签名', title: 'ECDSA安全性与实现要点', std: 'RFC 6979 / Minerva 攻击',
-  body: [
-    { h: '随机数灾难案例', p: '2010 年索尼 PS3 固定 k 泄露私钥；2010-2013 年 Android Bitcoin 钱包弱随机（SecureRandom）批量失窃；2012-2014 年多个路由器固件共享 R 未更新种子。RFC 6979 是治本方案。' },
-    { h: '侧信道（Minerva/TPM-Fail）', p: '2019 年 Minerva 攻击证明：ECDSA 的 Montgomery 乘法时间泄漏（每签名泄漏几比特 nonce LSB）经数百签名即可格点恢复私钥——受影响设备含 Infineon TPM、YubiKey 4 等。对策：RFC 6979 确定性 k、恒定时间实现、盲化。' },
-    { h: '工程建议', p: '验证库必须强制点的子群检查与坐标范围；跨平台签名互通统一 DER/P1363 编码口径；CANONICAL 化（比特币 low-s 规范）防 malleability。' }
-  ]},
-
-// ===================== Ed25519 签名（3 篇） =====================
-{ cat: 'Ed25519 签名', title: 'Ed25519概述与密钥', std: 'RFC 8032',
-  body: [
-    { h: '算法概况', p: 'Ed25519（EdDSA 实例化）基于 twisted Edwards 曲线 Curve25519：−x² + y² = 1 + d·x²y²（d 为小数），基点阶 n = 2^255 − 19。由 Bernstein 等人 2011 年提出，RFC 8032 标准化。' },
-    { h: '设计优势', p: '完全确定性签名（无随机数，杜绝 k 灾难）；快速（坐标无需求逆的统一公式，天然抗部分时序攻击）；抗碰撞 128 位安全；公钥/签名紧凑（32/64 字节）。SSH、Signal、区块链广泛采用。' },
-    { h: '密钥形态', p: '私钥即 32 字节随机种子 seed；公钥 A = [s]B，其中 s = SHA-512(seed) 低半段 clamped 后的标量。与 X25519 密钥可转换（不同 clamping）。' }
-  ]},
-{ cat: 'Ed25519 签名', title: 'Ed25519签名生成与验证', std: 'RFC 8032 §5.1.6',
-  body: [
-    { h: '签名', p: '1) h = SHA-512(seed)；a = clamp(h[0:32])；A = [a]B；2) r = SHA-512(h[32:64] ‖ PH(M))；R = [r]B；3) k = SHA-512(R ‖ A ‖ PH(M)) mod n；4) S = (r + k·a) mod n。签名 = R ‖ S（64 字节）。' },
-    { h: '验证', p: '解码 A、R、S（检查范围）；k = SHA-512(R ‖ A ‖ PH(M)) mod n；验证 [S]B == R + [k]A（shank/BABY 步或双标量乘）。' },
-    { h: '变体', p: 'Ed448（RFC 8032 §5.2，448 位曲线，安全强度更高）；context 参数（Ed25519ctx/ph 变体）；预哈希模式。' }
-  ]},
-{ cat: 'Ed25519 签名', title: 'Ed25519安全性与实现要点', std: 'RFC 8032 / RFC 8410',
-  body: [
-    { h: '确定性双刃剑', p: '无随机数意味着实现永远不出 k 重用错误；但同一消息永远同一签名（可被外部关联），需要不可关联性时应外挂随机（Web Crypto Ed25519 默认确定性）。' },
-    { h: '实现陷阱', p: '1) 公钥/签名解码必须严格范围校验（非规范编码可导致签名延展性）；2) SHA-512(clamp) 的 clamping（清低 3 位、置高位）不可省略；3) 验证用 cofactorless 等式 [S]B = R + [k]A 即可（RFC 讨论）。' },
-    { h: '生态', p: 'Web Crypto 在 Chrome 137+/Firefox 129+ 支持 Ed25519（本工具箱 EdDSA 页自动探测可用性）；OpenSSH 默认密钥类型；FIPS 世界暂不认可（FIPS 186-5 已加入 Ed25519 认可清单）。' }
-  ]},
-
-// ===================== PKCS#7 数字信封（3 篇） =====================
-{ cat: 'PKCS#7 数字信封', title: '数字信封概述与CMS基础', std: 'RFC 5652 / GM/T 0010-2023',
-  body: [
-    { h: '什么是数字信封', p: '用接收方公钥加密对称会话密钥，用对称算法加密实际数据——两者组合即数字信封。兼具非对称的密钥分发能力与对称的加密性能。' },
-    { h: 'CMS 结构', p: 'Cryptographic Message Syntax（RFC 5652，原 PKCS#7 RFC 2315）：顶层 ContentInfo { contentType OID, content [0] }，内容类型含 data/signedData/envelopedData/digestedData/encryptedData/authenticatedData。' },
-    { h: '解析基础', p: '所有结构基于 DER；.contentType OID 决定内层结构（pkcs7-signedData 1.2.840.113549.1.7.2 等）。本工具箱 PKCS#7 解析页按五类内容类型展开，ASN.1 解析页可看原始树。' }
-  ]},
-{ cat: 'PKCS#7 数字信封', title: 'EnvelopedData结构与流程', std: 'RFC 5652 §6 / GM/T 0010-2023',
-  body: [
-    { h: 'EnvelopedData 结构', p: 'SEQ { version, recipientInfos SET OF RecipientInfo, encryptedContentInfo { contentType, contentEncryptionAlgorithm, encryptedContent [0] } }。' },
-    { h: 'RecipIentInfo', p: '每个收件人一条：ktri（key transport）= { version, issuerAndSerialNumber, keyEncryptionAlgorithm, encryptedKey }——用收件人 RSA/SM2 公钥加密对称密钥；kari（key agreement）用于 ECDH 类。' },
-    { h: '流程', p: '发送方：生成对称内容加密密钥 CEK → 按 RecipientInfo 用各收件人公钥分别加密 CEK → 用 CEK 加密内容。收件方：用自己的私钥解出 CEK → 解密内容。一人发多人收，密钥只需加密 n 次。' }
-  ]},
-{ cat: 'PKCS#7 数字信封', title: '国密数字信封GM/T 0010-2023', std: 'GM/T 0010-2023（原 SM2 密码消息语法规范）',
-  body: [
-    { h: '标准沿革', p: 'GM/T 0010 源自 2012 版《SM2 密码消息语法规范》，2023 年升格并更名为《信息安全技术 SM2 密码消息语法规范》，与 RFC 5652 结构同构，算法标识替换为国密 OID。' },
-    { h: '国密要点', p: '1) 加密：SM2 密文（C1C3C2 或 C1C2C3 口径需约定）包裹 SM4 密钥；2) 签名：SM2-signature + SM3 摘要；3) OID：加密内容类型沿用 pkcs7 族，算法 OID 1.2.156.10197.*。' },
-    { h: '互通要点', p: '与 OpenSSL 的国密扩展（GmSSL）互通时注意 SM2 密文口径、SM4 密钥 wrapped 长度（GM/T 0009 密钥保护格式）、SM3Digest 标识排布。本工具箱 EnDataUtil 页针对 GM/T 0009 格式做了双口径自适应解析。' }
-  ]},
-
-// ===================== 数字证书格式（3 篇） =====================
-{ cat: '数字证书格式', title: '数字证书概述与结构', std: 'GB/T 20518-2018 / RFC 5280',
-  body: [
-    { h: '证书作用', p: '数字证书将公钥与持有者身份绑定，由 CA 私钥签名背书。验证链：叶子证书 → 中间 CA → 根 CA（自签）。信任锚在本地信任库。' },
-    { h: 'X.509 v3 结构', p: 'Certificate = SEQ { tbsCertificate { version [0], serialNumber, signature AlgorithmIdentifier, issuer Name, validity { notBefore, notAfter }, subject Name, subjectPublicKeyInfo, extensions [3] }, signatureAlgorithm, signatureValue BIT STRING }。' },
-    { h: '国密证书', p: 'GB/T 20518-2018《信息安全技术 公钥基础设施 基础数据结构》定义国密证书：SM2 with SM3 签名算法 OID 1.2.156.10197.1.501，密钥 OID 1.2.156.10197.1.301；国密双证书体系（签名证书 + 加密证书，加密私钥由 KMC 托管分发）。本工具箱证书查看页可直接解析国密证书。' }
-  ]},
-{ cat: '数字证书格式', title: '证书扩展项', std: 'GB/T 20518-2018 / RFC 5280 §4.2',
-  body: [
-    { h: '常见扩展', table: [['OID', '扩展', '作用'], ['2.5.29.19', 'basicConstraints', 'CA:TRUE/FALSE 与路径深度'], ['2.5.29.15', 'keyUsage', 'digitalSignature/keyEncipherment 等 9 位'], ['2.5.29.37', 'extKeyUsage', 'serverAuth/clientAuth/codeSigning'], ['2.5.29.17', 'subjectAltName', 'DNS/IP/邮箱等替代名（现代证书主体实际在 SAN）'], ['2.5.29.14', 'subjectKeyIdentifier', '公钥 SHA-1 指纹'], ['2.5.29.35', 'authorityKeyIdentifier', '签发者 SKI 绑定'], ['1.3.6.1.5.5.7.1.1', 'AIA', 'OCSP/CAIssuers 地址'], ['2.5.29.31', 'CRLDistributionPoints', 'CRL 分发点'] ] },
-    { h: '关键标记', p: 'extensions 每项可标 critical：不识别的 critical 扩展必须拒绝证书——CA:TRUE 未标 critical 的中间证书是常见配置缺陷。' }
-  ]},
-{ cat: '数字证书格式', title: 'CRL格式与实现要点', std: 'GB/T 20518-2018 / RFC 5280 §5',
-  body: [
-    { h: 'CRL 结构', p: 'CertificateList = SEQ { tbsCertList { version, signature, issuer, thisUpdate, nextUpdate?, revokedCertificates [0] SEQ OF { serial, revocationDate, crlEntryExtensions }, crlExtensions [0] }, signatureAlgorithm, signatureValue }。' },
-    { h: '要点', p: '撤销原因（cRLReason 扩展：keyCompromise/caCompromise/superseded…）；CRL 由 CA 签名分发；增量 CRL（delta-CRL）只发布变化；OCSP（RFC 6960）在线查询单证书状态，国密 OCSP 响应使用 SM2/SM3。' },
-    { h: '解析要点', p: 'tbsCertList 的 revokedCertificates [0] 每项 = { serial INTEGER, revocationDate UTCTime, entryExts [1] 可选 }。本工具箱 CRL 解析页按 RFC 5280 递归解析并展示撤销原因。' }
+    { h: '填充的目标', p: '① 把任意长度明文补到块边界（分组密码整块加密需要）；② 解密端能唯一确定原始长度（去除填充）；③ 填充的存在不削弱安全性（不可预测填充甚至增加攻击难度）。' },
+    { h: 'PKCS7（RFC 5652，推荐）', code: 'N = 块长 - (len % 块长)\n追加 N 个值为 N 的字节（N ∈ [1, 块长]）\n解密：读最后一字节 N，校验尾部 N 字节均等于 N 后去除\n例（块 16）：明文尾部 ...41 42 43 + 0D×13' },
+    { h: 'ANSI X9.23 / ISO 10126', code: 'X9.23：随机字节若干 + 最后 1 字节 = N\nISO 10126：随机字节若干 + 最后 1 字节 = N\n（两者本质相同，只是随机段位置约定不同）\nANSI X9.23 Random ≈ ISO 10126 的工程口径' },
+    { h: 'ISO 7816-4 / ISO 9797-1 M2', code: '首字节 0x80，其后补 0x00 至块边界\n明文尾部恰含 0x80 时需额外一块\n智能卡与 MAC 计算常用' },
+    { h: 'ZERO / NO PADDING', code: 'ZERO：补 0x00 至块边界\n明文尾部本身含 0x00 时无法区分填充与数据\nNO PADDING：不填充，数据必须是块长的整数倍' },
+    { h: 'TLS 填充与 Lucky13', code: 'TLS 1.0 CBC：追加若干个值为 N 的字节（N = padding_len）\n+ 尾部 1 字节记录 padding_len\nLucky13 攻击（2013）：MAC 校验与填充校验的时序差\n→ 逐字节恢复明文\n→ 对策：先 MAC 后解密（Encrypt-then-MAC）\n   或恒定时间处理全部校验' },
+    { h: '填充预言机攻击', p: '1998 年 Bleichenbacher 针对 RSA PKCS#1 v1.5 提出首个填充预言机攻击（百万级查询恢复 RSA 明文，TLS 间歇复现为 ROBOT 漏洞族）。教训：解密端对任何格式/填充/校验错误必须返回不可区分的统一错误与恒定时间处理，绝不泄露错误种类。' }
   ]}
 ];
-
-// 合并两个数据分片（learning.js 引擎读取 window.LEARN_DOCS）
-window.LEARN_DOCS = LEARN_DOCS_A.concat(LEARN_DOCS_B);
