@@ -1,13 +1,12 @@
 'use strict';
 
 // ---------------- 密码工具箱 · 算法学习文档库（page-learning） ----------------
-// 结构与条目对齐灵析密码工具箱文档库（14 分类 / 45 篇），内容基于公开标准
+// 结构与条目对齐灵析密码工具箱文档库（14 分类 / 47 篇），内容基于公开标准
 // （GB/T、GM/T、FIPS、RFC、NIST SP）自撰撰写，不复制任何第三方文案。
-// 数据由 learning-data.js（LEARN_DOCS）提供；本文件只负责渲染。
-// body 结构：[{ h: 小节标题, p: 段落（可多段，\n 分段）, code: 可选等宽块, table: 可选 [[h1,h2],[v,v]] }]
+// 数据由 learning-data-a/b/c.js（合并为 window.LEARN_DOCS）提供；本文件只负责渲染。
+// body 结构：[{ h1: 大节 }, { h2: 小节 }, { p: 段落，**加粗** 标记 }, { formula: 公式 }, { code }, { table }]
 
 function learningRenderBody(doc, el) {
-    // 标题与标准号
     var title = document.createElement('div');
     title.style.cssText = 'font-size:20px;font-weight:bold;color:#2b2856;margin-bottom:6px;';
     title.textContent = doc.title;
@@ -21,19 +20,44 @@ function learningRenderBody(doc, el) {
     }
 
     (doc.body || []).forEach(function (sec) {
-        if (sec.h) {
-            var h = document.createElement('div');
-            h.style.cssText = 'font-size:16px;font-weight:bold;color:#1f2d5c;margin:18px 0 8px;padding-left:10px;border-left:4px solid #667eea;';
-            h.textContent = sec.h;
-            el.appendChild(h);
+        if (sec.h1) {
+            var h1 = document.createElement('div');
+            h1.style.cssText = 'font-size:19px;font-weight:bold;color:#1a2b5c;margin:26px 0 12px;padding-bottom:6px;border-bottom:2px solid #667eea;';
+            h1.textContent = sec.h1;
+            el.appendChild(h1);
+        }
+        if (sec.h2) {
+            var h2 = document.createElement('div');
+            h2.style.cssText = 'font-size:15.5px;font-weight:bold;color:#2b3f7c;margin:18px 0 8px;padding-left:10px;border-left:4px solid #8ba2f3;';
+            h2.textContent = sec.h2;
+            el.appendChild(h2);
         }
         (sec.p || '').split('\n').forEach(function (para) {
             if (!para.trim()) return;
             var p = document.createElement('p');
-            p.style.cssText = 'line-height:1.9;font-size:14px;color:#333;margin:6px 0;text-align:justify;';
-            p.textContent = para;
+            p.style.cssText = 'line-height:1.95;font-size:14px;color:#2c3345;margin:7px 0;text-align:justify;';
+            var parts = para.split('**');
+            for (var pi = 0; pi < parts.length; pi++) {
+                if (parts[pi] === '') continue;
+                if (pi % 2 === 1) {
+                    var strong = document.createElement('strong');
+                    strong.style.color = '#1f2d5c';
+                    strong.textContent = parts[pi];
+                    p.appendChild(strong);
+                } else {
+                    p.appendChild(document.createTextNode(parts[pi]));
+                }
+            }
             el.appendChild(p);
         });
+        if (sec.formula) {
+            (Array.isArray(sec.formula) ? sec.formula : [sec.formula]).forEach(function (f) {
+                var fEl = document.createElement('div');
+                fEl.style.cssText = 'text-align:center;font-family:Georgia,serif;font-size:15px;color:#1a2b5c;margin:10px 0;letter-spacing:1px;';
+                fEl.textContent = f;
+                el.appendChild(fEl);
+            });
+        }
         if (sec.code) {
             var code = document.createElement('pre');
             code.style.cssText = 'background:#f5f6fa;border:1px solid #e3e6ee;border-radius:8px;padding:12px 14px;font-family:Consolas,monospace;font-size:12.5px;line-height:1.7;overflow-x:auto;white-space:pre;';
@@ -58,7 +82,6 @@ function learningRenderBody(doc, el) {
     });
 }
 
-// 分类卡片网格
 function learningInit() {
     var grid = document.getElementById('learning-grid');
     if (!grid) return;
@@ -114,9 +137,6 @@ function learningShow(idxArg) {
     learningRenderBody(doc, el);
 }
 
-if (typeof module !== 'undefined') module.exports = { learningRenderBody: learningRenderBody, learningInit: learningInit, learningShow: learningShow };
-
-// DOM 就绪后渲染分类卡片
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', learningInit);
 } else {
