@@ -6,6 +6,48 @@
 // 数据由 learning-data-a/b/c.js（合并为 window.LEARN_DOCS）提供；本文件只负责渲染。
 // body 结构：[{ h1: 大节 }, { h2: 小节 }, { p: 段落，**加粗** 标记 }, { formula: 公式 }, { code }, { table }]
 
+// 文档内工具引用 → 工具箱页面跳转映射（长名优先匹配，避免 'PKCS#7 页' 抢占 'PKCS#7/CMS 页'）
+var LEARN_TOOL_LINKS = [
+    ['PKCS#7/CMS 页', 'page-pkcs7'],
+    ['PKCS#7 解析页', 'page-pkcs7'],
+    ['ZUC 序列算法工具', 'page-streamcipher'],
+    ['分组加密解密工具', 'page-sm4'],
+    ['GCM 认证加密工具', 'page-gcm'],
+    ['可鉴别加密页', 'page-gcm'],
+    ['随机性检测工具', 'page-rndcheck'],
+    ['数据填充工具', 'page-padding'],
+    ['综合哈希工具', 'page-hash'],
+    ['SM3 摘要工具', 'page-hash'],
+    ['MAC 计算工具', 'page-mac'],
+    ['KDF 密钥派生页', 'page-kdf'],
+    ['PKCS#7 页', 'page-pkcs7'],
+    ['SM2 页', 'page-sm2'],
+    ['SM9 页', 'page-sm9'],
+    ['RSA 页', 'page-rsa'],
+    ['ECDSA 页', 'page-ecdsa'],
+    ['EdDSA 页', 'page-eddsa'],
+    ['DSA 页', 'page-dsa'],
+    ['KDF 页', 'page-kdf']
+].sort(function (x, y) { return y[0].length - x[0].length; });
+
+// 文本节点写入 + 工具名链接化（递归处理剩余部分）
+function learningAppendLinked(parent, text) {
+    var hit = null, hi = -1;
+    for (var i = 0; i < LEARN_TOOL_LINKS.length; i++) {
+        var idx = text.indexOf(LEARN_TOOL_LINKS[i][0]);
+        if (idx >= 0 && (hit === null || idx < hi)) { hit = LEARN_TOOL_LINKS[i]; hi = idx; }
+    }
+    if (!hit) { parent.appendChild(document.createTextNode(text)); return; }
+    parent.appendChild(document.createTextNode(text.slice(0, hi)));
+    var a = document.createElement('span');
+    a.textContent = hit[0];
+    a.style.cssText = 'color:#3a5fc8;cursor:pointer;text-decoration:underline;';
+    a.title = '跳转到工具页';
+    a.onclick = function () { if (typeof switchPage === 'function') switchPage(hit[1]); };
+    parent.appendChild(a);
+    learningAppendLinked(parent, text.slice(hi + hit[0].length));
+}
+
 function learningRenderBody(doc, el) {
     var title = document.createElement('div');
     title.style.cssText = 'font-size:20px;font-weight:bold;color:#2b2856;margin-bottom:6px;';
@@ -34,6 +76,25 @@ function learningRenderBody(doc, el) {
         }
         (sec.p || '').split('\n').forEach(function (para) {
             if (!para.trim()) return;
+            // 段内插图标记：▶ img:<路径>|<图题> —— 渲染为居中图片
+            if (para.indexOf('▶ img:') === 0) {
+                var bits = para.slice(6).split('|');
+                var wrapEl = document.createElement('div');
+                wrapEl.style.cssText = 'text-align:center;margin:12px 0;';
+                var imgEl = document.createElement('img');
+                imgEl.src = bits[0].trim();
+                imgEl.alt = (bits[1] || '').trim();
+                imgEl.style.cssText = 'max-width:100%;border:1px solid #e3e6ee;border-radius:8px;background:#fff;';
+                wrapEl.appendChild(imgEl);
+                if (bits[1] && bits[1].trim()) {
+                    var capEl = document.createElement('div');
+                    capEl.style.cssText = 'font-size:12.5px;color:#7a7f92;margin-top:4px;';
+                    capEl.textContent = bits[1].trim();
+                    wrapEl.appendChild(capEl);
+                }
+                el.appendChild(wrapEl);
+                return;
+            }
             var p = document.createElement('p');
             p.style.cssText = 'line-height:1.95;font-size:14px;color:#2c3345;margin:7px 0;text-align:justify;';
             var parts = para.split('**');
@@ -45,7 +106,7 @@ function learningRenderBody(doc, el) {
                     strong.textContent = parts[pi];
                     p.appendChild(strong);
                 } else {
-                    p.appendChild(document.createTextNode(parts[pi]));
+                    learningAppendLinked(p, parts[pi]);
                 }
             }
             el.appendChild(p);
@@ -57,6 +118,22 @@ function learningRenderBody(doc, el) {
                 fEl.textContent = f;
                 el.appendChild(fEl);
             });
+        }
+        if (sec.img) {
+            var imgWrap = document.createElement('div');
+            imgWrap.style.cssText = 'text-align:center;margin:12px 0;';
+            var img = document.createElement('img');
+            img.src = sec.img;
+            img.alt = sec.imgAlt || '';
+            img.style.cssText = 'max-width:100%;border:1px solid #e3e6ee;border-radius:8px;background:#fff;';
+            imgWrap.appendChild(img);
+            if (sec.imgAlt) {
+                var cap = document.createElement('div');
+                cap.style.cssText = 'font-size:12.5px;color:#7a7f92;margin-top:4px;';
+                cap.textContent = sec.imgAlt;
+                imgWrap.appendChild(cap);
+            }
+            el.appendChild(imgWrap);
         }
         if (sec.code) {
             var code = document.createElement('pre');

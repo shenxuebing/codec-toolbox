@@ -326,3 +326,257 @@ function kcClear() {
     document.getElementById('kc-out').textContent = '粘贴密钥后点击解析';
     window._kcInfo = null;
 }
+
+// ---------------- 椭圆曲线点压缩 / 解压（page-keyconvert 新增 Section，前缀 eccp-） ----------------
+// 未压缩 65 字节（04||X||Y，04 前缀可省略即 64 字节 X||Y）↔ 压缩 33 字节（02/03||X）。
+// 解压利用三条曲线 p ≡ 3 (mod 4)：c = x³+ax+b mod p，y = c^((p+1)/4) mod p 直接开方，
+// 再按压缩前缀（02=偶 / 03=奇）选定 ±√ 中的一个；解压结果必须回代曲线方程校验。
+// 曲线参数 p/a/b/n/Gx/Gy 为标准常量，页面「参数自检」做程序化对拍：G 在曲线上、
+// 解压(Gx) 复原 Gy 常量、随机 k·G 在曲线上、n·G = 无穷远点。
+
+var ECCP_CURVES = {
+    sm2: {
+        name: 'SM2 (sm2p256v1)',
+        p: 0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000FFFFFFFFFFFFFFFFn,
+        a: 0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF00000000FFFFFFFFFFFFFFFCn,
+        b: 0x28E9FA9E9D9F5E344D5A9E4BCF6509A7F39789F515AB8F92DDBCBD414D940E93n,
+        n: 0xFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFF7203DF6B21C6052B53BBF40939D54123n,
+        gx: 0x32C4AE2C1F1981195F9904466A39C9948FE30BBFF2660BE1715A4589334C74C7n,
+        gy: 0xBC3736A2F4F6779C59BDCEE36B692153D0A9877CC62A474002DF32E52139F0A0n
+    },
+    p256: {
+        name: 'NIST P-256 (secp256r1)',
+        p: 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFn,
+        a: 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFCn,
+        b: 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604Bn,
+        n: 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551n,
+        gx: 0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296n,
+        gy: 0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5n
+    },
+    k1: {
+        name: 'secp256k1',
+        p: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn,
+        a: 0n,
+        b: 7n,
+        n: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n,
+        gx: 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n,
+        gy: 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n
+    }
+};
+
+// 读所选曲线
+function eccpGetCurve() {
+    var v = moRadio('eccp-curve');
+    var c = ECCP_CURVES[v];
+    if (!c) throw new Error('请先选择曲线');
+    return c;
+}
+
+// Hex 清洗：容忍 0x 前缀、空格、冒号分隔；校验长度与字符
+function eccpHexClean(s, wantLen, what) {
+    var t = String(s == null ? '' : s).trim().replace(/^0x/i, '').replace(/[\s:]+/g, '');
+    if (!t) throw new Error('请输入' + what);
+    if (!/^[0-9a-fA-F]+$/.test(t)) throw new Error(what + '含非十六进制字符');
+    if (t.length !== wantLen) throw new Error(what + '长度应为 ' + wantLen + ' 个 Hex 字符（' + (wantLen / 2) + ' 字节），实得 ' + t.length);
+    return t;
+}
+
+// 曲线方程验证：y² ≡ x³ + ax + b (mod p)
+function eccpOnCurve(c, x, y) {
+    var left = (y * y) % c.p;
+    var right = ((x * x % c.p) * x + c.a * x + c.b) % c.p;
+    right = ((right % c.p) + c.p) % c.p;
+    return left === right;
+}
+
+// 快速模幂（BigInt）
+function eccpPowMod(base, exp, mod) {
+    var r = 1n;
+    base %= mod;
+    while (exp > 0n) {
+        if (exp & 1n) r = r * base % mod;
+        base = base * base % mod;
+        exp >>= 1n;
+    }
+    return r;
+}
+
+// 无穷远点 / 仿射点加 / 点倍（通用曲线参数版本，Montgomery ladder 标量乘自检用）
+function eccpInfinity() { return { inf: true, x: 0n, y: 0n }; }
+function eccpIsInf(P) { return !P || P.inf; }
+function eccpModInv(a, p) {
+    a = ((a % p) + p) % p;
+    if (a === 0n) throw new Error('模逆不存在：a ≡ 0');
+    var old_r = a, r = p, old_s = 1n, s = 0n;
+    while (r !== 0n) {
+        var q = old_r / r;
+        var t = old_r - q * r; old_r = r; r = t;
+        t = old_s - q * s; old_s = s; s = t;
+    }
+    if (old_r !== 1n) throw new Error('模逆不存在：gcd ≠ 1');
+    return ((old_s % p) + p) % p;
+}
+function eccpAdd(c, P1, P2) {
+    if (eccpIsInf(P1)) return P2;
+    if (eccpIsInf(P2)) return P1;
+    if (P1.x === P2.x) {
+        if ((P1.y + P2.y) % c.p === 0n) return eccpInfinity();
+        return eccpDouble(c, P1);
+    }
+    var lam = ((P2.y - P1.y) % c.p + c.p) % c.p * eccpModInv(((P2.x - P1.x) % c.p + c.p) % c.p, c.p) % c.p;
+    var x3 = (lam * lam - P1.x - P2.x) % c.p;
+    x3 = ((x3 % c.p) + c.p) % c.p;
+    var y3 = (lam * (P1.x - x3) - P1.y) % c.p;
+    y3 = ((y3 % c.p) + c.p) % c.p;
+    return { inf: false, x: x3, y: y3 };
+}
+function eccpDouble(c, P) {
+    if (eccpIsInf(P) || P.y === 0n) return eccpInfinity();
+    var lam = (3n * P.x % c.p * P.x + c.a) % c.p * eccpModInv(2n * P.y % c.p, c.p) % c.p;
+    var x3 = (lam * lam - 2n * P.x) % c.p;
+    x3 = ((x3 % c.p) + c.p) % c.p;
+    var y3 = (lam * (P.x - x3) - P.y) % c.p;
+    y3 = ((y3 % c.p) + c.p) % c.p;
+    return { inf: false, x: x3, y: y3 };
+}
+function eccpMul(c, k, P) {
+    var R0 = eccpInfinity(), R1 = P;
+    var bits = k.toString(2);
+    for (var i = 0; i < bits.length; i++) {
+        if (bits[i] === '0') { R1 = eccpAdd(c, R0, R1); R0 = eccpDouble(c, R0); }
+        else { R0 = eccpAdd(c, R0, R1); R1 = eccpDouble(c, R1); }
+    }
+    return R0;
+}
+
+function eccpBigHex(v) { return v.toString(16).padStart(64, '0').toUpperCase(); }
+
+// 压缩：未压缩 65 字节（04||X||Y）或 64 字节（X||Y）→ 33 字节（02/03||X）
+function eccpCompress() {
+    var out = document.getElementById('eccp-out');
+    try {
+        var c = eccpGetCurve();
+        var t = eccpHexClean(document.getElementById('eccp-in').value, 0, '公钥点');
+        // 长度自适应仅限「130 位（04 开头）/ 128 位（裸 X||Y）」两种显式形态，其余报错
+        if (t.length === 130) {
+            if (t.slice(0, 2).toUpperCase() !== '04') throw new Error('130 位输入应以 04 开头（非压缩）；' + t.slice(0, 2).toUpperCase() + ' 开头是压缩形式，请改用「压缩 → 未压缩」');
+            t = t.slice(2);
+        } else if (t.length !== 128) {
+            throw new Error('输入应为 130 位 Hex（04||X||Y）或 128 位 Hex（X||Y），实得 ' + t.length + ' 位');
+        }
+        var x = BigInt('0x' + t.slice(0, 64));
+        var y = BigInt('0x' + t.slice(64));
+        if (x >= c.p || y >= c.p) throw new Error('坐标超出曲线素域范围 [0, p-1]');
+        var on = eccpOnCurve(c, x, y);
+        if (!on) throw new Error('该点不在所选曲线上（y² ≢ x³+ax+b mod p），请核对曲线选择或输入');
+        var prefix = (y % 2n === 0n) ? '02' : '03';
+        var comp = prefix + t.slice(0, 64).toUpperCase();
+        out.innerHTML = '<b>压缩公钥（33 字节 / 66 位 Hex）：</b>' +
+            '<div style="font-family:Consolas,monospace;word-break:break-all;">' + comp + '</div>' +
+            '<div style="color:#2f855a;font-size:12px;">验证曲线方程：✅ y² ≡ x³+ax+b (mod p) 成立（' + c.name + '）；y 为' +
+            (y % 2n === 0n ? '偶' : '奇') + '数 → 前缀 ' + prefix + '</div>';
+        showNotification('点压缩完成（' + c.name + '）');
+    } catch (e) {
+        out.innerHTML = '<div style="color:#d9534f;">错误：' + (e.message || e) + '</div>';
+    }
+}
+
+// 解压：33 字节（02/03||X）→ 65 字节（04||X||Y）；p ≡ 3 (mod 4) 直接开方 + 方程校验
+function eccpDecompress() {
+    var out = document.getElementById('eccp-out');
+    try {
+        var c = eccpGetCurve();
+        if (c.p % 4n !== 3n) throw new Error('所选曲线不满足 p ≡ 3 (mod 4)，无法用直接开方法解压');
+        var t = eccpHexClean(document.getElementById('eccp-in').value, 66, '压缩公钥');
+        var prefix = t.slice(0, 2).toLowerCase();
+        if (prefix !== '02' && prefix !== '03') throw new Error('压缩公钥应以 02（y 偶）或 03（y 奇）开头，实得 ' + t.slice(0, 2).toUpperCase());
+        var x = BigInt('0x' + t.slice(2));
+        if (x >= c.p) throw new Error('x 坐标超出素域范围 [0, p-1]');
+        // 右端 c = x³+ax+b mod p；p ≡ 3 (mod 4) ⇒ ±√c = c^((p+1)/4)
+        var rhs = ((x * x % c.p) * x + c.a * x + c.b) % c.p;
+        rhs = ((rhs % c.p) + c.p) % c.p;
+        var y = eccpPowMod(rhs, (c.p + 1n) / 4n, c.p);
+        if ((y * y) % c.p !== rhs) throw new Error('x³+ax+b 在 mod p 下无平方根——该 x 不对应曲线上任何点（输入有误）');
+        var wantOdd = (prefix === '03');
+        if ((y % 2n === 1n) !== wantOdd) y = c.p - y; // 取与压缩前缀奇偶一致的 √
+        var P = { inf: false, x: x, y: y };
+        var on = eccpOnCurve(c, x, y);
+        if (!on) throw new Error('内部错误：解压点未通过曲线方程校验');
+        var full = '04' + eccpBigHex(x) + eccpBigHex(y);
+        out.innerHTML = '<b>未压缩公钥（65 字节 / 130 位 Hex）：</b>' +
+            '<div style="font-family:Consolas,monospace;word-break:break-all;">' + full + '</div>' +
+            '<div style="font-family:Consolas,monospace;word-break:break-all;color:#6c757d;font-size:12px;">（省略 04 前缀的 128 位形态：' + full.slice(2) + '）</div>' +
+            '<div style="color:#2f855a;font-size:12px;">验证曲线方程：✅ y² ≡ x³+ax+b (mod p) 成立（' + c.name + '）；y = c^((p+1)/4) mod p，按前缀 ' + prefix.toUpperCase() + ' 取' + (wantOdd ? '奇' : '偶') + '根</div>';
+        showNotification('点解压完成（' + c.name + '）');
+    } catch (e) {
+        out.innerHTML = '<div style="color:#d9534f;">错误：' + (e.message || e) + '</div>';
+    }
+}
+
+// 参数自检：三条曲线 p/a/b/Gx/Gy 程序化对拍——G 在曲线上、解压(Gx) 复原 Gy、
+// 随机 k·G 在曲线上（曲线封闭性）、n·G = 无穷远点（阶正确）
+function eccpSelfTest() {
+    var out = document.getElementById('eccp-out');
+    var lines = [];
+    Object.keys(ECCP_CURVES).forEach(function (key) {
+        var c = ECCP_CURVES[key];
+        var items = [];
+        var okAll = true;
+        // ① 基点 G 代入曲线方程
+        var okG = eccpOnCurve(c, c.gx, c.gy);
+        okAll = okAll && okG;
+        items.push('G 在曲线上：' + (okG ? '✅' : '❌'));
+        // ② p ≡ 3 (mod 4)：解压口径成立
+        var okM4 = c.p % 4n === 3n;
+        okAll = okAll && okM4;
+        items.push('p ≡ 3 (mod 4)：' + (okM4 ? '✅' : '❌'));
+        // ③ 解压(02/03||Gx) 复原 Gy 常量（五元组自洽：任一参数写错即失败）
+        try {
+            var rhs = ((c.gx * c.gx % c.p) * c.gx + c.a * c.gx + c.b) % c.p;
+            rhs = ((rhs % c.p) + c.p) % c.p;
+            var y = eccpPowMod(rhs, (c.p + 1n) / 4n, c.p);
+            if ((y % 2n === 1n) !== (c.gy % 2n === 1n)) y = c.p - y;
+            var okY = (y === c.gy) && eccpOnCurve(c, c.gx, y);
+            okAll = okAll && okY;
+            items.push('解压(Gx) 复原 Gy 常量：' + (okY ? '✅' : '❌'));
+        } catch (e2) {
+            okAll = false;
+            items.push('解压(Gx) 复原 Gy 常量：❌ ' + (e2.message || e2));
+        }
+        // ④ 随机标量 k·G 代入曲线方程（随机合法点封闭性验证）
+        try {
+            var kb = crypto.getRandomValues(new Uint8Array(32));
+            var k = 0n;
+            for (var i = 0; i < 32; i++) k = k * 256n + BigInt(kb[i]);
+            k = (k % (c.n - 2n)) + 1n; // k ∈ [1, n-2]，避免 0 与阶本身
+            var Q = eccpMul(c, k, { inf: false, x: c.gx, y: c.gy });
+            var okQ = !eccpIsInf(Q) && eccpOnCurve(c, Q.x, Q.y);
+            okAll = okAll && okQ;
+            items.push('随机 k=' + k.toString(16).slice(0, 12) + '…·G 在曲线上：' + (okQ ? '✅' : '❌'));
+        } catch (e3) {
+            okAll = false;
+            items.push('随机 k·G 在曲线上：❌ ' + (e3.message || e3));
+        }
+        // ⑤ n·G = 无穷远点（基点阶验证）
+        try {
+            var Gn = eccpMul(c, c.n, { inf: false, x: c.gx, y: c.gy });
+            var okN = eccpIsInf(Gn);
+            okAll = okAll && okN;
+            items.push('n·G = ∞：' + (okN ? '✅' : '❌'));
+        } catch (e4) {
+            okAll = false;
+            items.push('n·G = ∞：❌ ' + (e4.message || e4));
+        }
+        lines.push('【' + c.name + '】' + (okAll ? '✅ 参数自洽' : '❌ 参数异常'));
+        items.forEach(function (s) { lines.push('  ' + s); });
+    });
+    out.innerHTML = '<div style="font-family:Consolas,monospace;white-space:pre-wrap;">' + lines.join('\n') + '</div>';
+    showNotification('曲线参数自检完成');
+}
+
+function eccpClear() {
+    document.getElementById('eccp-in').value = '';
+    document.getElementById('eccp-out').innerHTML = '输入公钥点后点击压缩或解压';
+}
+
+// ---------------- 点压缩 / 解压结束 ----------------

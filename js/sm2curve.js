@@ -114,7 +114,8 @@ function sm2cComputeZa(idText, pubX, pubY) {
     var idBytes = new TextEncoder().encode(String(idText == null ? '' : idText));
     var entl = idBytes.length * 8;
     if (entl > 65535) throw new Error('ID 过长（ENTL 须 ≤ 65535）');
-    var parts = [(entl >> 8) & 0xff, entl & 0xff].concat(idBytes);
+    // 坑点：Array.prototype.concat 不会展开 TypedArray，Uint8Array 会被并成单个元素污染 ZA，须先转普通数组
+    var parts = [(entl >> 8) & 0xff, entl & 0xff].concat(Array.prototype.slice.call(idBytes));
     function pushBig(v) {
         var hex = v.toString(16).padStart(64, '0');
         for (var i = 0; i < 64; i += 2) parts.push(parseInt(hex.substr(i, 2), 16));

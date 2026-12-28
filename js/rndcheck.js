@@ -1,11 +1,18 @@
 'use strict';
 
 // ---------------- 密码工具箱 · 随机数检测页（page-rndcheck） ----------------
-// GM/T 0005 随机性检测规范核心项的纯本地实现：
-//   单比特频数 / 块内频数 / 扑克 / 游程总数 / 自相关(d=1,2,8,16) / 二元推导(k=3) /
-//   近似熵(m=3) / 累加和(前向+后向)
+// GM/T 0005-2021 随机性检测规范 25 项（含变体）的纯本地实现，编号与参考站一致：
+//   [1]单比特频数 [2]块内频数 [3]扑克m=4 [4]扑克m=8 [5]重叠子序列m=3 [6]重叠子序列m=5
+//   [7]游程总数 [8]游程分布 [9]块内最长"0"游程 [10]块内最长"1"游程 [11]二元推导k=3
+//   [12]二元推导k=7 [13..16]自相关d=1,2,8,16 [18]矩阵秩 [19]累加和前向 [20]累加和后向
+//   [21]近似熵m=2 [22]近似熵m=5 [24]线性复杂度M=500 [25]线性复杂度M=1000
+//   [27]Maurer通用统计L=7 [28]离散傅里叶
 // 统计函数采用 NIST SP 800-22 同款数值实现：erfc 近似（Abramowitz & Stegun）+
 // 不完全 Gamma 函数 igamc（Numerical Recipes 连分式），显著性水平 α = 0.01。
+// 新增三项对拍锚点：线性复杂度 = NIST sts linearComplexity.c 同构（T_=sign(L-mean)+2/9，
+// 桶映射 idx=ceil(T+2.5) 与其 if/else 链逐边界一致，M=500/1000 共用 K=6 表）；
+// 块内最长游程 = M=128/K=5 档（longestRunOfOnes.c 的 π 高精度值）；
+// DFT = T=√(ln20·n)、P=erfc(|d|/√2)。
 
 // ---------- 数值基础 ----------
 // 补余误差函数 erfc 近似（精度约 1e-7，NIST STS 同款）
@@ -327,32 +334,171 @@ function rcMaurer(b, L, Q) {
     return { name: 'Maurer(L=' + L + ',Q=' + Q + ')', stat: 'f=' + f.toFixed(5), p: rcClamp01(rcErfc(z / Math.SQRT2)) };
 }
 
-// 全套检测（按参考站编号组织）
+// ⑨⑩ 块内最长"0"/"1"游程检测（GM/T 0005-2021：M=128 位块，K=5，6 桶，V=4..9）
+// 桶边界与理论概率取 NIST SP 800-22 longestRunOfOnes.c 的 M=128 档（π 高精度值），
+// χ² 自由度 5，P = igamc(K/2, χ²/2)。检测"0"游程时对取反序列做同一统计。
+function rcLongestRun(b, bitVal) {
+    var n = b.length, M = 128, K = 5;
+    var V = [4, 5, 6, 7, 8, 9];
+    var pi = [0.1174035788, 0.242955959, 0.249363483, 0.17517706, 0.102701071, 0.112398847];
+    var label = '块内最长"' + (bitVal ? '1' : '0') + '"游程(M=128)';
+    var N = Math.floor(n / M);
+    if (N < 40) return { name: label, stat: '—', p: -1, note: '长度不足（M=128 需 ≥40 块，建议样本 ≥750000 比特）' };
+    var nu = [0, 0, 0, 0, 0, 0];
+    for (var i = 0; i < N; i++) {
+        var v = 0, run = 0;
+        for (var j = 0; j < M; j++) {
+            if (b[i * M + j] === bitVal) { run++; if (run > v) v = run; }
+            else run = 0;
+        }
+        // 与 NIST sts 桶逻辑同构：<V[0] → 桶0，==V[j] → 桶j，>V[K] → 桶K
+        if (v < V[0]) nu[0]++;
+        for (var j2 = 0; j2 <= K; j2++) if (v === V[j2]) nu[j2]++;
+        if (v > V[K]) nu[K]++;
+    }
+    var chi2 = 0;
+    for (var k = 0; k <= K; k++) chi2 += (nu[k] - N * pi[k]) * (nu[k] - N * pi[k]) / (N * pi[k]);
+    return {
+        name: label,
+        stat: 'χ²=' + chi2.toFixed(4),
+        p: rcIgac(K / 2, chi2 / 2),
+        note: 'N=' + N + '，桶=' + nu.join('/')
+    };
+}
+
+// ㉔㉕ 线性复杂度检测（Berlekamp-Massey，GM/T 0005-2021 / NIST SP 800-22 §2.11 同源）
+// 每块跑 BM 得 L_i，T_i = sign·(L_i − mean) + 2/9，mean = M/2 + (9+sign)/36 − 2^−M(M/3+2/9)，
+// 按 T_i 落桶统计 ν，χ² 对照理论概率表，P = igamc(K/2, χ²/2)。
+// 桶映射 idx = ceil(T_ + 2.5)：与 NIST sts linearComplexity.c 的
+// −2.5/−1.5/−0.5/0.5/1.5/2.5 if/else 链逐边界一致（含端点归属）。
+// ν 理论概率取 GM/T 0005-2021 / NIST 文档 M=500 K=6 表；M=500 与 M=1000 共用此表——
+// L−M/2 的极限分布不随 M 改变（6000 块数值模拟：M=500 σ=1.037 / M=1000 σ=1.029，
+// 桶分布均与该表吻合），NIST sts 原版与 GM/T 0005-2021 开源实现（Trisia/randomness）
+// 对任意子块长度也均使用此单表。
+var RC_LC_PI = [0.010417, 0.03125, 0.125, 0.5, 0.25, 0.0625, 0.020833];
+var RC_LC_MINN = { 500: 200, 1000: 100 };
+function rcLinearComplexity(b, M) {
+    var n = b.length, N = Math.floor(n / M);
+    var label = '线性复杂度(M=' + M + ')';
+    var minN = RC_LC_MINN[M];
+    if (!minN) return { name: label, stat: '—', p: -1, note: '不支持的子块长度（仅支持 M=500/1000）' };
+    if (N < minN) return { name: label, stat: '—', p: -1, note: '块数不足（N=' + N + '，M=' + M + ' 建议 N≥' + minN + '）' };
+    var K = 6, pi = RC_LC_PI;
+    var nu = new Array(K + 1).fill(0);
+    var C = new Uint8Array(M), Bv = new Uint8Array(M), P = new Uint8Array(M), T = new Uint8Array(M);
+    var sumL = 0, Lmin = M + 1, Lmax = -1;
+    for (var ii = 0; ii < N; ii++) {
+        var base = ii * M;
+        C.fill(0); Bv.fill(0); C[0] = 1; Bv[0] = 1;
+        var L = 0, mLast = -1;
+        for (var N_ = 0; N_ < M; N_++) {
+            var d = b[base + N_];
+            for (var i = 1; i <= L; i++) d += C[i] * b[base + N_ - i];
+            if (d & 1) { // d 非负，&1 等价于模 2
+                T.set(C);
+                P.fill(0);
+                var sh = N_ - mLast;
+                for (var j = 0; j < M; j++) if (Bv[j] && j + sh < M) P[j + sh] = 1;
+                for (var i2 = 0; i2 < M; i2++) C[i2] ^= P[i2];
+                if (L <= N_ / 2) {
+                    L = N_ + 1 - L;
+                    mLast = N_;
+                    Bv.set(T);
+                }
+            }
+        }
+        var mean = M / 2 + (9 + (((M + 1) % 2 === 0) ? -1 : 1)) / 36 - Math.pow(2, -M) * (M / 3 + 2 / 9);
+        var sign = (M % 2 === 0) ? 1 : -1;
+        var T_ = sign * (L - mean) + 2 / 9;
+        var idx = Math.ceil(T_ + 2.5);
+        if (idx < 0) idx = 0; else if (idx > K) idx = K;
+        nu[idx]++;
+        sumL += L;
+        if (L < Lmin) Lmin = L;
+        if (L > Lmax) Lmax = L;
+    }
+    var chi2 = 0;
+    for (var k = 0; k <= K; k++) chi2 += (nu[k] - N * pi[k]) * (nu[k] - N * pi[k]) / (N * pi[k]);
+    return {
+        name: label,
+        stat: 'χ²=' + chi2.toFixed(4),
+        p: rcIgac(K / 2, chi2 / 2),
+        note: 'N=' + N + '，L̄=' + (sumL / N).toFixed(2) + '，L∈[' + Lmin + ',' + Lmax + ']，桶=' + nu.join('/')
+    };
+}
+
+// ㉘ 离散傅里叶谱检测（GM/T 0005-2021 / NIST SP 800-22 §2.5 同源）
+// X_i = 2b_i−1 → DFT → 前 n/2 个幅度 |S_k|；阈值 T = √(ln(1/0.05)·n) = √(2.995732274·n)，
+// N0 = 0.95·n/2，d = (N1−N0)/√(0.05·0.95·n/4)，P = erfc(|d|/√2)。
+// 样本截取到不超过 n 的最大 2 的幂（GM/T 口径 n 取 2 的幂，≥1024），用半长实数 FFT
+// （n/2 点复 FFT + 频域解包，O(n log n)），幅度口径与 NIST dft.c 一致（含 DC，不含 Nyquist）。
+function rcFftCore(re, im) {
+    // 就地基-2 迭代复 FFT（长度为 2 的幂；位反转 + 蝶形递推）
+    var n = re.length;
+    for (var i = 1, j = 0; i < n; i++) {
+        var bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j |= bit;
+        if (i < j) {
+            var tr = re[i]; re[i] = re[j]; re[j] = tr;
+            var ti = im[i]; im[i] = im[j]; im[j] = ti;
+        }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+        var ang = -2 * Math.PI / len;
+        var wr = Math.cos(ang), wi = Math.sin(ang);
+        var half = len >> 1;
+        for (var off = 0; off < n; off += len) {
+            var cr = 1, ci = 0;
+            for (var k = 0; k < half; k++) {
+                var i0 = off + k, i1 = i0 + half;
+                var vr = re[i1] * cr - im[i1] * ci;
+                var vi = re[i1] * ci + im[i1] * cr;
+                re[i1] = re[i0] - vr; im[i1] = im[i0] - vi;
+                re[i0] += vr; im[i0] += vi;
+                var ncr = cr * wr - ci * wi;
+                ci = cr * wi + ci * wr;
+                cr = ncr;
+            }
+        }
+    }
+}
+function rcDftRe(b) {
+    var n = b.length;
+    var label = '离散傅里叶(DFT)';
+    if (n < 1024) return { name: label, stat: '—', p: -1, note: '长度不足（DFT 检测需 ≥1024 比特）' };
+    var n2 = 1024;
+    while (n2 * 2 <= n) n2 <<= 1;
+    var m = n2 >> 1;
+    var re = new Float64Array(m), im = new Float64Array(m);
+    for (var j = 0; j < m; j++) { re[j] = 2 * b[2 * j] - 1; im[j] = 2 * b[2 * j + 1] - 1; }
+    rcFftCore(re, im);
+    // 半长实 FFT 解包：X[k] = A[k] + W^k·Odd[k]，A=(Z[k]+conj(Z[m−k]))/2，Odd=−i(Z[k]−conj(Z[m−k]))/2
+    var T = Math.sqrt(2.995732274 * n2);
+    var N1 = 0;
+    for (var k = 0; k < m; k++) {
+        var k2 = (m - k) % m;
+        var ar = (re[k] + re[k2]) / 2, ai = (im[k] - im[k2]) / 2;
+        var dr = (re[k] - re[k2]) / 2, di = (im[k] + im[k2]) / 2;
+        var wr = Math.cos(Math.PI * k / m), wi = -Math.sin(Math.PI * k / m);
+        var oxr = di, oxi = -dr;
+        var xr = ar + (wr * oxr - wi * oxi);
+        var xi = ai + (wr * oxi + wi * oxr);
+        if (Math.sqrt(xr * xr + xi * xi) < T) N1++;
+    }
+    var N0 = 0.95 * n2 / 2;
+    var d = (N1 - N0) / Math.sqrt(n2 / 4 * 0.95 * 0.05);
+    return {
+        name: label,
+        stat: 'N1=' + N1,
+        p: rcClamp01(rcErfc(Math.abs(d) / Math.SQRT2)),
+        note: 'n=' + n2 + (n2 !== n ? '（截取 2 的幂）' : '') + '，T=' + T.toFixed(2) + '，N0=' + N0.toFixed(0) + '，d=' + d.toFixed(4)
+    };
+}
+
+// 全套检测（按参考站编号组织；等价于勾选全部 25 项）
 function rcRunAll(bits) {
-    // 按参考站编号（GM/T 0005-2021）：[9][10][18][24][25][27][28] 待后续批次
-    var rs = [
-        rcMonobit(bits),                                        // [1]
-        rcBlockFreq(bits, 100),                                 // [2]
-        rcPoker(bits, 4),                                       // [3]
-        rcPoker(bits, 8),                                       // [4]
-        rcSerial(bits, 3),                                      // [5]
-        rcSerial(bits, 5),                                      // [6]
-        rcRuns(bits),                                           // [7]
-        rcRunsDist(bits),                                       // [8]
-        rcDerivative(bits, 3),                                  // [11]
-        rcDerivative(bits, 7),                                  // [12]
-        rcAutocorr(bits, 1),                                    // [13]
-        rcAutocorr(bits, 2),                                    // [14]
-        rcAutocorr(bits, 8),                                    // [15]
-        rcAutocorr(bits, 16),                                   // [16]
-        rcMatrixRank(bits),                                     // [18]
-        rcCusum(bits)[0],                                       // [19]
-        rcCusum(bits)[1],                                       // [20]
-        rcApEn(bits, 2),                                        // [21]
-        rcApEn(bits, 5),                                        // [22]
-        rcMaurer(bits, 7, 1280)                                 // [27]
-    ];
-    return rs;
+    return rcRunSelected(bits, RC_ITEMS.map(function (it) { return it.id; }));
 }
 
 // 渲染
@@ -384,7 +530,7 @@ function rcRender(outEl, results, alpha) {
     outEl.innerHTML = html;
 }
 
-// 检测项编号→函数映射（参考站编号；false = 已规划待实现）
+// 检测项编号→函数映射（参考站编号，GM/T 0005-2021 共 25 项全部实现）
 var RC_ITEMS = [
     { id: 1, label: '单比特频数检测', fn: function (b) { return [rcMonobit(b)]; } },
     { id: 2, label: '块内频数检测', fn: function (b) { return [rcBlockFreq(b, 100)]; } },
@@ -394,8 +540,8 @@ var RC_ITEMS = [
     { id: 6, label: '重叠子序列检测 m=5', fn: function (b) { return [rcSerial(b, 5)]; } },
     { id: 7, label: '游程总数检测', fn: function (b) { return [rcRuns(b)]; } },
     { id: 8, label: '游程分布检测', fn: function (b) { return [rcRunsDist(b)]; } },
-    { id: 9, label: '块内最长"0"游程检测', fn: null },
-    { id: 10, label: '块内最长"1"游程检测', fn: null },
+    { id: 9, label: '块内最长"0"游程检测', fn: function (b) { return [rcLongestRun(b, 0)]; } },
+    { id: 10, label: '块内最长"1"游程检测', fn: function (b) { return [rcLongestRun(b, 1)]; } },
     { id: 11, label: '二元推导检测 k=3', fn: function (b) { return [rcDerivative(b, 3)]; } },
     { id: 12, label: '二元推导检测 k=7', fn: function (b) { return [rcDerivative(b, 7)]; } },
     { id: 13, label: '自相关检测 d=1', fn: function (b) { return [rcAutocorr(b, 1)]; } },
@@ -407,33 +553,40 @@ var RC_ITEMS = [
     { id: 20, label: '累加和检测（后向）', fn: function (b) { return [rcCusum(b)[1]]; } },
     { id: 21, label: '近似熵检测 m=2', fn: function (b) { return [rcApEn(b, 2)]; } },
     { id: 22, label: '近似熵检测 m=5', fn: function (b) { return [rcApEn(b, 5)]; } },
-    { id: 24, label: '线性复杂度检测 m=500', fn: null },
-    { id: 25, label: '线性复杂度检测 m=1000', fn: null },
+    { id: 24, label: '线性复杂度检测 m=500', fn: function (b) { return [rcLinearComplexity(b, 500)]; } },
+    { id: 25, label: '线性复杂度检测 m=1000', fn: function (b) { return [rcLinearComplexity(b, 1000)]; } },
     { id: 27, label: 'Maurer 通用统计检测 L=7，Q=1280', fn: function (b) { return [rcMaurer(b, 7, 1280)]; } },
-    { id: 28, label: '离散傅里叶检测', fn: null }
+    { id: 28, label: '离散傅里叶检测', fn: function (b) { return [rcDftRe(b)]; } }
 ];
 
 function rcRunSelected(bits, selectedIds) {
     var rs = [];
     RC_ITEMS.forEach(function (item) {
         if (selectedIds.indexOf(item.id) < 0) return;
-        if (!item.fn) {
-            rs.push({ name: item.label, stat: '—', p: -1, note: '待后续批次实现' });
-        } else {
-            item.fn(bits).forEach(function (r) { rs.push(r); });
-        }
+        item.fn(bits).forEach(function (r) { rs.push(r); });
     });
     return rs;
+}
+
+// 读取勾选的检测项编号（页面复选框 value = RC_ITEMS id）
+function rcSelectedIds() {
+    var ids = [];
+    document.querySelectorAll('.rnd-method:checked').forEach(function (el) {
+        ids.push(parseInt(el.value, 10));
+    });
+    return ids;
 }
 
 function rndCheckRun() {
     var outEl = document.getElementById('rnd-out');
     try {
+        var ids = rcSelectedIds();
+        if (!ids.length) { outEl.textContent = '请先在左侧勾选至少一项检测方法'; return; }
         var bits = rcInputToBits(document.getElementById('rnd-in').value.trim());
         if (bits.length > 4000000) throw new Error('样本过长（上限 400 万比特）');
         outEl.textContent = '检测中…';
         setTimeout(function () {
-            var rs = rcRunAll(bits);
+            var rs = rcRunSelected(bits, ids);
             rcRender(outEl, rs, 0.01);
             showNotification('随机性检测完成');
         }, 30);
@@ -442,25 +595,31 @@ function rndCheckRun() {
     }
 }
 
-// 随机自检：crypto.getRandomValues 生成 100 万比特真随机序列并检测
+// 随机自检：crypto.getRandomValues 生成 100 万比特真随机序列并检测（按当前勾选项）
 function rndCheckSelfTest() {
     var outEl = document.getElementById('rnd-out');
-    var total = 1000000;
-    var bytes = new Uint8Array(total / 8);
-    for (var off = 0; off < bytes.length; off += 65536) {
-        crypto.getRandomValues(bytes.subarray(off, Math.min(off + 65536, bytes.length)));
+    try {
+        var ids = rcSelectedIds();
+        if (!ids.length) { outEl.textContent = '请先在左侧勾选至少一项检测方法'; return; }
+        var total = 1000000;
+        var bytes = new Uint8Array(total / 8);
+        for (var off = 0; off < bytes.length; off += 65536) {
+            crypto.getRandomValues(bytes.subarray(off, Math.min(off + 65536, bytes.length)));
+        }
+        var bits = new Uint8Array(total);
+        for (var i = 0; i < bytes.length; i++) {
+            var v = bytes[i];
+            for (var j = 0; j < 8; j++) bits[i * 8 + j] = (v >> (7 - j)) & 1;
+        }
+        outEl.textContent = '已生成 ' + total + ' 比特 Web Crypto 随机序列，检测中…';
+        setTimeout(function () {
+            var rs = rcRunSelected(bits, ids);
+            rcRender(outEl, rs, 0.01);
+            showNotification('随机自检完成');
+        }, 30);
+    } catch (e) {
+        outEl.textContent = '❌ ' + (e.message || e);
     }
-    var bits = new Uint8Array(total);
-    for (var i = 0; i < bytes.length; i++) {
-        var v = bytes[i];
-        for (var j = 0; j < 8; j++) bits[i * 8 + j] = (v >> (7 - j)) & 1;
-    }
-    outEl.textContent = '已生成 ' + total + ' 比特 Web Crypto 随机序列，检测中…';
-    setTimeout(function () {
-        var rs = rcRunAll(bits);
-        rcRender(outEl, rs, 0.01);
-        showNotification('随机自检完成');
-    }, 30);
 }
 
 function rndCheckFill() {

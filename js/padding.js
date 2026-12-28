@@ -41,9 +41,19 @@ function padApplyCore(bytes, bs, scheme) {
     return out;
 }
 
-// 去填：padded → bytes（按尾字节长度校验各 scheme 规则，非法填充报错）
+// 去填：padded → bytes（PKCS#7/X9.23/ISO10126 按尾字节长度校验；ISO7816-4 无长度字节，从尾部向前扫描定位 0x80）
 function padStripCore(padded, bs, scheme) {
     if (padded.length === 0 || padded.length % bs !== 0) throw new Error('长度必须为块大小（' + bs + '）的整数倍');
+    if (scheme === 'iso7816') {
+        // ISO 7816-4 填充无长度字节（0x80 + 全零）：从尾部向前找首个非零字节，须为 0x80；
+        // 此前误把尾字节当长度定位（数据尾恰为 0x00 时尾字节=0 报错；恰为非零值时可能误裁），与 padApplyCore 口径不一致
+        var start = -1;
+        for (var t = padded.length - 1; t >= padded.length - bs; t--) {
+            if (padded[t] !== 0) { start = t; break; }
+        }
+        if (start < 0 || padded[start] !== 0x80) throw new Error('ISO 7816-4 校验失败：填充区应为 0x80 + 全零');
+        return padded.slice(0, start);
+    }
     var padLen = padded[padded.length - 1];
     if (padLen < 1 || padLen > bs) throw new Error('尾字节 ' + padLen + ' 不是合法填充长度（1~' + bs + '）');
     if (scheme === 'pkcs7') {
@@ -56,12 +66,6 @@ function padStripCore(padded, bs, scheme) {
         }
     } else if (scheme === 'iso10126') {
         // 中间为随机字节无结构约束，仅校验尾字节
-    } else {
-        // iso7816：首位必须 0x80
-        if (padded[padded.length - padLen] !== 0x80) throw new Error('ISO 7816-4 校验失败：填充首字节应为 0x80');
-        for (var k = padded.length - padLen + 1; k < padded.length; k++) {
-            if (padded[k] !== 0) throw new Error('ISO 7816-4 校验失败：0x80 后应全零');
-        }
     }
     return padded.slice(0, padded.length - padLen);
 }

@@ -89,6 +89,7 @@
             <button type="button" class="menu-item" data-page="page-kdf"><span class="menu-icon">🔑</span><span class="menu-text">KDF 密钥派生</span></button>
             <button type="button" class="menu-item" data-page="page-prf"><span class="menu-icon">🔀</span><span class="menu-text">PRF 伪随机函数</span></button>
             <button type="button" class="menu-item" data-page="page-pbkdf2"><span class="menu-icon">🔑</span><span class="menu-text">PBKDF2 口令派生</span></button>
+            <button type="button" class="menu-item" data-page="page-tlskey"><span class="menu-icon">🔐</span><span class="menu-text">TLS/TLCP 密钥生成</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="cert">
@@ -100,12 +101,19 @@
             <button type="button" class="menu-item" data-page="page-csrgen"><span class="menu-icon">📝</span><span class="menu-text">CSR 生成与签发</span></button>
             <button type="button" class="menu-item" data-page="page-tsparser"><span class="menu-icon">🕐</span><span class="menu-text">时间戳解析</span></button>
             <button type="button" class="menu-item" data-page="page-oid"><span class="menu-icon">🧭</span><span class="menu-text">OID 查询</span></button>
+            <button type="button" class="menu-item" data-page="page-scoring"><span class="menu-icon">📊</span><span class="menu-text">密码应用量化评估</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="parse">
                         <button type="button" class="menu-sub-head"><span class="menu-sec-title">协议解析</span><span class="menu-chev"></span></button>
                         <div class="menu-sub-body">
             <button type="button" class="menu-item" data-page="page-apdu"><span class="menu-icon">💳</span><span class="menu-text">APDU 指令解析</span></button>
+            <button type="button" class="menu-item" data-page="page-ukey"><span class="menu-icon">🔑</span><span class="menu-text">UKey 通信包解析</span></button>
+            <button type="button" class="menu-item" data-page="page-validate"><span class="menu-icon">🧪</span><span class="menu-text">算法批量校验</span></button>
+            <button type="button" class="menu-item" data-page="page-tlsparse"><span class="menu-icon">🔒</span><span class="menu-text">TLS / TLCP 抓包解析</span></button>
+            <button type="button" class="menu-item" data-page="page-sshparse"><span class="menu-icon">🖥️</span><span class="menu-text">SSH 协议包解析</span></button>
+            <button type="button" class="menu-item" data-page="page-ipseparse"><span class="menu-icon">🛰️</span><span class="menu-text">IPsec / IKE 报文解析</span></button>
+            <button type="button" class="menu-item" data-page="page-har"><span class="menu-icon">🌐</span><span class="menu-text">HAR 文件解析</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="analysis">
@@ -113,6 +121,13 @@
                         <div class="menu-sub-body">
             <button type="button" class="menu-item" data-page="page-lengthext"><span class="menu-icon">🔓</span><span class="menu-text">哈希长度扩展攻击</span></button>
             <button type="button" class="menu-item" data-page="page-rndcheck"><span class="menu-icon">🎲</span><span class="menu-text">随机数检测</span></button>
+            <button type="button" class="menu-item" data-page="page-sm2k"><span class="menu-icon">🧪</span><span class="menu-text">SM2 加密-K 分析</span></button>
+            <button type="button" class="menu-item" data-page="page-signattack"><span class="menu-icon">⚔️</span><span class="menu-text">SM2 签名攻击演示</span></button>
+            <button type="button" class="menu-item" data-page="page-gcmreuse"><span class="menu-icon">🔁</span><span class="menu-text">GCM nonce 重用攻击演示</span></button>
+            <button type="button" class="menu-item" data-page="page-keystream"><span class="menu-icon">♻️</span><span class="menu-text">密钥流复用分析</span></button>
+            <button type="button" class="menu-item" data-page="page-rsaweak"><span class="menu-icon">🧨</span><span class="menu-text">RSA 弱参数分析</span></button>
+            <button type="button" class="menu-item" data-page="page-certreplace"><span class="menu-icon">🪄</span><span class="menu-text">证书替换攻击演示</span></button>
+            <button type="button" class="menu-item" data-page="page-cipanalysis"><span class="menu-icon">🔬</span><span class="menu-text">SM2 / SM4 密文结构分析</span></button>
                         </div>
                     </div>
                     <div class="menu-sub" data-key="ops">
@@ -123,6 +138,7 @@
             <button type="button" class="menu-item" data-page="page-xorop"><span class="menu-icon">⚡</span><span class="menu-text">异或运算</span></button>
             <button type="button" class="menu-item" data-page="page-byterev"><span class="menu-icon">↔️</span><span class="menu-text">字节逆序</span></button>
             <button type="button" class="menu-item" data-page="page-shift"><span class="menu-icon">⇄</span><span class="menu-text">移位运算</span></button>
+            <button type="button" class="menu-item" data-page="page-matrix"><span class="menu-icon">📐</span><span class="menu-text">矩阵运算</span></button>
                 <button type="button" class="menu-item" data-page="page-passgen"><span class="menu-icon">🔑</span><span class="menu-text">密码生成</span></button>
                 <button type="button" class="menu-item" data-page="page-random"><span class="menu-icon">🎲</span><span class="menu-text">随机字节</span></button>
                 <button type="button" class="menu-item" data-page="page-uuid"><span class="menu-icon">🆔</span><span class="menu-text">UUID 生成</span></button>
@@ -133,6 +149,10 @@
                         <div class="menu-sub-body">
             <button type="button" class="menu-item" data-page="page-mlkem"><span class="menu-icon">🛡️</span><span class="menu-text">ML-KEM 密钥封装</span></button>
             <button type="button" class="menu-item" data-page="page-mldsa"><span class="menu-icon">✍️</span><span class="menu-text">ML-DSA 签名验签</span></button>
+            <button type="button" class="menu-item" data-page="page-slhdsa"><span class="menu-icon">🌳</span><span class="menu-text">SLH-DSA 签名验签</span></button>
+            <button type="button" class="menu-item" data-page="page-falcon"><span class="menu-icon">🦅</span><span class="menu-text">Falcon 签名验签</span></button>
+            <button type="button" class="menu-item" data-page="page-aigisenc"><span class="menu-icon">📮</span><span class="menu-text">Aigis-Enc 密钥封装</span></button>
+            <button type="button" class="menu-item" data-page="page-aigissig"><span class="menu-icon">🖊️</span><span class="menu-text">Aigis-Sig 签名验签</span></button>
                         </div>
                     </div>
                 </div>
@@ -992,13 +1012,125 @@
                 </div>
                 <div class="section">
                     <h2>🌊 ZUC 序列密码（GB/T 33133）</h2>
-                    <div class="result-area" style="padding:20px;color:#6c757d;font-size:14px;">
-                        🔨 ZUC（祖冲之算法）待后续批次接入开源实现，当前可使用 ChaCha20 / RC4 页。
+                    <div class="pdf-param-row">
+                        <label class="param">密钥格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-keyfmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-keyfmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-keyfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>密钥（16 字节）</label>
+                        <input type="text" id="sc-zuc-key" placeholder="按所选格式输入" autocomplete="off">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">IV 格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-ivfmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-ivfmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-ivfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>初始向量 IV（16 字节）</label>
+                        <input type="text" id="sc-zuc-iv" placeholder="按所选格式输入" autocomplete="off">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">密钥字个数 N</label><input type="number" id="sc-zuc-words" value="8" min="1" max="4096" style="width:90px;">
                     </div>
                     <div class="button-group">
-                        <button type="button" class="btn" onclick="scZucRun()">占位</button>
+                        <button type="button" class="btn btn-primary" onclick="scZucStream()">生成密钥字流</button>
+                        <button type="button" class="btn" onclick="scZucKat()">填入标准向量</button>
+                        <button type="button" class="btn" onclick="scZucSelfTest()">往返自测</button>
                     </div>
-                    <p class="tool-hint">💡 ZUC 由 GB/T 33133 定义，用于 4G LTE 信令加密；实现复杂度较高（LFSR + 非线性 F），规划引入开源实现后对拍 GB/T 33133.2 附录向量。</p>
+                    <div class="input-group">
+                        <label>密钥字流（每行一个 32 位字 z₁…z_N，Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sc-zuc-result" rows="4" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sc-zuc-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 ZUC v1.5/v1.6（GB/T 33133.1-2021 / GM/T 0001.1-2012 = 3GPP TS 35.222）：16 级 31 位 LFSR + 比特重组 + 非线性函数 F，密钥装载 sᵢ=kᵢ‖dᵢ‖ivᵢ，初始化 32 拍丢弃输出后再丢弃 1 拍工作拍。已通过 TS 35.222 全部 4 组官方向量对拍（含 2000 字长流）。</p>
+                    <div class="pdf-param-row">
+                        <label class="param">数据格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-datafmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-datafmt" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sc-zuc-datafmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>数据（加解密同运算，ZUC 为对称流密码）</label>
+                        <textarea id="sc-zuc-data" rows="4" placeholder="按所选格式输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="scZucCrypt()">加密 / 解密</button>
+                    </div>
+                    <div class="input-group">
+                        <label>输出（Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sc-zuc-crypt-result" rows="3" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sc-zuc-crypt-result')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sc-zuc-crypt-out" style="min-height:20px;">操作结果</div>
+                    <div class="result-area" id="sc-zuc-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 「往返自测」内置 SAGE Document 3 v1.1 全部官方向量：ZUC 4 组（含 z₂₀₀₀=7a574cdb 长流）+ 128-EEA3 5 组 + 128-EIA3 5 组，与 .auto/zuc_ref.py Python 独立实现交叉复算一致。</p>
+                </div>
+                <div class="section">
+                    <h2>🌊 128-EEA3 机密性演示（TS 35.202）</h2>
+                    <div class="pdf-param-row">
+                        <label class="param">COUNT</label><input type="text" id="sc-eea3-count" placeholder="8 位 hex，如 66035492" autocomplete="off" style="width:130px;">
+                        <label class="param">BEARER</label><input type="text" id="sc-eea3-bearer" placeholder="5 位" autocomplete="off" style="width:60px;">
+                        <label class="param">DIRECTION</label>
+                        <select id="sc-eea3-dir" style="width:90px;"><option value="0">0（上行）</option><option value="1">1（下行）</option></select>
+                    </div>
+                    <div class="input-group">
+                        <label>机密性密钥 CK（16 字节 hex）</label>
+                        <input type="text" id="sc-eea3-ck" placeholder="32 位 hex" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>明文（Hex，按字节输入）</label>
+                        <textarea id="sc-eea3-msg" rows="3" placeholder="hex 字节流" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="scEea3Run()">加密 / 解密</button>
+                        <button type="button" class="btn" onclick="scEea3Kat()">填入标准向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>密文（Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sc-eea3-result" rows="3" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sc-eea3-result')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sc-eea3-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 128-EEA3：IV = COUNT‖BEARER‖DIRECTION‖0 构造，密钥流与消息逐位异或（TS 35.202 / SAGE Doc1 v1.8 §3，v1.7 起为纯流 XOR 无分段复接）；演示按整字节输入（LENGTH=字节数×8）。已通过 SAGE Doc3 全部 5 组 EEA3 向量。</p>
+                </div>
+                <div class="section">
+                    <h2>🌊 128-EIA3 完整性演示（TS 35.204）</h2>
+                    <div class="pdf-param-row">
+                        <label class="param">COUNT</label><input type="text" id="sc-eia3-count" placeholder="8 位 hex，如 561eb2dd" autocomplete="off" style="width:130px;">
+                        <label class="param">BEARER</label><input type="text" id="sc-eia3-bearer" placeholder="5 位" autocomplete="off" style="width:60px;">
+                        <label class="param">DIRECTION</label>
+                        <select id="sc-eia3-dir" style="width:90px;"><option value="0">0（上行）</option><option value="1">1（下行）</option></select>
+                    </div>
+                    <div class="input-group">
+                        <label>完整性密钥 IK（16 字节 hex）</label>
+                        <input type="text" id="sc-eia3-ik" placeholder="32 位 hex" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>消息（Hex，按字节输入）</label>
+                        <textarea id="sc-eia3-msg" rows="3" placeholder="hex 字节流" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="scEia3Run()">计算 MAC</button>
+                        <button type="button" class="btn" onclick="scEia3Kat()">填入标准向量</button>
+                    </div>
+                    <div class="input-group">
+                        <label>MAC-I（32 位，Hex）</label>
+                        <div class="result-container">
+                            <textarea id="sc-eia3-result" rows="2" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sc-eia3-result')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sc-eia3-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 128-EIA3：IV[8]/IV[14] 注入 DIRECTION；L=⌈(LENGTH+64)/32⌉ 字密钥流，置 1 消息位累加异或滑动窗字 zᵢ，再异或 z_LENGTH，MAC=T⊕z[L-1]（TS 35.204 / GM/T 0001.3）；演示按整字节输入（LENGTH=字节数×8）。已通过 SAGE Doc3 全部 5 组 EIA3 向量（含零密钥 1 bit→c8a9595e）。</p>
                 </div>
             </div>
 
@@ -1627,6 +1759,50 @@
                     <!-- 表格行由 js/oidtool.js 动态生成（分类单选 + 搜索实时过滤），点击行回填查询 -->
                     <div id="oid-table-container"></div>
                     <p class="tool-hint">💡 输入自动识别三种形态：点分 OID 精确查库（未收录时按 1.2.156.10197 国密 / 1.2.840.113549 RSA 等顶层分支给出归属提示）、DER Hex 自动剥离 06 长度头后解码、名称关键字跨 OID/名称/出处模糊搜索；互转为 base-128 自实现，展示带空格 Hex、复制为紧凑串（悬浮 title 同步显示紧凑版）；点击库表行可回填输入框直接查询。</p>
+                </div>
+            </div>
+
+            <!-- 密码应用量化评估（密评）：GB/T 39786-2021 测评单元打分工作表（参考口径） -->
+            <div id="page-scoring" class="page tabbed">
+                <div class="section">
+                    <h2>📊 密码应用量化评估（密评）</h2>
+                    <div class="encoding-selector" style="margin-bottom:10px;">
+                        <label style="margin-right:20px;font-weight:bold;color:#333;">系统等级：</label>
+                        <label><input type="radio" name="kps-level" value="1" onchange="kpsLevelChanged()"><span>第一级</span></label>
+                        <label><input type="radio" name="kps-level" value="2" onchange="kpsLevelChanged()"><span>第二级</span></label>
+                        <label><input type="radio" name="kps-level" value="3" checked onchange="kpsLevelChanged()"><span>第三级</span></label>
+                        <label><input type="radio" name="kps-level" value="4" onchange="kpsLevelChanged()"><span>第四级</span></label>
+                    </div>
+                    <div id="kps-level-note" style="display:none;background:#fff9db;border:1px solid #ffe066;color:#b45309;padding:6px 10px;font-size:12px;margin-bottom:8px;border-radius:4px;"></div>
+                    <div id="kps-table-wrap"></div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="kpsCalc()">重新汇总</button>
+                        <button type="button" class="btn btn-secondary" onclick="kpsExportCsv()">导出评估表 CSV</button>
+                        <button type="button" class="btn btn-secondary" onclick="kpsExportJson()">导出评估表 JSON</button>
+                        <button type="button" class="btn btn-secondary" onclick="kpsReset()">清空本级打分</button>
+                    </div>
+                    <div class="input-group">
+                        <label>汇总结果（总得分率 = Σ得分 / Σ适用分值；不适用条目不计入分母）</label>
+                        <div class="result-area" id="kps-summary" style="min-height:60px;">打分后自动汇总（改动即算并保存到本机浏览器）</div>
+                    </div>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+                        <div>
+                            <label style="display:block;margin-bottom:4px;">维度得分率雷达图</label>
+                            <canvas id="kps-radar" width="360" height="300" style="border:1px solid #dee2e6;background:white;border-radius:4px;"></canvas>
+                        </div>
+                        <div style="flex:1;min-width:300px;">
+                            <label style="display:block;margin-bottom:4px;">分数弥补（对不符合/部分符合项记录整改措施与弥补后预估分）</label>
+                            <select id="kps-rem-item" style="width:100%;margin-bottom:6px;"><option value="">— 选择不符合/部分符合条目 —</option></select>
+                            <input type="text" id="kps-rem-measure" placeholder="整改措施（如：更换为经认证的密码产品并复测通过）" style="width:100%;margin-bottom:6px;">
+                            <div style="margin-bottom:6px;">
+                                <span style="margin-right:8px;">弥补后预估分：</span>
+                                <select id="kps-rem-est"><option value="0.5">0.5（部分符合）</option><option value="1">1（符合）</option></select>
+                                <button type="button" class="btn btn-secondary" onclick="kpsAddRemedy()" style="margin-left:8px;">记录弥补</button>
+                            </div>
+                            <div id="kps-rem-list" style="font-size:12px;">暂无弥补记录</div>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 按 GB/T 39786-2021 测评单元框架的打分工作表（参考口径）：一/二/三/四级均为独立完整条目表（32/43/59/64 条，一/二级按标准附录A 表A.1 结构整理，四级在三级口径上按附录A 强化），8 维度 × 条目，符合=1 / 部分符合=0.5 / 不符合=0 / 不适用剔除分母；权重按"应=2、宜/可=1"起始且可逐条调整。结论档位（优≥90 / 良≥80 / 中≥60 / 差&lt;60）为通用得分率区间参考口径，非标准正式结论规则；条目名称与应/宜/可强度为公开资料整理，正式测评以 GB/T 39786-2021 标准原文与测评机构口径为准。打分与弥补记录自动保存在本机浏览器 localStorage。</p>
                 </div>
             </div>
 
@@ -3323,6 +3499,48 @@
                 </div>
             </div>
 
+            <!-- 矩阵运算：模 p 下 A×B / A⁻¹ / 解方程组（Hill 密码场景） -->
+            <div id="page-matrix" class="page tabbed">
+                <div class="section">
+                    <h2>📐 矩阵运算</h2>
+                    <div class="input-group">
+                        <label>模数 p（留空 = 整数精确运算；填入 = 模运算，逆元用扩展欧几里得，如 Hill 密码常用 26 / 29 / 95）</label>
+                        <input type="text" id="mx-p" placeholder="如 29（留空为整数精确）" autocomplete="off" style="width:180px;">
+                    </div>
+                    <div class="input-group">
+                        <label>矩阵 A（行以分号或换行分隔，列以空格或逗号分隔，如 1 2; 3 4）</label>
+                        <textarea id="mx-a" rows="3" placeholder="1 2; 3 4" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>矩阵 B（仅 A×B 使用）</label>
+                        <textarea id="mx-b" rows="3" placeholder="如 5 6; 7 8" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>向量 b（仅解方程组使用，如 5, 6 或 5 6 或 5;6）</label>
+                        <input type="text" id="mx-vec" placeholder="如 5, 6" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>偏移向量（可选；按列加到 A×B 结果，长度须等于 A 的行数——Hill 密码 C = A·P + b）</label>
+                        <input type="text" id="mx-offset" placeholder="如 5, 6（留空不加偏移）" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn" onclick="mxTidy()">整理矩阵格式</button>
+                        <button type="button" class="btn btn-primary" onclick="mxMul()">A × B</button>
+                        <button type="button" class="btn btn-primary" onclick="mxInv()">A⁻¹（求逆）</button>
+                        <button type="button" class="btn btn-primary" onclick="mxSolve()">解方程组 A·x = b</button>
+                        <button type="button" class="btn" onclick="mxClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>结果（整齐文本矩阵，附验证）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="mx-out" style="font-family:Consolas,monospace;white-space:pre;">输入矩阵后点击运算，结果在此显示</div>
+                            <button class="copy-btn" onclick="appCopyById('mx-out')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 求逆用高斯-约当消元：整数模式输出 det 与伴随矩阵 adj（A⁻¹ = adj/det，分数精确无浮点误差）；模 p 模式主元用扩展欧几里得求逆元，gcd(主元, p) ≠ 1 即判不可逆（Hill 密码要求 gcd(det, p) = 1）。解方程组高斯消元后判定：矛盾行 → 无解；秩 < 未知数个数 → 多解（给特解 + 基础解系）；否则唯一解。BigInt 全精确本地计算。</p>
+                </div>
+            </div>
+
 
             <!-- ===================== 密码工具箱 · 第二批（KDF / ECDSA / ECDH / GCM / 填充 / APDU） ===================== -->
 
@@ -3644,6 +3862,176 @@
                         <div class="result-area" id="apdu-out" style="min-height:60px;">输入 APDU Hex 后点击解析</div>
                     </div>
                     <p class="tool-hint">💡 ISO 7816-4 口径：命令头 4 字节（CLA INS P1 P2）+ 可选 Lc/Data + 可选 Le；短长度 Lc/Le 各 1 字节（≤255），扩展长度以 00 开头 3 字节。SW 常见释义内置（9000/61XX/6A82/6982 等 30+ 条），命中即显示。密评 UKey/COS 测试报文排查利器。</p>
+                </div>
+            </div>
+
+            <!-- UKey 通信包解析：pcap/hex 流 → APDU 状态机提取 + SW 译码 + 常见 UKey 应用语义提示 -->
+            <div id="page-ukey" class="page tabbed">
+                <div class="section">
+                    <h2>🔑 UKey 通信包解析</h2>
+                    <div class="encoding-selector" style="margin-bottom:10px;">
+                        <label style="margin-right:20px;font-weight:bold;color:#333;">输入来源：</label>
+                        <label><input type="radio" name="uk-src" value="text" checked onchange="ukSrcChanged()"><span>Hex 流粘贴（主推）</span></label>
+                        <label><input type="radio" name="uk-src" value="file" onchange="ukSrcChanged()"><span>pcap / pcapng 上传</span></label>
+                    </div>
+                    <div class="input-group" id="uk-text-row">
+                        <label>字节流（Hex：USB 通信 hex 串或连续 APDU 序列；自动去除空白/冒号/0x 前缀）</label>
+                        <textarea id="uk-in" placeholder="如 00A4040006D156000101019000002A9E9A20…（SELECT AID → 9000 → 签名形态指令 → 响应）"></textarea>
+                    </div>
+                    <div class="input-group" id="uk-file-row" style="display:none;">
+                        <label>pcap / pcapng 文件（USB 链路 linktype 189/220/228 按 URB 结构尽力剥离，提取 bulk 数据块）</label>
+                        <input type="file" id="uk-file" accept=".pcap,.pcapng,.cap" onchange="ukOnFileChange(this)">
+                        <div id="uk-file-info" style="margin-top:6px;color:#6c757d;font-size:12px;">未选择文件</div>
+                    </div>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:280px;">
+                            <label>证书（PEM / Hex DER，可选：在流量中搜索定位）</label>
+                            <textarea id="uk-cert" rows="3" placeholder="-----BEGIN CERTIFICATE----- … 或 Hex DER"></textarea>
+                        </div>
+                        <div style="flex:1;min-width:280px;">
+                            <label>公钥 Hex（可选：SM2 未压缩点 04… 或 RSA 模数，在流量中搜索定位并标注命中偏移）</label>
+                            <textarea id="uk-pubkey" rows="3" placeholder="04…（130 位 hex）"></textarea>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="ukRun()">解析</button>
+                        <button type="button" class="btn btn-secondary" onclick="ukFillDemo()">示例流量</button>
+                        <button type="button" class="btn btn-secondary" onclick="ukClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解析结果（APDU 时间线 + SW 译码统计 + 证书/公钥命中偏移）</label>
+                        <div class="result-area" id="uk-out" style="min-height:60px;">粘贴 Hex 流或上传 pcap 后点击"解析"</div>
+                    </div>
+                    <p class="tool-hint">💡 密评现场 UKey 通信排查：状态机从字节流中交替识别 命令→响应 对（响应末 2 字节须为合法 SW1）。内置常见 AID 译名（社保卡 D15600010101、PBOC、Windows CSP、PIV 等）、SELECT / MSE / PSO / GET RESPONSE 等标准指令注解与 SM2 密钥生成/签名流程提示（厂商私有指令仅供参考）。证书/公钥输入后自动搜索其在流量中的命中偏移并标注所在 APDU。</p>
+                </div>
+            </div>
+
+            <!-- 算法批量校验：CSV/JSON 向量批量执行 + 统计 + 导出（执行器复用 sm-crypto / CryptoJS / mac.js / sm9lib） -->
+            <div id="page-validate" class="page tabbed">
+                <div class="section">
+                    <h2>🧪 算法批量校验</h2>
+                    <div class="encoding-selector" style="margin-bottom:10px;">
+                        <label style="margin-right:20px;font-weight:bold;color:#333;">向量格式：</label>
+                        <label><input type="radio" name="vd-fmt" value="csv" checked><span>CSV（algorithm,params,input_hex,expected_hex）</span></label>
+                        <label><input type="radio" name="vd-fmt" value="json"><span>JSON（对象数组）</span></label>
+                    </div>
+                    <div class="button-group">
+                        <select id="vd-stdlib" style="min-width:220px;">
+                            <option value="all">全部内置标准向量（11 条）</option>
+                            <option value="gb32907">GB/T 32907 SM4 标准向量</option>
+                            <option value="gb32905">GB/T 32905 SM3（"abc"）</option>
+                            <option value="fips197">FIPS 197 AES-128</option>
+                            <option value="fips180">FIPS 180-4 SHA / RFC 1321 MD5</option>
+                            <option value="misc">HMAC-SM3 / Base64 / SM2 / SM9 向量</option>
+                        </select>
+                        <button type="button" class="btn btn-secondary" onclick="vdLoadStdlib()">载入标准向量库</button>
+                        <button type="button" class="btn btn-secondary" onclick="vdTplCsv()">下载 CSV 模板</button>
+                        <button type="button" class="btn btn-secondary" onclick="vdTplJson()">下载 JSON 模板</button>
+                    </div>
+                    <div class="input-group">
+                        <label>测试向量（params 口径：key=hex;iv=hex;padding=none|pkcs#5;direction=encrypt|decrypt；SM2/SM9 验签见模板）</label>
+                        <textarea id="vd-in" style="min-height:120px;" placeholder="algorithm,params,input_hex,expected_hex&#10;SM3,,616263,66c7f0f4…"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="vdRun()">批量执行</button>
+                        <button type="button" class="btn btn-secondary" onclick="vdClear()">清空</button>
+                    </div>
+                    <div id="vd-stat" style="margin:8px 0;font-size:14px;"></div>
+                    <div class="input-group">
+                        <label>执行结果（失败行红色高亮，点击展开详情）</label>
+                        <div class="result-area" id="vd-out" style="min-height:60px;">粘贴向量或载入标准向量库后点击"批量执行"</div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" onclick="vdExportCsv()">导出结果 CSV</button>
+                        <button type="button" class="btn btn-secondary" onclick="vdExportJson()">导出结果 JSON</button>
+                    </div>
+                    <div class="input-group">
+                        <label>校验记录（内存态，本次/历史）</label>
+                        <div id="vd-hist" style="color:#868e96;font-size:12px;">暂无记录（内存态，刷新后清空）</div>
+                    </div>
+                    <p class="tool-hint">💡 支持算法标识：SM3 / SM4-ECB / SM4-CBC / SM3-HMAC / SHA-256 / SHA-1 / MD5 / AES-128-ECB / BASE64 / SM2-VERIFY / SM9-SIGN / SM9-VERIFY。内置 GB/T 32907 SM4、GB/T 32905 SM3、FIPS 197 AES-128、FIPS 180-4 SHA、RFC 1321 MD5 标准向量与 SM2/SM9/双实现交叉 HMAC 向量；大批量自动分片渲染防卡死；结果可导出 CSV/JSON。</p>
+                </div>
+            </div>
+
+            <!-- TLS / TLCP 抓包解析：复用 pcaplib.js（pcap/pcapng 分层 + TCP 会话重组）与 cert.js（证书链解析） -->
+            <div id="page-tlsparse" class="page tabbed">
+                <div class="section">
+                    <h2>🔒 TLS / TLCP 抓包解析</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入来源：</label>
+                        <label><input type="radio" name="tlsp-mode" value="file" checked onchange="tlspToggleMode()"><span>抓包文件（pcap/pcapng）</span></label>
+                        <label><input type="radio" name="tlsp-mode" value="hex" onchange="tlspToggleMode()"><span>TLS record Hex 粘贴</span></label>
+                    </div>
+                    <div id="tlsp-file-block">
+                        <div class="input-group">
+                            <label>抓包文件（.pcap / .pcapng / .cap，≤20MB）</label>
+                            <input type="file" id="tlsp-file" accept=".pcap,.pcapng,.cap" onchange="tlspOnFile(this)">
+                            <span id="tlsp-file-name" style="margin-left:8px;color:#888;">未选择文件</span>
+                        </div>
+                        <div class="input-group">
+                            <label>TLS 端口过滤（逗号分隔，如 443,8443；TLCP 服务端口同样适用；留空不过滤）</label>
+                            <input type="text" id="tlsp-port" value="443" autocomplete="off">
+                        </div>
+                    </div>
+                    <div id="tlsp-hex-block" style="display:none;">
+                        <div class="input-group">
+                            <label>单条 TLS/TLCP record Hex（完整 record：type(1) version(2) length(2) content；支持多条连续拼接）</label>
+                            <textarea id="tlsp-hex" placeholder="如 1603010048…（Handshake record）或 150301020100（Alert close_notify）"></textarea>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="tlspRun()">解析</button>
+                        <button type="button" class="btn btn-secondary" onclick="tlspFillHexDemo()">示例：ClientHello</button>
+                        <button type="button" class="btn btn-secondary" onclick="tlspFillAlertDemo()">示例：Alert</button>
+                        <button type="button" class="btn btn-secondary" onclick="tlspClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>会话列表（按五元组聚合）</label>
+                        <div class="result-area" id="tlsp-sessions" style="min-height:40px;">选择抓包文件或粘贴 Hex 后点击「解析」</div>
+                    </div>
+                    <div class="input-group">
+                        <label>逐 record 解析明细</label>
+                        <div class="result-area" id="tlsp-out" style="min-height:120px;white-space:pre-wrap;"></div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" onclick="tlspExportText()">导出解析文本</button>
+                        <button type="button" class="btn btn-secondary" onclick="tlspExportCerts()">导出证书链 PEM</button>
+                    </div>
+                    <p class="tool-hint">💡 RFC 5246/8446 record 分层（type/version/length）+ Handshake 消息分帧（ClientHello/ServerHello 套件逐项译码、Certificate 证书链复用证书查看器解析：使用者/颁发者/有效期/签名算法/公钥）。TLCP 口径：GM/T 0024 record 版本 0x0101，或版本 0x0303 但套件落在 0xE0xx（ECC-SM4-CBC-SM3、ECDHE-SM4-SM3 等国密套件）时按 TLCP 标注。握手后 ApplicationData 标注「加密应用数据（无主密钥不可解密）」；Alert 按码表译名（close_notify/handshake_failure 等）。无主密钥场景下仅还原明文握手层，正是密评里验证「协商套件与证书配置」的常规手段。本地解析，抓包文件不出本机。</p>
+                </div>
+            </div>
+
+            <!-- HAR 文件本地解析：HAR 1.2 JSON（log.pages / log.entries），含安全头归类 -->
+            <div id="page-har" class="page tabbed">
+                <div class="section">
+                    <h2>🌐 HAR 文件本地解析</h2>
+                    <div class="input-group">
+                        <label>HAR 文件（.har / .json，浏览器本地读取，不上传）</label>
+                        <input type="file" id="har-file" accept=".har,.json,application/json">
+                    </div>
+                    <div class="input-group">
+                        <label>或直接粘贴 HAR JSON 文本（与文件二选一；已选文件时优先解析文件）</label>
+                        <textarea id="har-text" rows="8" placeholder='{"log":{"version":"1.2","creator":{…},"entries":[…]}}' spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="harRun()">解析</button>
+                        <button type="button" class="btn btn-secondary" onclick="harFillExample()">填入示例</button>
+                        <button type="button" class="btn btn-secondary" onclick="harClear()">清空</button>
+                    </div>
+                    <div class="result-area" id="har-warn" style="display:none;color:#e8590c;"></div>
+                    <div class="input-group">
+                        <label>概览统计（页面数 / 条目数 / 总时长 / 总请求大小 / 状态码分布）</label>
+                        <div class="result-area" id="har-stats" style="min-height:20px;">选择文件或粘贴 JSON 后点击"解析"</div>
+                    </div>
+                    <div class="input-group">
+                        <label>请求条目（点击行查看明细；表头「状态 / 耗时」可点击排序）</label>
+                        <div id="har-table-wrap" style="max-height:420px;overflow:auto;border:1px solid #dde;">选择并解析 HAR 后显示条目表格</div>
+                    </div>
+                    <div class="input-group">
+                        <label>条目明细（request / response 全表 · 安全相关头归类 · body 预览）</label>
+                        <div class="result-area" id="har-detail" style="min-height:20px;">尚未选择条目</div>
+                    </div>
+                    <p class="tool-hint">💡 HAR（HTTP Archive 1.2）是浏览器开发者工具导出的 HTTP 会话存档：log.pages 记录页面，log.entries 逐条记录请求/响应。本页纯本地解析：概览统计 + 条目表格（可按状态码、耗时排序）+ 单条明细（headers 全表、耗时分解、body 按 MIME 判定——JSON 美化 / 文本截断预览 / 二进制 hexdump 下载）；并单独归类安全相关头（Authorization / Cookie / Set-Cookie / Strict-Transport-Security / Content-Security-Policy / X-Frame-Options 等），便于排查凭据暴露与安全响应头缺失。文件超过 20MB 会提示性能风险但仍可解析。数据不出浏览器。</p>
                 </div>
             </div>
 
@@ -4000,6 +4388,31 @@
                     </div>
                     <p class="tool-hint">💡 支持 RSA（PKCS#1 RSAPrivateKey 九字段 / PKCS#8 PrivateKeyInfo / SPKI）与 EC（SEC1 / PKCS#8，P-192/256/384/521、secp256k1、SM2 曲线名识别）。JWK 导出与 SPKI/PKCS#8 互转已经 node crypto 权威 JWK 与 DER 字节级对拍验证。纯本地解析，不上传数据。</p>
                 </div>
+
+                <div class="section">
+                    <h2>🗜️ 椭圆曲线点压缩 / 解压</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">曲线：</label>
+                        <label><input type="radio" name="eccp-curve" value="sm2" checked><span>SM2 (sm2p256v1)</span></label>
+                        <label><input type="radio" name="eccp-curve" value="p256"><span>NIST P-256</span></label>
+                        <label><input type="radio" name="eccp-curve" value="k1"><span>secp256k1</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>公钥点（Hex；未压缩 130 位 04||X||Y 或 128 位 X||Y；压缩 66 位 02/03||X）</label>
+                        <textarea id="eccp-in" rows="4" placeholder="如 SM2 基点 G：04 32C4AE2C…74C7 BC3736A2…F0A0（空格/冒号分隔可容忍）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="eccpCompress()">压缩（未压缩 → 02/03||X）</button>
+                        <button type="button" class="btn btn-primary" onclick="eccpDecompress()">解压（02/03||X → 04||X||Y）</button>
+                        <button type="button" class="btn" onclick="eccpSelfTest()">参数自检</button>
+                        <button type="button" class="btn" onclick="eccpClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>转换结果（附曲线方程验证）</label>
+                        <div class="result-area" id="eccp-out" style="font-family:Consolas,monospace;min-height:60px;word-break:break-all;">输入公钥点后点击压缩或解压</div>
+                    </div>
+                    <p class="tool-hint">💡 压缩：按 y 奇偶取 02（偶）/03（奇）前缀拼 X，65→33 字节；解压：由 y² ≡ x³+ax+b (mod p) 得 c，三条曲线均满足 p ≡ 3 (mod 4)，直接用 y = c^((p+1)/4) mod p 开方，按前缀奇偶取根，并回代方程校验。SM2 基点 G（Gy 偶 → 02||Gx）可做快速锚点。「参数自检」对三条曲线程序化对拍：G 在曲线上、解压(Gx) 复原 Gy 常量、随机 k·G 封闭性、n·G = ∞。</p>
+                </div>
             </div>
 <!-- 🤝 DH 密钥协商（有限域 Diffie-Hellman） -->
             <div id="page-dh" class="page tabbed">
@@ -4101,6 +4514,359 @@
                     </div>
                     <p class="tool-hint">💡 RFC 2315 / RFC 5652：ContentInfo = contentType OID + content [0]。解析 signedData（摘要算法集合、内嵌内容、证书数、签名者明细——标识/摘要算法/签名属性 contentType·messageDigest·signingTime/签名值）、envelopedData（收件人明细与内容加密算法）、digestedData、encryptedData、data 五类。ASN.1 纯本地解析。</p>
                 </div>
+
+                <!-- Section 2：封装签名（SignedData 组装） -->
+                <div class="section">
+                    <h2>🔏 封装签名（SignedData）</h2>
+                    <div class="input-group">
+                        <label>待签消息</label>
+                        <textarea id="pk7-sg-msg" rows="4" placeholder="输入要封装签名的消息" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">消息格式：</label>
+                            <label><input type="radio" name="pk7-sg-msgfmt" value="utf8" checked><span>UTF-8 文本</span></label>
+                            <label><input type="radio" name="pk7-sg-msgfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>签名证书（X.509，签发者 DN 与序列号将写入 SignerInfo，证书本体随包内嵌）</label>
+                        <textarea id="pk7-sg-cert" rows="4" placeholder="粘贴签名者证书：-----BEGIN CERTIFICATE----- 或 Base64 / Hex" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">证书格式：</label>
+                            <label><input type="radio" name="pk7-sg-certfmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-sg-certfmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-sg-certfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>签名者私钥（须与证书匹配）</label>
+                        <textarea id="pk7-sg-priv" rows="3" placeholder="SM2：64 位 Hex 私钥 或 PKCS#8 PEM；RSA：PKCS#8 / PKCS#1 PEM" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">私钥格式：</label>
+                            <label><input type="radio" name="pk7-sg-privfmt" value="pem" checked><span>PEM（PKCS#8）</span></label>
+                            <label><input type="radio" name="pk7-sg-privfmt" value="hex"><span>Hex（SM2 64 位）</span></label>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7SignRun()">封装签名</button>
+                        <button type="button" class="btn" onclick="pk7SignClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>封装结果（SignedData PEM）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-sg-out" style="word-break:break-all;">输入后点击「封装签名」</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-sg-out')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Hex 输出</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-sg-outhex" style="font-size:12px;color:#666;">—</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-sg-outhex')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>签名信息</label>
+                        <div class="result-area" id="pk7-sg-info" style="min-height:20px;">—</div>
+                    </div>
+                    <p class="tool-hint">💡 ContentInfo{contentType=1.2.840.113549.1.7.2}：version=1 + digestAlgorithms SET + encapContentInfo（内嵌消息）+ certificates [0]（内嵌证书）+ signerInfos SET{version, IssuerAndSerialNumber, 摘要算法, 签名算法, 签名值}。SM2 签名按 GM/T 0009：SM3 摘要 + ZA 预处理（UserId 默认 1234567812345678），签名值为 DER SEQ{r,s}；RSA 为 RSASSA-PKCS1-v1_5 + SHA-256。无 signedAttrs，签名直接作用于消息内容。</p>
+                </div>
+
+                <!-- Section 3：解封验签 -->
+                <div class="section">
+                    <h2>✅ 解封验签（SignedData）</h2>
+                    <div class="input-group">
+                        <label>SignedData / CMS 内容</label>
+                        <textarea id="pk7-vf-in" rows="8" placeholder="粘贴 SignedData（本页「封装签名」输出或其他工具生成的 .p7s / .p7m）" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">输入格式：</label>
+                            <label><input type="radio" name="pk7-vf-fmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-vf-fmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-vf-fmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">验签公钥来源：</label>
+                        <label><input type="radio" name="pk7-vf-src" value="embed" checked><span>SignedData 内嵌证书</span></label>
+                        <label><input type="radio" name="pk7-vf-src" value="input"><span>粘贴公钥 / 证书</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>验签公钥（130 位 Hex SM2 公钥）或证书 / SPKI（选"粘贴"时使用）</label>
+                        <textarea id="pk7-vf-pub" rows="3" placeholder="SM2：04 开头 130 位 Hex 公钥；或粘贴证书 / SPKI 公钥 PEM" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">公钥格式：</label>
+                            <label><input type="radio" name="pk7-vf-pubfmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-vf-pubfmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-vf-pubfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7VerifyRun()">解析并验签</button>
+                        <button type="button" class="btn" onclick="pk7VerifyClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>验签结果</label>
+                        <div class="result-area" id="pk7-vf-out" style="min-height:20px;word-break:break-all;">粘贴内容后点击「解析并验签」</div>
+                    </div>
+                    <p class="tool-hint">💡 解析 ContentInfo{signedData}：提取内嵌消息 eContent 与 SignerInfo 签名值，按签名算法 OID 自动选择验签方式（SM2 → SM3+ZA 预处理 SEQ{r,s}；RSA → RSASSA-PKCS1-v1_5-SHA256）。优先用包内内嵌证书的公钥验签；也可粘贴外部公钥覆盖。</p>
+                </div>
+
+                <!-- Section 4：数字信封（EnvelopedData，多接收者） -->
+                <div class="section">
+                    <h2>📮 数字信封（EnvelopedData）</h2>
+                    <div class="input-group">
+                        <label>待加密消息</label>
+                        <textarea id="pk7-env-msg" rows="4" placeholder="输入要用数字信封保护的消息" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">消息格式：</label>
+                            <label><input type="radio" name="pk7-env-msgfmt" value="utf8" checked><span>UTF-8 文本</span></label>
+                            <label><input type="radio" name="pk7-env-msgfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">内容加密算法：</label>
+                        <label><input type="radio" name="pk7-env-alg" value="sm4" checked><span>SM4-CBC</span></label>
+                        <label><input type="radio" name="pk7-env-alg" value="aes"><span>AES-128-CBC</span></label>
+                        <span style="margin-left:16px;color:#888;">（会话密钥 16 字节随机生成，IV 随机）</span>
+                    </div>
+                    <div class="input-group">
+                        <label>接收者证书列表（每个接收者的公钥各加密一份会话密钥；SM2→SM2 公钥加密，RSA→PKCS#1 v1.5）</label>
+                        <div id="pk7-env-rcpts"></div>
+                        <div class="button-group">
+                            <button type="button" class="btn btn-secondary" onclick="pk7AddRecipient('pk7-env-rcpts')">+ 添加接收者</button>
+                        </div>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">证书格式：</label>
+                            <label><input type="radio" name="pk7-env-certfmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-env-certfmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-env-certfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7EnvRun()">生成信封</button>
+                        <button type="button" class="btn" onclick="pk7EnvClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>信封结果（EnvelopedData PEM）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-env-out" style="word-break:break-all;">输入后点击「生成信封」</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-env-out')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Hex 输出</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-env-outhex" style="font-size:12px;color:#666;">—</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-env-outhex')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>信封信息</label>
+                        <div class="result-area" id="pk7-env-info" style="min-height:20px;">—</div>
+                    </div>
+                    <p class="tool-hint">💡 ContentInfo{1.2.840.113549.1.7.3}：随机生成 16 字节会话密钥加密消息（SM4-CBC / AES-128-CBC），会话密钥按每个接收者公钥分别加密后写入 RecipientInfos SET{version=0, IssuerAndSerialNumber, 密钥加密算法, encryptedKey}——任一接收者用自己的私钥即可解出同一会话密钥。</p>
+                </div>
+
+                <!-- Section 5：解封 -->
+                <div class="section">
+                    <h2>📬 解封（EnvelopedData）</h2>
+                    <div class="input-group">
+                        <label>EnvelopedData 内容</label>
+                        <textarea id="pk7-op-in" rows="8" placeholder="粘贴信封（本页「生成信封」输出或其他工具生成的 .p7m）" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">输入格式：</label>
+                            <label><input type="radio" name="pk7-op-fmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-op-fmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-op-fmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>接收者私钥（SM2：64 位 Hex 或 PKCS#8 PEM；RSA：PKCS#8 / PKCS#1 PEM）</label>
+                        <textarea id="pk7-op-priv" rows="3" placeholder="粘贴接收者自己的私钥" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">私钥格式：</label>
+                            <label><input type="radio" name="pk7-op-privfmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-op-privfmt" value="hex"><span>Hex（SM2 64 位）</span></label>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7OpenRun()">解封</button>
+                        <button type="button" class="btn" onclick="pk7OpenClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解封结果</label>
+                        <div class="result-area" id="pk7-op-out" style="min-height:20px;word-break:break-all;">粘贴内容后点击「解封」</div>
+                    </div>
+                    <p class="tool-hint">💡 按接收者私钥匹配 RecipientInfos 中的密钥加密算法（SM2 → GB/T 32918.4 解密含 SM3 C3 校验；RSA → PKCS#1 v1.5 解出会话密钥）后解密 encryptedContent。多接收者信封中任一持有私钥的接收者都能解封。</p>
+                </div>
+
+                <!-- Section 6：签名 + 信封（先签名后加密 / 解封 + 验签） -->
+                <div class="section">
+                    <h2>🎁 签名 + 信封（先签名后加密）</h2>
+                    <div class="input-group">
+                        <label>待签待加密消息</label>
+                        <textarea id="pk7-se-msg" rows="4" placeholder="输入消息：先 SignedData 签名，再整体入 EnvelopedData 加密" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">消息格式：</label>
+                            <label><input type="radio" name="pk7-se-msgfmt" value="utf8" checked><span>UTF-8 文本</span></label>
+                            <label><input type="radio" name="pk7-se-msgfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>签名证书</label>
+                        <textarea id="pk7-se-cert" rows="3" placeholder="粘贴签名者证书 PEM / Base64 / Hex" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">证书格式：</label>
+                            <label><input type="radio" name="pk7-se-certfmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-se-certfmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-se-certfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>签名者私钥（须与签名证书匹配）</label>
+                        <textarea id="pk7-se-priv" rows="3" placeholder="SM2：64 位 Hex 或 PKCS#8 PEM；RSA：PKCS#8 / PKCS#1 PEM" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">私钥格式：</label>
+                            <label><input type="radio" name="pk7-se-privfmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-se-privfmt" value="hex"><span>Hex（SM2 64 位）</span></label>
+                        </div>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">内容加密算法：</label>
+                        <label><input type="radio" name="pk7-se-alg" value="sm4" checked><span>SM4-CBC</span></label>
+                        <label><input type="radio" name="pk7-se-alg" value="aes"><span>AES-128-CBC</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>接收者证书列表（SignedData 整体作为信封内容被加密）</label>
+                        <div id="pk7-se-rcpts"></div>
+                        <div class="button-group">
+                            <button type="button" class="btn btn-secondary" onclick="pk7AddRecipient('pk7-se-rcpts')">+ 添加接收者</button>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7SeRun()">签名并封装信封</button>
+                        <button type="button" class="btn" onclick="pk7SeClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>信封结果（PEM）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-se-out" style="word-break:break-all;">输入后点击「签名并封装信封」</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-se-out')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Hex 输出</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-se-outhex" style="font-size:12px;color:#666;">—</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-se-outhex')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>组合信息</label>
+                        <div class="result-area" id="pk7-se-info" style="min-height:20px;">—</div>
+                    </div>
+                    <hr style="border:none;border-top:1px dashed #ccc;margin:16px 0;">
+                    <h3 style="margin-top:0;">解封 + 验签</h3>
+                    <div class="input-group">
+                        <label>签名+信封内容（EnvelopedData）</label>
+                        <textarea id="pk7-seo-in" rows="8" placeholder="粘贴「签名并封装信封」的输出" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">输入格式：</label>
+                            <label><input type="radio" name="pk7-seo-fmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-seo-fmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-seo-fmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>接收者私钥</label>
+                        <textarea id="pk7-seo-priv" rows="3" placeholder="SM2：64 位 Hex 或 PKCS#8 PEM；RSA：PKCS#8 / PKCS#1 PEM" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">私钥格式：</label>
+                            <label><input type="radio" name="pk7-seo-privfmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-seo-privfmt" value="hex"><span>Hex（SM2 64 位）</span></label>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7SeOpenRun()">解封并验签</button>
+                        <button type="button" class="btn" onclick="pk7SeOpenClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解封 + 验签结果</label>
+                        <div class="result-area" id="pk7-seo-out" style="min-height:20px;word-break:break-all;">粘贴内容后点击「解封并验签」</div>
+                    </div>
+                    <p class="tool-hint">💡 组合流程：消息 → SignedData（签名 + 内嵌证书）→ 将 SignedData ContentInfo 整体作为信封明文加密为 EnvelopedData。接收端解封还原 SignedData，自动用其内嵌签名证书验签，一步完成机密性与完整性验证。</p>
+                </div>
+
+                <!-- Section 7：加密数据（口令 EncryptedData） -->
+                <div class="section">
+                    <h2>🔑 加密数据（EncryptedData，口令）</h2>
+                    <div class="input-group">
+                        <label>待加密消息</label>
+                        <textarea id="pk7-ed-msg" rows="4" placeholder="输入用口令保护的消息" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">消息格式：</label>
+                            <label><input type="radio" name="pk7-ed-msgfmt" value="utf8" checked><span>UTF-8 文本</span></label>
+                            <label><input type="radio" name="pk7-ed-msgfmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">口令</label>
+                        <input type="text" id="pk7-ed-pass" placeholder="口令（PBKDF2 派生加密密钥）" autocomplete="off" style="flex:1;">
+                        <label class="param">迭代次数</label>
+                        <input type="number" id="pk7-ed-iters" value="10000" min="1" step="1" style="width:100px;">
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">内容加密算法：</label>
+                        <label><input type="radio" name="pk7-ed-alg" value="sm4" checked><span>SM4-CBC</span></label>
+                        <label><input type="radio" name="pk7-ed-alg" value="aes"><span>AES-128-CBC</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7EncRun()">加密</button>
+                        <button type="button" class="btn" onclick="pk7EncClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>加密结果（EncryptedData PEM）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-ed-out" style="word-break:break-all;">输入后点击「加密」</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-ed-out')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Hex 输出</label>
+                        <div class="result-container">
+                            <div class="result-area" id="pk7-ed-outhex" style="font-size:12px;color:#666;">—</div>
+                            <button class="copy-btn" onclick="appCopyById('pk7-ed-outhex')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>加密信息</label>
+                        <div class="result-area" id="pk7-ed-info" style="min-height:20px;">—</div>
+                    </div>
+                    <hr style="border:none;border-top:1px dashed #ccc;margin:16px 0;">
+                    <h3 style="margin-top:0;">解密</h3>
+                    <div class="input-group">
+                        <label>EncryptedData 内容</label>
+                        <textarea id="pk7-edo-in" rows="8" placeholder="粘贴 EncryptedData（本页「加密」输出）" spellcheck="false"></textarea>
+                        <div class="encoding-selector" style="margin-top:6px;">
+                            <label style="font-weight:bold;color:#333;margin-right:12px;">输入格式：</label>
+                            <label><input type="radio" name="pk7-edo-fmt" value="pem" checked><span>PEM</span></label>
+                            <label><input type="radio" name="pk7-edo-fmt" value="base64"><span>Base64</span></label>
+                            <label><input type="radio" name="pk7-edo-fmt" value="hex"><span>Hex</span></label>
+                        </div>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">口令</label>
+                        <input type="text" id="pk7-edo-pass" placeholder="解密口令" autocomplete="off" style="flex:1;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="pk7EncOpenRun()">解密</button>
+                        <button type="button" class="btn" onclick="pk7EncOpenClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解密结果</label>
+                        <div class="result-area" id="pk7-edo-out" style="min-height:20px;word-break:break-all;">粘贴内容后点击「解密」</div>
+                    </div>
+                    <p class="tool-hint">💡 ContentInfo{1.2.840.113549.1.7.6}：口令经 PBKDF2-HMAC-SHA256 派生 16 字节密钥（盐随机 16 字节、迭代次数与 KDF 参数、IV 均写入算法参数段，口令基 recipientInfo 的简化合法形态）后加密消息。解密时从结构读回 KDF 参数自动派生。</p>
+                </div>
             </div>
 <!-- 🔀 PRF 伪随机函数（TLS 1.2） -->
             <div id="page-prf" class="page tabbed">
@@ -4174,6 +4940,99 @@
                         </div>
                     </div>
                     <p class="tool-hint">💡 PBKDF2（RFC 2898/8018）：口令存储与密钥拉伸标准；Web Crypto 原生实现。迭代次数越高越抗暴力破解（OWASP 2023 建议 SHA-256 ≥ 600000 次）。</p>
+                </div>
+            </div>
+
+            <!-- 🔐 TLS/TLCP 密钥生成：主密钥（master secret / EMS）+ 会话密钥（key expansion 切分） -->
+            <div id="page-tlskey" class="page tabbed">
+                <div class="section">
+                    <h2>🔐 ① 计算主密钥（Master Secret / EMS）</h2>
+                    <div class="input-group">
+                        <label>预主密钥 pre_master_secret（Hex，RSA 模式 48 字节 / TLCP ECDHE 64 字节均可）</label>
+                        <input type="text" id="tlsk-premaster" placeholder="Hex" autocomplete="off">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">Client Random（Hex，32 字节）</label><input type="text" id="tlsk-cr1" placeholder="64 位 Hex" autocomplete="off" style="width:280px;">
+                        <label class="param">Server Random（Hex，32 字节）</label><input type="text" id="tlsk-sr1" placeholder="64 位 Hex" autocomplete="off" style="width:280px;">
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
+                        <label><input type="radio" name="tlsk-ms-alg" value="sm3"><span>SM3</span></label>
+                        <label><input type="radio" name="tlsk-ms-alg" value="sha1"><span>SHA-1</span></label>
+                        <label><input type="radio" name="tlsk-ms-alg" value="sha256" checked><span>SHA-256</span></label>
+                        <label><input type="radio" name="tlsk-ms-alg" value="sha384"><span>SHA-384</span></label>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">模式：</label>
+                        <label onclick="tlskMsModeChanged()"><input type="radio" name="tlsk-ms-mode" value="std" checked><span>标准 master secret（RFC 5246 §8.1）</span></label>
+                        <label onclick="tlskMsModeChanged()"><input type="radio" name="tlsk-ms-mode" value="ems"><span>EMS 扩展 extended master secret（RFC 7627）</span></label>
+                    </div>
+                    <div class="input-group" id="tlsk-session-row" style="display:none;">
+                        <label>session_hash（Hex，长度 = 摘要输出长度：SM3/SHA-256 为 32 字节、SHA-1 为 20、SHA-384 为 48）</label>
+                        <input type="text" id="tlsk-session-hash" placeholder="握手 transcript 至 ClientKeyExchange 的摘要（可由哈希页自行计算后粘贴）" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="tlskMsRun()">计算主密钥</button>
+                        <button type="button" class="btn" onclick="tlskCarryMaster()">带入下方会话密钥区</button>
+                        <button type="button" class="btn" onclick="tlskClearAll()">清空全部</button>
+                    </div>
+                    <div class="input-group">
+                        <label>主密钥 master_secret（Hex，固定 48 字节）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="tlsk-ms-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('tlsk-ms-result')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 TLS 1.2 / TLCP（GB/T 38636）主密钥固定 48 字节：标准模式 MS = PRF(pre_master, "master secret", ClientRandom‖ServerRandom, 48)；EMS 模式（RFC 7627）MS = PRF(pre_master, "extended master secret", session_hash, 48)，session_hash 为握手消息（ClientHello 起至 ClientKeyExchange 止）按所选摘要算出的摘要，可在"哈希算法"页自行计算后粘贴。SM3 PRF 同构（ipad 0x36 / opad 0x5c，块长 64 字节）。</p>
+                </div>
+
+                <div class="section">
+                    <h2>🔐 ② 计算会话密钥（Key Expansion）</h2>
+                    <div class="input-group">
+                        <label>主密钥 master_secret（Hex，48 字节；可点击上方"带入下方会话密钥区"自动填入）</label>
+                        <input type="text" id="tlsk-master" placeholder="96 位 Hex" autocomplete="off">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">Client Random（Hex，32 字节）</label><input type="text" id="tlsk-cr2" placeholder="64 位 Hex" autocomplete="off" style="width:280px;">
+                        <label class="param">Server Random（Hex，32 字节）</label><input type="text" id="tlsk-sr2" placeholder="64 位 Hex" autocomplete="off" style="width:280px;">
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">套件预设：</label>
+                        <label onclick="tlskSuiteChanged()"><input type="radio" name="tlsk-suite" value="sm4cbcsm3" checked><span>SM4-CBC-SM3（128 字节）</span></label>
+                        <label onclick="tlskSuiteChanged()"><input type="radio" name="tlsk-suite" value="aes128sha256"><span>AES-128-SHA256（128 字节）</span></label>
+                        <label onclick="tlskSuiteChanged()"><input type="radio" name="tlsk-suite" value="custom"><span>自定义长度</span></label>
+                        <span id="tlsk-kb-total" style="margin-left:16px;color:#666;">本次将派生 key_block = 2×(32+16+16) = 128 字节</span>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">MAC 密钥长（字节）</label><input type="number" id="tlsk-mac-len" value="32" min="0" max="128" step="1" style="width:80px;" oninput="tlskUpdateTotal();">
+                        <label class="param">加密密钥长（字节）</label><input type="number" id="tlsk-key-len" value="16" min="0" max="128" step="1" style="width:80px;" oninput="tlskUpdateTotal();">
+                        <label class="param">IV 长（字节）</label><input type="number" id="tlsk-iv-len" value="16" min="0" max="128" step="1" style="width:80px;" oninput="tlskUpdateTotal();">
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">摘要：</label>
+                        <label><input type="radio" name="tlsk-kb-alg" value="sm3" checked><span>SM3</span></label>
+                        <label><input type="radio" name="tlsk-kb-alg" value="sha1"><span>SHA-1</span></label>
+                        <label><input type="radio" name="tlsk-kb-alg" value="sha256"><span>SHA-256</span></label>
+                        <label><input type="radio" name="tlsk-kb-alg" value="sha384"><span>SHA-384</span></label>
+                        <label style="margin-left:16px;"><input type="radio" name="tlsk-kb-order" value="sc" checked><span>seed：ServerRandom‖ClientRandom（RFC 5246 §6.3，默认）</span></label>
+                        <label><input type="radio" name="tlsk-kb-order" value="cs"><span>seed：ClientRandom‖ServerRandom（反转，仅对照）</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="tlskKbRun()">派生会话密钥</button>
+                        <button type="button" class="btn" onclick="tlskClearAll()">清空全部</button>
+                    </div>
+                    <div class="input-group">
+                        <label>key_block 全量（Hex）</label>
+                        <div class="result-container">
+                            <div class="result-area" id="tlsk-kb-result"></div>
+                            <button class="copy-btn" onclick="appCopyById('tlsk-kb-result')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>切分明细表（RFC 5246 §6.3 顺序：MAC 密钥‖加密密钥‖IV，各自成对取客户端/服务端）</label>
+                        <table class="query-table" id="tlsk-kb-split"></table>
+                    </div>
+                    <p class="tool-hint">💡 key_block = PRF(master_secret, "key expansion", seed, L)（label 按 RFC 5246 §5 拼在 seed 前）；按 RFC 2246/4346/5246 与 TLCP 规范，Randoms 部分为 ServerRandom‖ClientRandom（server 在前，与主密钥相反），如需与手工推导对照可切换"反转"顺序。预设：SM4-CBC-SM3 与 AES-128-CBC-SHA256 均为 2×32 MAC + 2×16 密钥 + 2×16 IV = 128 字节；自定义长度改三个长度值即可（AEAD 套件可把 MAC 密钥长填 0）。</p>
                 </div>
             </div>
 
@@ -4280,8 +5139,8 @@
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="6"><span>[6] 重叠子序列检测 m=5</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="7"><span>[7] 游程总数检测</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="8"><span>[8] 游程分布检测</span></label>
-                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="9" disabled><span>[9] 块内最长"0"游程检测（后续批次）</span></label>
-                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="10" disabled><span>[10] 块内最长"1"游程检测（后续批次）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="9"><span>[9] 块内最长"0"游程检测</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="10"><span>[10] 块内最长"1"游程检测</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="11"><span>[11] 二元推导检测 k=3</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="12"><span>[12] 二元推导检测 k=7</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="13"><span>[13] 自相关检测 d=1</span></label>
@@ -4293,10 +5152,10 @@
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="20"><span>[20] 累加和检测（后向）</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="21"><span>[21] 近似熵检测 m=2</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="22"><span>[22] 近似熵检测 m=5</span></label>
-                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="24" disabled><span>[24] 线性复杂度检测 m=500（后续批次）</span></label>
-                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="25" disabled><span>[25] 线性复杂度检测 m=1000（后续批次）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="24"><span>[24] 线性复杂度检测 m=500</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="25"><span>[25] 线性复杂度检测 m=1000</span></label>
                                 <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="27"><span>[27] Maurer 通用统计检测 L=7，Q=1280</span></label>
-                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="28" disabled><span>[28] 离散傅里叶检测（后续批次）</span></label>
+                                <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="rnd-method" value="28"><span>[28] 离散傅里叶检测</span></label>
                             </div>
                             <div class="button-group">
                                 <button type="button" class="btn btn-primary" onclick="rndCheckRun()">开始检测</button>
@@ -4311,7 +5170,262 @@
                             </div>
                         </div>
                     </div>
-                    <p class="tool-hint">💡 依据 GM/T 0005-2021，检测项编号与规范一致：共 25 个方法（含变体），当前已实现 20 项，[9][10][18→18 已实现][24][25][28] 中线性复杂度、离散傅里叶、块内最长游程待后续批次。真随机也可能个别项 P&lt;0.01（约 1% 概率），多项同时未通过才提示非随机。P 值经 Python math.erfc / 独立编码交叉对拍。</p>
+                    <p class="tool-hint">💡 依据 GM/T 0005-2021，检测项编号与规范一致：共 25 个方法（含变体）已全部实现。先勾选检测方法再点「开始检测」（不勾选会提示）；块内最长游程按 M=128 位块（建议样本 ≥750000 比特），线性复杂度按子块 M=500/1000（建议块数 ≥200/100），离散傅里叶需 ≥1024 比特并截取 2 的幂。真随机也可能个别项 P&lt;0.01（约 1% 概率），多项同时未通过才提示非随机。新增项 P 值经 Python 独立编码交叉对拍。</p>
+                </div>
+            </div>
+
+            <!-- 🔁 GCM nonce 重用攻击演示 -->
+            <div id="page-gcmreuse" class="page tabbed">
+                <div class="section">
+                    <h2>🔁 GCM nonce 重用攻击演示</h2>
+                    <div class="input-group">
+                        <label>AES 密钥（Hex，16/24/32 字节；S = E_K(J0)、H = E_K(0) 及 GHASH 都依赖密钥）</label>
+                        <input type="text" id="gcmr-key" placeholder="如 000102030405060708090a0b0c0d0e0f" spellcheck="false" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>公共 Nonce / IV（Hex；常规 12 字节，其它长度按 SP 800-38D 经 GHASH 派生 J0）</label>
+                        <input type="text" id="gcmr-nonce" placeholder="如 cafebabefacedbaddecaf888" spellcheck="false" autocomplete="off">
+                    </div>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:320px;">
+                            <h3 style="margin:8px 0;">第一组观测（伪造时作为已知源）</h3>
+                            <div class="input-group">
+                                <label>密文 C1（不含标签，Hex）</label>
+                                <textarea id="gcmr-c1" rows="3" placeholder="如 d9313225f88406e5…" spellcheck="false"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>标签 T1（16 字节 Hex）</label>
+                                <input type="text" id="gcmr-t1" placeholder="32 位 hex" spellcheck="false" autocomplete="off">
+                            </div>
+                            <div class="pdf-param-row">
+                                <label class="param">AAD1 编码</label>
+                                <label class="encoding-selector-inline"><input type="radio" name="gcmr-a1-enc" value="hex" checked><span>Hex</span></label>
+                                <label class="encoding-selector-inline"><input type="radio" name="gcmr-a1-enc" value="text"><span>文本</span></label>
+                                <label class="encoding-selector-inline"><input type="radio" name="gcmr-a1-enc" value="base64"><span>Base64</span></label>
+                            </div>
+                            <div class="input-group">
+                                <label>AAD1（可选，留空表示无 AAD）</label>
+                                <textarea id="gcmr-a1" rows="2" placeholder="按所选编码输入" spellcheck="false"></textarea>
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:320px;">
+                            <h3 style="margin:8px 0;">第二组观测</h3>
+                            <div class="input-group">
+                                <label>密文 C2（不含标签，Hex）</label>
+                                <textarea id="gcmr-c2" rows="3" placeholder="同一 Nonce 下的另一段密文" spellcheck="false"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>标签 T2（16 字节 Hex）</label>
+                                <input type="text" id="gcmr-t2" placeholder="32 位 hex" spellcheck="false" autocomplete="off">
+                            </div>
+                            <div class="pdf-param-row">
+                                <label class="param">AAD2 编码</label>
+                                <label class="encoding-selector-inline"><input type="radio" name="gcmr-a2-enc" value="hex" checked><span>Hex</span></label>
+                                <label class="encoding-selector-inline"><input type="radio" name="gcmr-a2-enc" value="text"><span>文本</span></label>
+                                <label class="encoding-selector-inline"><input type="radio" name="gcmr-a2-enc" value="base64"><span>Base64</span></label>
+                            </div>
+                            <div class="input-group">
+                                <label>AAD2（可选）</label>
+                                <textarea id="gcmr-a2" rows="2" placeholder="按所选编码输入" spellcheck="false"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="gcmrDetect()">① 重用检测（S1⊕S2 与 GHASH 差异比对）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>检测输出</label>
+                        <div class="result-area" id="gcmr-detect-out" style="font-family:Consolas,monospace;min-height:40px;word-break:break-all;">输入两组观测后点击检测</div>
+                    </div>
+                    <hr style="border:none;border-top:1px dashed #ccd;margin:14px 0;">
+                    <h3 style="margin:8px 0;">🧨 伪造标签（依赖上方公共输入与第一组）</h3>
+                    <div class="pdf-param-row">
+                        <label class="param">P1 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-p1-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-p1-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-p1-enc" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>第一组已知/猜测明文 P1（完整或前缀；决定可恢复密钥流长度）</label>
+                        <textarea id="gcmr-p1" rows="2" placeholder="按所选编码输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">P2' 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-p2-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-p2-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-p2-enc" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>目标明文 P2'（长度不得超过 P1 恢复出的密钥流）</label>
+                        <textarea id="gcmr-p2" rows="2" placeholder="按所选编码输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">A2' 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-a2t-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-a2t-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="gcmr-a2t-enc" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>目标 AAD A2'（可选，留空表示伪造记录不带 AAD）</label>
+                        <textarea id="gcmr-a2t" rows="2" placeholder="按所选编码输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="gcmrForge()">② 构造 C2' 与伪造标签 T2'（Δ = GHASH1⊕GHASH2' 的逆）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>伪造输出（含 WebCrypto AES-GCM 独立验签）</label>
+                        <div class="result-area" id="gcmr-forge-out" style="font-family:Consolas,monospace;min-height:40px;word-break:break-all;">输入已知明文与目标明文后点击构造</div>
+                    </div>
+                    <div class="input-group">
+                        <label>实现自测（NIST SP 800-38D 附录 B 向量）</label>
+                        <div class="result-area" id="gcmr-selftest" style="color:#6c757d;">—</div>
+                    </div>
+                    <p class="tool-hint">💡 GCM 的认证掩码 S = E_K(J0) 对同 Key+Nonce 的所有记录相同：S1⊕S2 = 0、T1⊕T2 = GHASH1⊕GHASH2（密钥被屏蔽）。同一 Nonce 还意味着 CTR 密钥流重复——已知明文 P1 恢复 KS 后即可注入任意目标明文 P2'，并按 T2' = GHASH(A2',C2') ⊕ S 伪造出通过验签的标签。防御：严禁 Nonce 重用（随机 96 位需碰撞检测，或用计数器/XChaCha 类方案）。本页 GF(2^128) 乘法自实现（x^128+x^7+x^6+x^4+x^2+x+1），AES 单块加密走 WebCrypto，伪造结果经 WebCrypto AES-GCM 独立验签。</p>
+                </div>
+            </div>
+
+            <!-- ♻️ 密钥流复用分析 -->
+            <div id="page-keystream" class="page tabbed">
+                <div class="section">
+                    <h2>♻️ 密钥流复用分析</h2>
+                    <h3 style="margin:8px 0;">基础模式（两段密文 + 已知明文）</h3>
+                    <div class="pdf-param-row">
+                        <label class="param">C1 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-c1-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-c1-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-c1-enc" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>密文 C1（含已知明文的那一段）</label>
+                        <textarea id="sk-c1" rows="3" placeholder="按上方所选编码输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">P1 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-p1-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-p1-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-p1-enc" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>已知明文 P1（决定可恢复的密钥流长度）</label>
+                        <textarea id="sk-p1" rows="2" placeholder="按上方所选编码输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="skRecoverRun()">恢复密钥流前缀（KS = C1 ⊕ P1）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>恢复的密钥流</label>
+                        <div class="result-area" id="sk-ks-out" style="font-family:Consolas,monospace;min-height:30px;word-break:break-all;">输入 C1 与 P1 后点击恢复</div>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">C2 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-c2-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-c2-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-c2-enc" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>待解密密文 C2（复用同一密钥流的另一段）</label>
+                        <textarea id="sk-c2" rows="3" placeholder="按上方所选编码输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="skDecryptRun()">用恢复的密钥流解密 C2</button>
+                    </div>
+                    <div class="input-group">
+                        <label>解密输出（超出密钥流长度部分会明确提示不足）</label>
+                        <div class="result-area" id="sk-dec-out" style="font-family:Consolas,monospace;min-height:30px;word-break:break-all;">输入 C2 后点击解密</div>
+                    </div>
+                    <hr style="border:none;border-top:1px dashed #ccd;margin:14px 0;">
+                    <h3 style="margin:8px 0;">⚡ 篡改构造（C' = C ⊕ P ⊕ P'）</h3>
+                    <div class="pdf-param-row">
+                        <label class="param">原密文 C 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-c-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-c-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-c-enc" value="base64"><span>Base64</span></label>
+                        <label class="param" style="margin-left:16px;">明文 P 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-p-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-p-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-p-enc" value="base64"><span>Base64</span></label>
+                        <label class="param" style="margin-left:16px;">P' 编码</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-p2-enc" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-p2-enc" value="text"><span>文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="sk-t-p2-enc" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>原密文 C 与其对应明文 P、替换明文 P'（P' 不得超过 P 的长度）</label>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <input type="text" id="sk-t-c" placeholder="原密文 C" style="flex:1;min-width:180px;" spellcheck="false" autocomplete="off">
+                            <input type="text" id="sk-t-p" placeholder="原明文 P" style="flex:1;min-width:180px;" spellcheck="false" autocomplete="off">
+                            <input type="text" id="sk-t-p2" placeholder="替换明文 P'" style="flex:1;min-width:180px;" spellcheck="false" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="skTamperRun()">构造篡改密文 C'</button>
+                    </div>
+                    <div class="input-group">
+                        <label>篡改输出</label>
+                        <div class="result-area" id="sk-t-out" style="font-family:Consolas,monospace;min-height:30px;word-break:break-all;">输入三个字段后点击构造</div>
+                    </div>
+                    <hr style="border:none;border-top:1px dashed #ccd;margin:14px 0;">
+                    <h3 style="margin:8px 0;">🧮 高级模式（多密文对齐交叉验证）</h3>
+                    <div class="button-group">
+                        <button type="button" class="btn" onclick="skAdvAdd()">添加一组</button>
+                        <button type="button" class="btn" onclick="skAdvClear()">重置为两组</button>
+                        <button type="button" class="btn btn-primary" onclick="skAdvRun()">对齐恢复公共密钥流（冲突位提示）</button>
+                    </div>
+                    <div id="sk-adv-rows"></div>
+                    <div class="input-group">
+                        <label>多组分析输出</label>
+                        <div class="result-area" id="sk-adv-out" style="font-family:Consolas,monospace;min-height:30px;word-break:break-all;">添加至少两组（密文 + 明文假设）后点击分析</div>
+                    </div>
+                    <div class="input-group">
+                        <label>实现自测（构造数据闭环回归）</label>
+                        <div class="result-area" id="sk-selftest" style="color:#6c757d;">—</div>
+                    </div>
+                    <p class="tool-hint">💡 一次性密钥流（OTP/流密码）被复用时 C1⊕C2 = P1⊕P2，已知任一段明文即可解出另一段同位前缀，并可经 C' = C⊕P⊕P' 无密钥篡改。多密文模式下，不同明文假设在同一位置异或出的密钥流字节不一致即说明该组假设错误——支持逐字节假设迭代修正。防御：每次会话换随机 IV/Nonce（计数器不回绕、不重置）。本页为教学演示，node 侧已按随机密钥流实测锚点。</p>
+                </div>
+            </div>
+
+            <!-- 🧨 RSA 弱参数分析 -->
+            <div id="page-rsaweak" class="page tabbed">
+                <div class="section">
+                    <h2>🧨 RSA 弱参数分析</h2>
+                    <div class="input-group">
+                        <label>从 PEM 导入（X.509 证书 / RSA 公钥 SPKI / PKCS#1 公钥；解析出 n、e 追加为参数组）</label>
+                        <div class="result-container">
+                            <textarea id="rsw-pem" rows="4" placeholder="-----BEGIN CERTIFICATE----- 或 -----BEGIN PUBLIC KEY-----" spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="rswImportPem()">解析并添加</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>导入结果</label>
+                        <div class="result-area" id="rsw-pem-out" style="min-height:20px;">粘贴 PEM 后点击"解析并添加"</div>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="margin-right:20px;font-weight:bold;color:#333;">手工参数进制：</label>
+                        <label><input type="radio" name="rsw-base" value="hex" checked><span>十六进制</span></label>
+                        <label><input type="radio" name="rsw-base" value="dec"><span>十进制</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn" onclick="rswAddRow()">添加参数组</button>
+                        <button type="button" class="btn" onclick="rswClearRows()">清空重置（两组）</button>
+                    </div>
+                    <div id="rsw-rows"></div>
+                    <div class="encoding-selector" style="flex-wrap:wrap;">
+                        <label style="margin-right:16px;font-weight:bold;color:#333;">检查项：</label>
+                        <label><input type="checkbox" id="rsw-chk-1" checked><span>① 共享素因子</span></label>
+                        <label><input type="checkbox" id="rsw-chk-2" checked><span>② 共模攻击</span></label>
+                        <label><input type="checkbox" id="rsw-chk-3" checked><span>③ 低指数开根</span></label>
+                        <label><input type="checkbox" id="rsw-chk-4" checked><span>④ 广播攻击（Håstad）</span></label>
+                        <label><input type="checkbox" id="rsw-chk-5" checked><span>⑤ Wiener 小私钥指数</span></label>
+                        <label><input type="checkbox" id="rsw-chk-6" checked><span>⑥ Fermat 分解</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="rswRun()">开始分析</button>
+                    </div>
+                    <div class="input-group">
+                        <label>分析报告（结论 + 关键中间值）</label>
+                        <div class="result-area" id="rsw-out" style="font-family:Consolas,monospace;min-height:120px;max-height:600px;overflow-y:auto;word-break:break-all;">填写或导入参数组后点击"开始分析"</div>
+                    </div>
+                    <p class="tool-hint">💡 六项经典弱参数检查全部 BigInt 精确运算：①多组 n 两两 GCD≠1 即同时分解；②同 n 不同互素 e 用扩展欧几里得 a·e1+b·e2=1 合成明文；③e=3/5 且 m^e&lt;n 直接整数开根；④同 e ≥e 组广播密文 CRT 合并开 e 次根；⑤e/n 连分数收敛子恢复 d&lt;n^0.25/3 的小私钥指数（φ 由判别式开方 + p·q=n 硬校验）；⑥|p−q| 小时 Fermat 平方差迭代分解。证书/公钥解析为自含最小 DER 实现，全程本地计算。</p>
                 </div>
             </div>
 
@@ -4418,6 +5532,877 @@
                 </div>
             </div>
 
+<!-- 🌳 SLH-DSA 签名验签 -->
+            <div id="page-slhdsa" class="page tabbed">
+                <div class="section">
+                    <h2>🌳 SLH-DSA 签名验签</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">参数集（FIPS 205）：</label>
+                        <select id="slh-param" style="min-width:280px;">
+                            <option value="slh_dsa_sha2_128s">SLH-DSA-SHA2-128s（1 类 · 小签名 · 推荐）</option>
+                            <option value="slh_dsa_sha2_128f">SLH-DSA-SHA2-128f（1 类 · 快签名）</option>
+                            <option value="slh_dsa_sha2_192s">SLH-DSA-SHA2-192s（3 类 · 小签名）</option>
+                            <option value="slh_dsa_sha2_192f">SLH-DSA-SHA2-192f（3 类 · 快签名）</option>
+                            <option value="slh_dsa_sha2_256s">SLH-DSA-SHA2-256s（5 类 · 小签名）</option>
+                            <option value="slh_dsa_sha2_256f">SLH-DSA-SHA2-256f（5 类 · 快签名）</option>
+                            <option value="slh_dsa_shake_128s">SLH-DSA-SHAKE-128s（1 类 · 小签名）</option>
+                            <option value="slh_dsa_shake_128f">SLH-DSA-SHAKE-128f（1 类 · 快签名）</option>
+                            <option value="slh_dsa_shake_192s">SLH-DSA-SHAKE-192s（3 类 · 小签名）</option>
+                            <option value="slh_dsa_shake_192f">SLH-DSA-SHAKE-192f（3 类 · 快签名）</option>
+                            <option value="slh_dsa_shake_256s">SLH-DSA-SHAKE-256s（5 类 · 小签名）</option>
+                            <option value="slh_dsa_shake_256f">SLH-DSA-SHAKE-256f（5 类 · 快签名）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">种子 skSeed‖skPrf‖pkSeed（Hex，可空随机）</label><input type="text" id="slh-seed" placeholder="48/72/96 字节 = 96/144/192 hex" autocomplete="off" style="width:320px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="slhKeygen()">生成密钥对</button>
+                        <button type="button" class="btn" onclick="slhDerivePk()">由私钥推导公钥</button>
+                        <button type="button" class="btn" onclick="slhSelfTest()">往返自测</button>
+                    </div>
+                    <div class="input-group">
+                        <label>验签公钥 pk（Hex）</label>
+                        <textarea id="slh-pk" rows="3" placeholder="32/48/64 字节（SHA2-128s 为 32 字节 = 64 hex）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>签名私钥 sk（Hex）</label>
+                        <textarea id="slh-sk" rows="3" placeholder="64/96/128 字节（SHA2-128s 为 64 字节 = 128 hex）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">输入格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="slh-msgfmt" value="hex" checked><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="slh-msgfmt" value="text"><span>UTF8 文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="slh-msgfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>消息</label>
+                        <textarea id="slh-msg" rows="3" placeholder="按所选格式输入（签名与验签须使用同一格式与内容）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label><input type="checkbox" id="slh-det"><span>确定性签名（不引入随机数 R，同一消息+同一密钥签名可复现）</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="slhSign()">签名</button>
+                        <button type="button" class="btn btn-primary" onclick="slhVerify()">验签</button>
+                    </div>
+                    <div class="input-group">
+                        <label>签名（Hex）</label>
+                        <div class="result-container">
+                            <textarea id="slh-sig" rows="4" placeholder="7856~49856 字节（SHA2-128s 为 7856 字节）" spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('slh-sig')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="slh-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 SLH-DSA（FIPS 205，原 SPHINCS+）：NIST 2024 标准化的无状态基于哈希抗量子签名，安全性仅依赖底层哈希函数，不依赖任何数论难题，是抗量子方案中最保守的选择；s=小签名慢、f=快签名大，SHA2/SHAKE 两族密钥尺寸相同但签名互不通用。默认随机化签名（每次签名引入随机数 R）；勾选确定性后签名可逐字节复现便于对拍。实现为 @noble/post-quantum 0.8.1（MIT）纯 JS，已通过 NIST ACVP FIPS 205 官方向量对拍（sigVer 336 例正负全对 + keyGen 120 例逐字节一致，覆盖全部 12 参数集）。</p>
+                </div>
+            </div>
+
+
+
+<!-- 🦅 Falcon 签名验签：@noble/post-quantum 0.8.1 Falcon round3，官方 KAT 200/200 对拍通过 -->
+            <div id="page-aigisenc" class="page tabbed">
+                <div class="section">
+                    <h2>📮 Aigis-Enc 密钥封装（PQMagic · 国密 KDF）</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">参数集：</label>
+                        <select id="agenc-param" style="min-width:280px;">
+                            <option value="Aigis-enc1">Aigis-enc1（n=256 k=2 · 解封装存在库内缺陷，见 hint）</option>
+                            <option value="Aigis-enc2" selected>Aigis-enc2（推荐）</option>
+                            <option value="Aigis-enc3">Aigis-enc3</option>
+                            <option value="Aigis-enc4">Aigis-enc4</option>
+                        </select>
+                    </div>
+                    <div class="encoding-selector" style="margin-top:6px;">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">KDF 版本：</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="agenc-kdf" value="sm3" checked><span>SM3-KDF（国密合规）</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="agenc-kdf" value="fips202"><span>FIPS202 / SHAKE-KDF</span></label>
+                    </div>
+                    <div class="tool-hint">💡 Aigis-Enc 为 PKC 2020 发表的格密码 KEM（PQMagic 库实现，Apache-2.0）。解封装 API 参数顺序为 (ss, ct, sk)（PQMagic 口径）；签名输出为 packed 口径（含填充区，siglen 为缓冲长度）。所有参数集均通过 PQMagic 官方 KAT 逐字节对拍。</div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="agencKeygen()">生成密钥对</button>
+                        <button type="button" class="btn btn-primary" onclick="agencEncapsulate()">封装（用公钥）</button>
+                        <button type="button" class="btn btn-primary" onclick="agencDecapsulate()">解封装（用私钥）</button>
+                        <button type="button" class="btn" onclick="agencSelfTest()">往返自测</button>
+                        <button type="button" class="btn" onclick="agencClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>封装方公钥 pk（Hex）</label>
+                        <textarea id="agenc-pk" rows="3" placeholder="生成或粘贴对方公钥（enc1=672B / enc2=896B / enc3=992B / enc4=1440B）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>解封装方私钥 sk（Hex）</label>
+                        <textarea id="agenc-sk" rows="3" placeholder="生成或粘贴自己的私钥（enc1=1568B / enc2=2208B / enc3=2304B / enc4=3168B，含 packed 布局）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>密文 ct（封装输出 → 解封装输入）</label>
+                        <textarea id="agenc-ct" rows="3" placeholder="封装输出的密文（enc1=736B / enc2=992B / enc3=1056B / enc4=1568B）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>共享密钥 ss（封装输出，32 字节）</label>
+                        <textarea id="agenc-ss" rows="2" placeholder="封装方得到的共享密钥" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>解封装恢复的 ss（与封装方比对）</label>
+                        <textarea id="agenc-ss2" rows="2" placeholder="解封装输出的共享密钥" spellcheck="false"></textarea>
+                    </div>
+                    <div class="result-area" id="agenc-out">选择参数集后点击「生成密钥对」开始。</div>
+                </div>
+            </div>
+
+            <div id="page-aigissig" class="page tabbed">
+                <div class="section">
+                    <h2>🖊️ Aigis-Sig 签名验签（PQMagic · 国密 KDF）</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">参数集：</label>
+                        <select id="agsig-param" style="min-width:280px;">
+                            <option value="Aigis-sig1">Aigis-sig1（NIST 1 类）</option>
+                            <option value="Aigis-sig2" selected>Aigis-sig2（NIST 3 类 · 推荐）</option>
+                            <option value="Aigis-sig3">Aigis-sig3（NIST 5 类）</option>
+                        </select>
+                    </div>
+                    <div class="encoding-selector" style="margin-top:6px;">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">KDF 版本：</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="agsig-kdf" value="sm3" checked><span>SM3-KDF（国密合规）</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="agsig-kdf" value="fips202"><span>FIPS202 / SHAKE-KDF</span></label>
+                    </div>
+                    <div class="tool-hint">💡 Aigis-Sig 为 PKC 2020 发表的格密码签名（PQMagic 库实现，Apache-2.0）。签名输出为 PQMagic packed 口径的定长填充缓冲（siglen 为缓冲长度，有效签名含于其中）；context 为可选上下文字节（hex），签名与验签须一致。</div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="agsigKeygen()">生成密钥对</button>
+                        <button type="button" class="btn btn-primary" onclick="agsigSign()">签名</button>
+                        <button type="button" class="btn btn-primary" onclick="agsigVerify()">验签</button>
+                        <button type="button" class="btn" onclick="agsigSelfTest()">往返自测</button>
+                        <button type="button" class="btn" onclick="agsigClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>验签公钥 pk（Hex）</label>
+                        <textarea id="agsig-pk" rows="3" placeholder="生成或粘贴对方公钥（sig1=1056B / sig2=1312B / sig3=1568B）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>签名私钥 sk（Hex）</label>
+                        <textarea id="agsig-sk" rows="3" placeholder="生成或粘贴私钥（packed 口径）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">消息格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="agsig-msgfmt" value="utf8" checked><span>UTF8 文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="agsig-msgfmt" value="hex"><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="agsig-msgfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>消息</label>
+                        <textarea id="agsig-msg" rows="3" placeholder="按所选格式输入（签名与验签须使用同一格式与内容）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">context（Hex，可空）</label><input type="text" id="agsig-ctx" placeholder="可选上下文字节" autocomplete="off" style="width:320px;">
+                    </div>
+                    <div class="input-group">
+                        <label>签名 sig（Hex，定长填充缓冲）</label>
+                        <textarea id="agsig-sig" rows="4" placeholder="签名输出（含 packed 填充区，验签须按完整长度输入）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="result-area" id="agsig-out">选择参数集后点击「生成密钥对」开始。</div>
+                </div>
+            </div>
+
+            <div id="page-falcon" class="page tabbed">
+                <div class="section">
+                    <h2>🦅 Falcon 签名验签</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">参数集：</label>
+                        <select id="falcon-param" style="min-width:280px;">
+                            <option value="falcon512">Falcon-512（1 类 · 推荐）</option>
+                            <option value="falcon512padded">Falcon-512 padded（1 类 · 定长签名）</option>
+                            <option value="falcon1024">Falcon-1024（5 类）</option>
+                            <option value="falcon1024padded">Falcon-1024 padded（5 类 · 定长签名）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">密钥种子（Hex，48 字节，可空随机；同一种子可复现同一密钥对）</label><input type="text" id="falcon-seed" placeholder="48 字节 = 96 hex" autocomplete="off" style="width:320px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="falconKeygen()">生成密钥对</button>
+                        <button type="button" class="btn" onclick="falconSelfTest()">往返自测</button>
+                    </div>
+                    <div class="input-group">
+                        <label>验签公钥 pk（Hex）</label>
+                        <textarea id="falcon-pk" rows="3" placeholder="Falcon-512 为 897 字节 = 1794 hex；Falcon-1024 为 1793 字节 = 3586 hex" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>签名私钥 sk（Hex）</label>
+                        <textarea id="falcon-sk" rows="3" placeholder="Falcon-512 为 1281 字节 = 2562 hex；Falcon-1024 为 2305 字节 = 4610 hex" spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">输入格式</label>
+                        <label class="encoding-selector-inline"><input type="radio" name="falcon-msgfmt" value="utf8" checked><span>UTF8 文本</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="falcon-msgfmt" value="hex"><span>Hex</span></label>
+                        <label class="encoding-selector-inline"><input type="radio" name="falcon-msgfmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>消息</label>
+                        <textarea id="falcon-msg" rows="3" placeholder="按所选格式输入（签名与验签须使用同一格式与内容）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="falconSign()">签名</button>
+                        <button type="button" class="btn btn-primary" onclick="falconVerify()">验签</button>
+                    </div>
+                    <div class="input-group">
+                        <label>签名（Hex）</label>
+                        <div class="result-container">
+                            <textarea id="falcon-sig" rows="4" placeholder="非 padded 约 666/1280 字节上下浮动；padded 定长 666/1280 字节" spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('falcon-sig')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="falcon-out" style="min-height:20px;">操作结果</div>
+                    <p class="tool-hint">💡 Falcon（FIPS 206 草案 FN-DSA，NIST 第 3 轮入选签名算法）：基于 NTRU 格与 FFT 采样的紧凑抗量子签名，公钥仅 897/1793 字节、签名约 666/1280 字节，是密钥+签名总尺寸最小的抗量子方案之一；签名经高斯采样压缩后长度浮动，padded 变体补零到定长（666/1280 字节）便于传输与封装。Falcon 签名含随机盐，同一消息两次签名逐字节不同属正常现象；密钥生成支持 48 字节种子，同一种子可复现同一密钥对。实现为 @noble/post-quantum 0.8.1（MIT）纯 JS，已通过 Falcon round3 官方 KAT 对拍（falcon512/1024 各 100 例：密钥/签名/开签逐字节一致，200/200 全通过）。</p>
+                </div>
+            </div>
+
+<!-- 🧪 SM2 加密-K 分析：随机数 k 泄漏/枚举时的明文恢复 -->
+            <div id="page-sm2k" class="page tabbed">
+                <!-- Tab1：模式 A · 已知 k 解密 -->
+                <div class="section">
+                    <h2>🕵️ 模式 A · 已知 k 解密</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">密文编码：</label>
+                        <label><input type="radio" name="sk2-ct-fmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="sk2-ct-fmt" value="base64"><span>Base64</span></label>
+                        <label style="font-weight:bold;color:#333;margin:0 8px 0 20px;">密文排布：</label>
+                        <label><input type="radio" name="sk2-ct-layout" value="c1c3c2" checked><span>C1C3C2（新国标）</span></label>
+                        <label><input type="radio" name="sk2-ct-layout" value="c1c2c3"><span>C1C2C3（旧标准）</span></label>
+                        <label style="font-weight:bold;color:#333;margin:0 8px 0 20px;">输入内容：</label>
+                        <label><input type="radio" name="sk2-ct-content" value="full" checked><span>完整密文</span></label>
+                        <label><input type="radio" name="sk2-ct-content" value="c1"><span>仅 C1</span></label>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">明文输出格式：</label>
+                        <label><input type="radio" name="sk2-out-fmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="sk2-out-fmt" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="sk2-out-fmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>SM2 密文（裸 C1C3C2 / C1C2C3 Hex，不含 04 前缀；选「仅 C1」时填 128 位 x‖y）</label>
+                        <textarea id="sk2-ct" rows="4" placeholder="完整密文或 C1（按上方编码与排布显式选择）" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>加密公钥（04 开头 130 位 Hex；完整密文模式必填，仅 C1 模式可留空）</label>
+                        <textarea id="sk2-pub" rows="2" placeholder="04..." spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">随机数 k（Hex）</label>
+                        <input type="text" id="sk2-k" placeholder="如 59275E...（64 位 Hex，须在 [1, n-1]）" autocomplete="off" style="width:520px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sk2DecryptRun()">解密（复推密钥流恢复明文）</button>
+                        <button type="button" class="btn" onclick="sk2FillDemo()">填入演示数据</button>
+                        <button type="button" class="btn btn-secondary" onclick="sk2Clear()">清空</button>
+                        <button type="button" class="btn" onclick="sk2SelfTest()">实现自测（与 sm-crypto 对拍）</button>
+                    </div>
+                    <div class="input-group">
+                        <label>实现自测（注入 k 加密 → 本页算法解回 + sm-crypto doDecrypt 独立对拍，双排布 × 3 轮）</label>
+                        <div class="result-area" id="sk2-selftest" style="color:#6c757d;">—</div>
+                    </div>
+                    <div class="input-group">
+                        <label>分析结果</label>
+                        <div class="result-area" id="sk2-out" style="min-height:40px;">输入密文与 k 后点击「解密」</div>
+                    </div>
+                    <p class="tool-hint">💡 原理：SM2 加密中 C2 = M ⊕ KDF(x2‖y2, klen)，(x2,y2) 为 [k]·Pub 的仿射坐标、klen 为 C2 长度；随机数 k 一旦泄漏（弱随机、复用、侧信道），攻击者用公钥即可复推异或密钥流恢复明文，并以 C3 = SM3(x2‖M‖y2) 校验命中。「仅 C1」模式不需要公钥，只校验 C1 ≡ [k]·G（证明密文确由该 k 生成）。KDF/C3/排布与 sm-crypto 0.3.2 字节级一致，已在「实现自测」中双向对拍。</p>
+                </div>
+
+                <!-- Tab2：模式 B · k 枚举 -->
+                <div class="section">
+                    <h2>🔎 模式 B · k 枚举</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">密文编码：</label>
+                        <label><input type="radio" name="sk2e-ct-fmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="sk2e-ct-fmt" value="base64"><span>Base64</span></label>
+                        <label style="font-weight:bold;color:#333;margin:0 8px 0 20px;">密文排布：</label>
+                        <label><input type="radio" name="sk2e-ct-layout" value="c1c3c2" checked><span>C1C3C2（新国标）</span></label>
+                        <label><input type="radio" name="sk2e-ct-layout" value="c1c2c3"><span>C1C2C3（旧标准）</span></label>
+                        <label style="font-weight:bold;color:#333;margin:0 8px 0 20px;">明文输出格式：</label>
+                        <label><input type="radio" name="sk2e-out-fmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="sk2e-out-fmt" value="text"><span>文本</span></label>
+                        <label><input type="radio" name="sk2e-out-fmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>SM2 完整密文（裸 C1C3C2 / C1C2C3 Hex，不含 04 前缀）</label>
+                        <textarea id="sk2e-ct" rows="4" placeholder="枚举恢复明文需要完整密文" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>加密公钥（04 开头 130 位 Hex）</label>
+                        <textarea id="sk2e-pub" rows="2" placeholder="04..." spellcheck="false"></textarea>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">起始 k（Hex）</label>
+                        <input type="text" id="sk2e-start" placeholder="如 0A000" autocomplete="off" style="width:220px;">
+                        <label class="param">结束 k（Hex，含此值）</label>
+                        <input type="text" id="sk2e-end" placeholder="如 0A100" autocomplete="off" style="width:220px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sk2EnumRun()">枚举 k（逐候选试解）</button>
+                        <button type="button" class="btn" onclick="sk2EnumFill()">填入枚举演示数据</button>
+                        <button type="button" class="btn btn-secondary" onclick="sk2EnumClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>枚举结果</label>
+                        <div class="result-area" id="sk2e-out" style="min-height:40px;">输入完整密文、公钥与 k 范围后点击「枚举 k」</div>
+                    </div>
+                    <p class="tool-hint">💡 在起止范围内逐候选尝试：对每个 k 计算 [k]·Pub → KDF 异或试解明文，C3 = SM3(x2‖M‖y2) 与密文 C3 一致即命中。候选点按 [k+1]·Pub = [k]·Pub + Pub 增量推进，不做逐个标量乘；候选总数限 ≤ 4096 个（超出会提示缩小范围，防止页面卡死）。弱随机数若在小范围内取值（如计数器、时间戳），可被穷举恢复。</p>
+                </div>
+
+                <!-- Tab3：注入指定 k 的加密演示 -->
+                <div class="section">
+                    <h2>🧪 已知 k 加密演示（注入随机数）</h2>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sk2DemoKeyGen()">生成密钥对</button>
+                        <button type="button" class="btn" onclick="sk2DemoFill()">填入示例（随机密钥对 + 随机 k）</button>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">私钥（Hex，仅供交叉验证）</label>
+                        <input type="text" id="sk2d-priv" placeholder="生成密钥对后自动填入" autocomplete="off" style="width:430px;">
+                    </div>
+                    <div class="input-group">
+                        <label>加密公钥（04 开头 130 位 Hex）</label>
+                        <textarea id="sk2d-pub" rows="2" placeholder="生成密钥对后自动填入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">明文格式：</label>
+                        <label><input type="radio" name="sk2d-fmt" value="hex"><span>Hex</span></label>
+                        <label><input type="radio" name="sk2d-fmt" value="text" checked><span>文本</span></label>
+                        <label><input type="radio" name="sk2d-fmt" value="base64"><span>Base64</span></label>
+                        <label style="font-weight:bold;color:#333;margin:0 8px 0 20px;">密文排布：</label>
+                        <label><input type="radio" name="sk2d-layout" value="c1c3c2" checked><span>C1C3C2（新国标）</span></label>
+                        <label><input type="radio" name="sk2d-layout" value="c1c2c3"><span>C1C2C3（旧标准）</span></label>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">随机数 k（Hex）</label>
+                        <input type="text" id="sk2d-k" placeholder="64 位 Hex，须在 [1, n-1]" autocomplete="off" style="width:430px;">
+                    </div>
+                    <div class="input-group">
+                        <label>明文</label>
+                        <textarea id="sk2d-msg" rows="2" placeholder="按所选格式输入" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sk2DemoRun()">注入 k 加密</button>
+                        <button type="button" class="btn btn-secondary" onclick="sk2DemoClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>密文（Hex，不含 04 前缀）</label>
+                        <div class="result-container">
+                            <textarea id="sk2d-ct" rows="3" placeholder="注入 k 加密输出" spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="appCopyById('sk2d-ct')">复制</button>
+                        </div>
+                    </div>
+                    <div class="result-area" id="sk2d-out" style="min-height:20px;">输入后点击「注入 k 加密」</div>
+                    <p class="tool-hint">💡 本页自实现 SM2 加密流程并允许指定 k（C1 = [k]·G，C2 = M ⊕ KDF([k]·Pub)，C3 = SM3(x2‖M‖y2)），用于构造含已知随机数的密文：生成后可到「模式 A」用相同 k 解回，或到「SM2 算法」页用私钥独立解密交叉验证。真实场景应使用密码安全随机源生成 k 且严禁复用。</p>
+                </div>
+            </div>
+
+<!-- ⚔️ SM2 签名攻击演示：随机数缺陷的代数恢复 -->
+            <div id="page-signattack" class="page tabbed">
+                <!-- 攻击①：k 复用 -->
+                <div class="section">
+                    <h2>⚔️ 攻击① · k 复用恢复私钥</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">椭圆曲线：</label>
+                        <select id="sga1-curve">
+                            <option value="sm2" selected>SM2（sm2p256v1）</option>
+                            <option value="secp256k1">secp256k1</option>
+                            <option value="p256">P-256（secp256r1）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">签名1 r1（Hex）</label><input type="text" id="sga1-r1" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s1</label><input type="text" id="sga1-s1" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">签名2 r2（Hex）</label><input type="text" id="sga1-r2" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s2</label><input type="text" id="sga1-s2" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sgaRun1()">攻击推导</button>
+                        <button type="button" class="btn" onclick="sgaGen1()">生成示例数据（同 k 双签）</button>
+                        <button type="button" class="btn btn-secondary" onclick="sgaClear1()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>推导结果</label>
+                        <div class="result-area" id="sga1-out" style="min-height:40px;">输入两条共用 k 的签名，或点击「生成示例数据」一键演示</div>
+                    </div>
+                    <p class="tool-hint">💡 推导：SM2 签名满足 k = s + d·(r+s) mod n。两条签名共用同一 k 时 s1 + d(r1+s1) = s2 + d(r2+s2)，移项得 d·[(r1+s1)−(r2+s2)] = s2−s1，故 d = (s2−s1)·[(r1+s1)−(r2+s2)]⁻¹ mod n。不同消息时 r1≠r2（r = e+x1，e 随消息变化）；同消息同 k 时两条签名完全相同（方程退化），可直接检出复用但解不出 d。防御：每次签名用密码安全随机源取新 k。</p>
+                </div>
+
+                <!-- 攻击②：k 线性关系 -->
+                <div class="section">
+                    <h2>⚔️ 攻击② · k 线性关系恢复私钥</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">椭圆曲线：</label>
+                        <select id="sga2-curve">
+                            <option value="sm2" selected>SM2（sm2p256v1）</option>
+                            <option value="secp256k1">secp256k1</option>
+                            <option value="p256">P-256（secp256r1）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">签名1 r1（Hex）</label><input type="text" id="sga2-r1" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s1</label><input type="text" id="sga2-s1" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">签名2 r2（Hex）</label><input type="text" id="sga2-r2" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s2</label><input type="text" id="sga2-s2" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">系数 a（Hex，k2 = a·k1 + b）</label><input type="text" id="sga2-a" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">系数 b（Hex）</label><input type="text" id="sga2-b" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sgaRun2()">攻击推导</button>
+                        <button type="button" class="btn" onclick="sgaGen2()">生成示例数据</button>
+                        <button type="button" class="btn btn-secondary" onclick="sgaClear2()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>推导结果</label>
+                        <div class="result-area" id="sga2-out" style="min-height:40px;">输入两组签名与系数 a、b，或点击「生成示例数据」</div>
+                    </div>
+                    <p class="tool-hint">💡 推导：k_i = s_i + d(r_i+s_i)，代入 k2 = a·k1 + b 得 s2 + d(r2+s2) = a·s1 + a·d(r1+s1) + b，移项得 d·[(r2+s2) − a(r1+s1)] = a·s1 + b − s2，故 d = (a·s1 + b − s2)·[(r2+s2) − a·(r1+s1)]⁻¹ mod n。典型触发：伪随机数生成器被写成 k_{i+1} = f(k_i) 的线性形式、或用确定性计数器派生 k。防御：k 必须来自密码安全随机源，不做任何可预测变换。</p>
+                </div>
+
+                <!-- 攻击③：已知 k 单签名解私钥 -->
+                <div class="section">
+                    <h2>⚔️ 攻击③ · 已知 k 恢复私钥</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">椭圆曲线：</label>
+                        <select id="sga3-curve">
+                            <option value="sm2" selected>SM2（sm2p256v1）</option>
+                            <option value="secp256k1">secp256k1</option>
+                            <option value="p256">P-256（secp256r1）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">r（Hex）</label><input type="text" id="sga3-r" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s（Hex）</label><input type="text" id="sga3-s" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">k（Hex）</label><input type="text" id="sga3-k" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sgaRun3()">攻击推导</button>
+                        <button type="button" class="btn" onclick="sgaGen3()">生成示例数据</button>
+                        <button type="button" class="btn btn-secondary" onclick="sgaClear3()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>推导结果</label>
+                        <div class="result-area" id="sga3-out" style="min-height:40px;">输入 r、s、k，或点击「生成示例数据」</div>
+                    </div>
+                    <p class="tool-hint">💡 推导：由 s·(1+d) = k − r·d 展开得 s + s·d = k − r·d，移项 d·(r+s) = k − s，故 d = (k − s)·(r+s)⁻¹ mod n。单条签名 + 单次随机数泄漏即足以完全复原私钥（侧信道、日志打印、内存残留都可能泄漏 k）。防御：k 泄漏面与私钥等同对待，严禁记录、复用或弱随机生成。</p>
+                </div>
+
+                <!-- 攻击④：已知 r,s,d 反推 k -->
+                <div class="section">
+                    <h2>⚔️ 攻击④ · 已知 r,s,d 反推 k</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">椭圆曲线：</label>
+                        <select id="sga4-curve">
+                            <option value="sm2" selected>SM2（sm2p256v1）</option>
+                            <option value="secp256k1">secp256k1</option>
+                            <option value="p256">P-256（secp256r1）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">r（Hex）</label><input type="text" id="sga4-r" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s（Hex）</label><input type="text" id="sga4-s" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">d（Hex）</label><input type="text" id="sga4-d" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sgaRun4()">反推 k</button>
+                        <button type="button" class="btn" onclick="sgaGen4()">生成示例数据</button>
+                        <button type="button" class="btn btn-secondary" onclick="sgaClear4()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>推导结果</label>
+                        <div class="result-area" id="sga4-out" style="min-height:40px;">输入 r、s、d，或点击「生成示例数据」</div>
+                    </div>
+                    <p class="tool-hint">💡 推导：签名方程 s = (k − r·d)·(1+d)⁻¹ 对 k 是线性的，直接移项得 k = s + d·(r+s) mod n。用途：审计与取证——拿到私钥后可还原历史签名所用随机数，进而检验其是否来自弱随机源（与攻击①②联动分析）；也可用于验签器的确定性复算。该式同时是攻击①②③结果一致性自检的基础。</p>
+                </div>
+
+                <!-- 攻击⑤：已知 r,s,d 反推 e -->
+                <div class="section">
+                    <h2>⚔️ 攻击⑤ · 已知 r,s,d 反推 e（摘要关联）</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">椭圆曲线：</label>
+                        <select id="sga5-curve">
+                            <option value="sm2" selected>SM2（sm2p256v1）</option>
+                            <option value="secp256k1">secp256k1</option>
+                            <option value="p256">P-256（secp256r1）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">r（Hex）</label><input type="text" id="sga5-r" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s（Hex）</label><input type="text" id="sga5-s" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">d（Hex）</label><input type="text" id="sga5-d" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">公钥（可选，SM2 复核用）</label><input type="text" id="sga5-pub" placeholder="04 开头 130 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">用户 ID</label><input type="text" id="sga5-userid" placeholder="默认 1234567812345678" autocomplete="off" style="width:170px;">
+                    </div>
+                    <div class="input-group">
+                        <label>消息原文（可选，SM2 曲线下做 SM3(ZA‖M) 摘要复核与国标验签）</label>
+                        <input type="text" id="sga5-msg" placeholder="与签名时的消息原文一致（UTF-8 文本）" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sgaRun5()">反推 e</button>
+                        <button type="button" class="btn" onclick="sgaGen5()">生成示例数据</button>
+                        <button type="button" class="btn btn-secondary" onclick="sgaClear5()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>推导结果</label>
+                        <div class="result-area" id="sga5-out" style="min-height:40px;">输入 r、s、d，或点击「生成示例数据」（SM2 曲线附公钥与消息）</div>
+                    </div>
+                    <p class="tool-hint">💡 推导：先由攻击④得 k = s + d·(r+s)，再计算 x1 = x([k]·G)，由 r = (e + x1) mod n 反解 e = (r − x1) mod n。e 即被签消息摘要 SM3(ZA‖M) 的整数值——知道私钥与一条签名即可反查「签的是什么指纹」，为取证与合规审计提供消息级关联。SM2 曲线下可叠加 ZA 摘要复核与国标验签双重确认（secp256k1/P-256 无国标 ZA 预处理，仅做代数反推）。</p>
+                </div>
+
+                <!-- 攻击⑥：协同两半私钥 -->
+                <div class="section">
+                    <h2>⚔️ 攻击⑥ · 协同两半私钥（d = d1+d2）</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:8px;">椭圆曲线：</label>
+                        <select id="sga6-curve">
+                            <option value="sm2" selected>SM2（sm2p256v1）</option>
+                            <option value="secp256k1">secp256k1</option>
+                            <option value="p256">P-256（secp256r1）</option>
+                        </select>
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">r（Hex）</label><input type="text" id="sga6-r" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">s（Hex）</label><input type="text" id="sga6-s" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="pdf-param-row">
+                        <label class="param">泄漏的 k（Hex）</label><input type="text" id="sga6-k" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                        <label class="param">一方份额 d1（Hex）</label><input type="text" id="sga6-d1" placeholder="64 位 Hex" autocomplete="off" style="width:270px;">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sgaRun6()">攻击推导</button>
+                        <button type="button" class="btn" onclick="sgaGen6()">生成示例数据</button>
+                        <button type="button" class="btn btn-secondary" onclick="sgaClear6()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>推导结果</label>
+                        <div class="result-area" id="sga6-out" style="min-height:40px;">输入 r、s、k、d1，或点击「生成示例数据」</div>
+                    </div>
+                    <p class="tool-hint">💡 推导：密钥分割形态（本工具「SM2 算法」页协同签名同款）d = d1 + d2 mod n。签名方程 k = s + d(r+s) 在仅知 (r,s,d1) 时含 k、d2 两个未知数（欠定，单凭一半私钥推不出另一半）；一旦随机数 k 也泄漏，先按攻击③复原完整 d = (k−s)·(r+s)⁻¹，再 d2 = (d − d1) mod n。教学要点：密钥分割并不能降低随机数管理的重要性——这正是协同签名协议要求双方各自贡献并承诺随机数、避免单方掌握完整 k 的原因。</p>
+                </div>
+            </div>
+
+            <!-- 证书替换攻击演示：单证书换钥/重签 + 两级证书链（密评/教学演示，仅用于评估验证链实现缺陷） -->
+            <div id="page-certreplace" class="page tabbed">
+                <!-- Tab1：单证书 · 替换公钥（签名原样保留） -->
+                <div class="section">
+                    <h2>🪄 单证书 · 替换公钥</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">证书格式：</label>
+                        <label><input type="radio" name="certre-certfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-certfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>原证书</label>
+                        <textarea id="certre-cert-in" rows="6" placeholder="-----BEGIN CERTIFICATE----- … 或 Hex" spellcheck="false"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">新公钥格式：</label>
+                        <label><input type="radio" name="certre-pubfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-pubfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>新公钥（SPKI PEM/DER，或 SM2 非压缩点 04‖x‖y / 裸坐标 Hex）</label>
+                        <textarea id="certre-newpub" rows="3" placeholder="-----BEGIN PUBLIC KEY----- … 或 04 开头 130 位 Hex" spellcheck="false"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">签名者公钥格式（可选）：</label>
+                        <label><input type="radio" name="certre-signerfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-signerfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>签名者公钥（可选：自签证书留空时自动用证书自身公钥做基线验签）</label>
+                        <textarea id="certre-signerpub" rows="2" placeholder="留空 = 自签证书用证书自身公钥" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="certreReplaceRun()">替换公钥并对比</button>
+                        <button type="button" class="btn btn-secondary" onclick="certreClear('r')">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>分析结果（TBS 差异 / 签名校验对照）</label>
+                        <div class="result-area" id="certre-r-out" style="min-height:60px;">输入证书与新公钥后点击「替换公钥并对比」</div>
+                    </div>
+                    <div class="input-group">
+                        <label>替换公钥后的证书（PEM，签名值原样保留 → 用原签名者公钥校验必然失败）</label>
+                        <div class="result-container">
+                            <textarea id="certre-r-pem" rows="6" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="gmCopyInput('certre-r-pem')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 ⚠️ 安全提示：本功能仅用于密评/教学，演示证书验证链实现缺陷（是否校验签名、是否校验 SKI/AKI），不得用于任何真实环境。攻击面：仅重建 tbsCertificate 的 subjectPublicKeyInfo、签名算法与签名值原样保留 → 证书结构合法、算法可识别，但用原签名者公钥验签必然失败；不校验签名的实现（只做格式/链路解析）会放行该证书。新公钥支持 SPKI（PEM/Hex）/ PKCS#1 RSAPublicKey / SM2 非压缩点（65 字节 04‖x‖y 或 64 字节裸坐标）。本地计算。</p>
+                </div>
+
+                <!-- Tab2：单证书 · 重新签名（攻击者自选私钥） -->
+                <div class="section">
+                    <h2>✍️ 单证书 · 重新签名</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">证书格式：</label>
+                        <label><input type="radio" name="certre-s-certfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-s-certfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>原证书</label>
+                        <textarea id="certre-s-cert-in" rows="6" placeholder="-----BEGIN CERTIFICATE----- … 或 Hex" spellcheck="false"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">攻击者私钥格式：</label>
+                        <label><input type="radio" name="certre-s-privfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-s-privfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>攻击者私钥（SM2 标量 Hex / SEC1 / PKCS#8，或 RSA PKCS#1 / PKCS#8）</label>
+                        <textarea id="certre-s-priv" rows="3" placeholder="SM2：64 位 Hex 标量；RSA：-----BEGIN RSA PRIVATE KEY----- …" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn" onclick="certreGenKey('s')">生成 SM2 攻击密钥对（填入私钥）</button>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">新公钥格式（可留空 = 用攻击者公钥）：</label>
+                        <label><input type="radio" name="certre-s-pubfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-s-pubfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>新公钥（留空 = 直接使用攻击者公钥替换 SPKI）</label>
+                        <textarea id="certre-s-newpub" rows="2" placeholder="留空 = 用攻击者公钥" spellcheck="false"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">SKI 处理：</label>
+                        <label><input type="radio" name="certre-s-ski" value="auto" checked><span>自动更新（SHA-1 新公钥）</span></label>
+                        <label><input type="radio" name="certre-s-ski" value="keep"><span>保留原值</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="certreResignRun()">替换密钥并重新签名</button>
+                        <button type="button" class="btn btn-secondary" onclick="certreClear('s')">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>分析结果（结构解析锚点 / 校验矩阵 / TBS 差异）</label>
+                        <div class="result-area" id="certre-s-out" style="min-height:60px;">输入证书与攻击者私钥后点击「替换密钥并重新签名」</div>
+                    </div>
+                    <div class="input-group">
+                        <label>重签后的证书（PEM，结构合法，攻击者公钥验签通过）</label>
+                        <div class="result-container">
+                            <textarea id="certre-s-pem" rows="6" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="gmCopyInput('certre-s-pem')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 ⚠️ 安全提示：仅用于密评/教学演示，不得用于真实环境。流程：替换 SPKI → 按攻击者密钥类型更新签名算法（SM2 → sm3WithSM2 1.2.156.10197.1.501；RSA → sha256WithRSAEncryption 1.2.840.113549.1.1.11）→ 用攻击者私钥对修改后 TBS 重签 → 产出结构合法的新证书（本页 cert.js 可完整解析、攻击者公钥验签通过、原签名者公钥验签失败）。SKI 按 RFC 5280 方法一（SHA-1 公钥 BIT STRING 值）自动更新或保留原值，用于对比实现是否校验 SKI/公钥一致性。SM2 签名约定 GM/T 0009：SM3(ZA‖TBS)，ZA userId=1234567812345678，签名值 DER SEQUENCE{r,s}。</p>
+                </div>
+
+                <!-- Tab3：证书链 · 替换密钥并签名（根+叶子两级） -->
+                <div class="section">
+                    <h2>🔗 证书链 · 替换密钥并签名</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">证书格式：</label>
+                        <label><input type="radio" name="certre-c-certfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-c-certfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>根证书（自签 CA）</label>
+                        <textarea id="certre-c-root" rows="4" placeholder="-----BEGIN CERTIFICATE----- …" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>叶子证书（由上述根签发）</label>
+                        <textarea id="certre-c-leaf" rows="4" placeholder="-----BEGIN CERTIFICATE----- …" spellcheck="false"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">攻击者私钥格式：</label>
+                        <label><input type="radio" name="certre-c-privfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-c-privfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>攻击者私钥（伪造根自签 + 重签叶子共用）</label>
+                        <textarea id="certre-c-priv" rows="2" placeholder="SM2 64 位 Hex / RSA PKCS#1 或 PKCS#8 PEM" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn" onclick="certreGenKey('c')">生成 SM2 攻击密钥对（填入私钥）</button>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">叶子新公钥格式（可留空 = 攻击者公钥）：</label>
+                        <label><input type="radio" name="certre-c-pubfmt" value="pem" checked><span>PEM</span></label>
+                        <label><input type="radio" name="certre-c-pubfmt" value="hex"><span>Hex</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>叶子新公钥（留空 = 使用攻击者公钥）</label>
+                        <textarea id="certre-c-newpub" rows="2" placeholder="留空 = 用攻击者公钥" spellcheck="false"></textarea>
+                    </div>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">SKI/AKI 处理：</label>
+                        <label><input type="radio" name="certre-c-skimode" value="auto" checked><span>自动更新（链路 SKI/AKI 完全自洽）</span></label>
+                        <label><input type="radio" name="certre-c-skimode" value="keep"><span>保留原值（SKI/AKI 仍指向原密钥）</span></label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="certreChainRun()">伪造两级证书链</button>
+                        <button type="button" class="btn btn-secondary" onclick="certreClear('c')">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>分析结果（校验矩阵 / SKI-AKI 链接检查 / TBS 差异）</label>
+                        <div class="result-area" id="certre-c-out" style="min-height:60px;">输入根/叶证书与攻击者私钥后点击「伪造两级证书链」</div>
+                    </div>
+                    <div class="input-group">
+                        <label>伪造根证书（PEM）</label>
+                        <div class="result-container">
+                            <textarea id="certre-c-rootpem" rows="5" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="gmCopyInput('certre-c-rootpem')">复制</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>伪造叶子证书（PEM，由伪造根私钥签发）</label>
+                        <div class="result-container">
+                            <textarea id="certre-c-leafpem" rows="5" readonly spellcheck="false"></textarea>
+                            <button class="copy-btn" onclick="gmCopyInput('certre-c-leafpem')">复制</button>
+                        </div>
+                    </div>
+                    <p class="tool-hint">💡 ⚠️ 安全提示：仅用于密评/教学演示，不得用于真实环境。两级攻击全流程：根 SPKI→攻击者公钥并自签；叶 SPKI→新公钥并由攻击者私钥（= 伪造根私钥）签发。自动更新模式：根 SKI=SHA-1(攻击者公钥)、叶 SKI=SHA-1(新公钥)、叶 AKI=伪造根 SKI → 链路 SKI/AKI 完全自洽，只查链接关系不锚定真实信任根的实现会放行伪造链；保留原值模式：SKI/AKI 仍指向原密钥 → 校验 SKI/AKI 一致性的实现会检出。两条锚点结论恒成立：伪造叶用伪造根公钥验签通过；用原根公钥验签失败。</p>
+                </div>
+            </div>
+
+            <!-- SM2/SM4 密文结构与模式分析：多组样本对比（密评/教学，纯本地） -->
+            <div id="page-cipanalysis" class="page tabbed">
+                <!-- Tab1：SM2 密文结构分析 -->
+                <div class="section">
+                    <h2>🔬 SM2 密文结构分析</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">输入格式：</label>
+                        <label><input type="radio" name="cip-sm2-fmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="cip-sm2-fmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>密文样本（每行一组，可多组对比）</label>
+                        <textarea id="cip-sm2-in" rows="6" placeholder="每行一组密文（Hex 或 Base64，按上方单选解析）&#10;sm-crypto 输出为 64 字节裸坐标 C1（无 04 前缀），标准裸密文为 65 字节 04‖x‖y" spellcheck="false"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>SM2 私钥（可选，64 位 Hex；提供时以 KDF 解密 + SM3 复核精确判定 C3 位置）</label>
+                        <input type="text" id="cip-sm2-priv" placeholder="留空仅做结构分解（两种布局候选）" autocomplete="off">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="cipSm2Run()">开始分析</button>
+                        <button type="button" class="btn btn-secondary" onclick="cipSm2Clear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>分析结果（C1 定位 / C1C2C3 与 C1C3C2 排列 / 偏移分解）</label>
+                        <div class="result-area" id="cip-sm2-out" style="min-height:60px;">输入密文样本后点击「开始分析」</div>
+                    </div>
+                    <p class="tool-hint">💡 识别流程：C1 定位用 SM2 曲线方程（y² = x³+ax+b mod p）校验 —— 65 字节 04‖x‖y 与 64 字节裸坐标（sm-crypto 风格）均能识别，起始非法时扫描 04 前缀合法点并提示非常规封装。排列判定：提供私钥时按 GM/T 0003 计算 (x₂,y₂)=[d]C1，KDF 解出 M 后复核 SM3(x₂‖M‖y₂) 与候选 C3 一致 → 唯一精确判定并给出明文；无私钥时仅给两种布局候选（C3 位置无法证实）。另自动识别 GM/T 0009 SM2Cipher 的 ASN.1/DER 封装（x/y/hash/cipher 四元组偏移分解）。本地计算，不上传任何数据。</p>
+                </div>
+
+                <!-- Tab2：分组密码密文分析 -->
+                <div class="section">
+                    <h2>🧱 分组密码密文分析</h2>
+                    <div class="encoding-selector">
+                        <label style="font-weight:bold;color:#333;margin-right:12px;">输入格式：</label>
+                        <label><input type="radio" name="cip-blk-fmt" value="hex" checked><span>Hex</span></label>
+                        <label><input type="radio" name="cip-blk-fmt" value="base64"><span>Base64</span></label>
+                    </div>
+                    <div class="input-group">
+                        <label>密文样本（每行一组，可多组对比）</label>
+                        <textarea id="cip-blk-in" rows="6" placeholder="每行一组密文；主分析按 16 字节块（AES/SM4），仅 8 字节对齐时按 DES/3DES 分块" spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="cipBlockRun()">开始分析</button>
+                        <button type="button" class="btn btn-secondary" onclick="cipBlockClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>分析结果（对齐检查 / 块统计 / 重复块 / 熵提示）</label>
+                        <div class="result-area" id="cip-blk-out" style="min-height:60px;">输入密文样本后点击「开始分析」</div>
+                    </div>
+                    <p class="tool-hint">💡 ECB 模式判定原理：相同明文块 → 相同密文块。16 字节对齐（AES/SM4，CBC 带 PKCS 填充亦对齐）+ 出现相同密文块 → 强 ECB 指示；CBC 固定 IV 且首块明文相同时仅首块重复，不会成片重复。长度非 16/8 对齐 → 更可能是流密码或分组密码流模式（CTR/OFB/CFB）。熵为全样本字节分布的香农熵（上限 8 bit/字节），接近 8 表示密文随机性良好，偏低提示明文冗余或密钥流复用。多组样本间还会做跨样本块重复对比（同密钥 ECB 加密相同明文时跨样本也重复）。本地计算，不上传任何数据。</p>
+                </div>
+            </div>
+
+            <!-- ===================== 协议解析 · SSH 协议包解析 ===================== -->
+            <div id="page-sshparse" class="page tabbed">
+                <div class="section">
+                    <h2>🖥️ SSH 协议包解析</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入来源：</label>
+                        <label><input type="radio" name="ssh-src-mode" value="pcap" checked onchange="sshToggleSrc()"><span>pcap / pcapng 文件</span></label>
+                        <label><input type="radio" name="ssh-src-mode" value="hex" onchange="sshToggleSrc()"><span>Hex 单包调试</span></label>
+                    </div>
+                    <div id="ssh-src-pcap">
+                        <div class="input-group">
+                            <label>抓包文件（.pcap / .pcapng）</label>
+                            <input type="file" id="ssh-file" accept=".pcap,.pcapng,.cap">
+                        </div>
+                        <div class="encoding-selector">
+                            <label style="margin-right: 8px; font-weight: bold; color: #333;">端口过滤：</label>
+                            <input type="number" id="ssh-port" value="22" min="0" max="65535" step="1" style="width:80px;">（0 或留空 = 不过滤，默认按 22 抓 SSH 会话）
+                        </div>
+                    </div>
+                    <div id="ssh-src-hex" style="display:none;">
+                        <div class="input-group">
+                            <label>SSH 流原始字节（Hex；可粘贴 客户端流‖服务端流 两段拼接演示算法协商）</label>
+                            <textarea id="ssh-hex" rows="6" placeholder="如 5353482D322E302D4F70656E535348…（banner 或 BPP 帧）" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="sshRun()">开始解析</button>
+                        <button type="button" class="btn btn-secondary" onclick="sshFillExample(1)">示例：客户端流（banner+KEXINIT+KEXDH+NEWKEYS）</button>
+                        <button type="button" class="btn btn-secondary" onclick="sshFillExample(2)">示例：协商全流程（客户端‖服务端流）</button>
+                        <button type="button" class="btn btn-secondary" onclick="sshClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>会话时间线（每帧：方向 / 消息类型 / 长度 / 要点字段）</label>
+                        <div class="result-area" id="ssh-out" style="min-height:120px;">上传抓包文件或粘贴 Hex 后点击「开始解析」</div>
+                    </div>
+                    <div class="input-group">
+                        <label>KEXINIT 算法明细与协商结论（RFC 4253 §7.1：按客户端列表顺序取服务端首个共同项）</label>
+                        <div class="result-area" id="ssh-kex-out" style="min-height:80px;">解析出 SSH_MSG_KEXINIT 后展示</div>
+                    </div>
+                    <p class="tool-hint">💡 解析口径：TCP 流按序重组后逐帧做 SSH Binary Packet Protocol 分帧（uint32 packet_length + byte padding_length + payload + padding [+ MAC]，RFC 4253 §6）；banner 阶段识别 SSH-2.0/1.99 版本串（服务端前导行自动跳过）；NEWKEYS 之后该方向为密文，明文分帧自动停止。KEXINIT 按 name-list（uint32 长度 + 逗号分隔，RFC 4251 §6）解析 kex / 主机密钥 / 加密（c2s、s2c）/ MAC / 压缩算法名列表，并按客户端列表顺序取服务端首个共同项给出协商结论。消息译名覆盖 RFC 4250/4252/4253/4254 常用 msgcode 1..100（5/6 服务请求接受、20 KEXINIT、21 NEWKEYS、30/31 KEXDH、50.. 认证、80.. 全局请求、90.. 通道系列）。本地解析，不上传任何数据。</p>
+                </div>
+            </div>
+
+            <!-- ===================== 协议解析 · IPsec / IKE 报文解析 ===================== -->
+            <div id="page-ipseparse" class="page tabbed">
+                <div class="section">
+                    <h2>🛰️ IPsec / IKE 报文解析</h2>
+                    <div class="encoding-selector">
+                        <label style="margin-right: 20px; font-weight: bold; color: #333;">输入来源：</label>
+                        <label><input type="radio" name="ipse-src-mode" value="pcap" checked onchange="ipseToggleSrc()"><span>pcap / pcapng 文件</span></label>
+                        <label><input type="radio" name="ipse-src-mode" value="hex" onchange="ipseToggleSrc()"><span>Hex 单包调试</span></label>
+                    </div>
+                    <div id="ipse-src-pcap">
+                        <div class="input-group">
+                            <label>抓包文件（.pcap / .pcapng；无端口过滤，按协议号与端口综合识别）</label>
+                            <input type="file" id="ipse-file" accept=".pcap,.pcapng,.cap">
+                        </div>
+                        <div class="encoding-selector">
+                            <span style="font-weight:bold;color:#333;margin-right:12px;">识别口径：IP proto 50=ESP、51=AH；UDP 500=IKEv1/IKEv2（按头版本字节）；UDP 4500=IKEv2(NAT-T)/ESP-in-UDP</span>
+                        </div>
+                    </div>
+                    <div id="ipse-src-hex" style="display:none;">
+                        <div class="encoding-selector">
+                            <label style="margin-right: 20px; font-weight: bold; color: #333;">报文类型：</label>
+                            <label><input type="radio" name="ipse-hex-type" value="esp"><span>ESP</span></label>
+                            <label><input type="radio" name="ipse-hex-type" value="ah"><span>AH</span></label>
+                            <label><input type="radio" name="ipse-hex-type" value="ikev2" checked><span>IKEv2</span></label>
+                            <label><input type="radio" name="ipse-hex-type" value="ikev1"><span>IKEv1</span></label>
+                            <label style="margin-left:16px;"><input type="checkbox" id="ipse-hex-natt"><span>剥离 NAT-T 非 ESP 标记（UDP 4500 前 4 字节 00）</span></label>
+                        </div>
+                        <div class="input-group">
+                            <label>报文原始字节（Hex；ESP 从 SPI 起算，IKE 从 ISAKMP/IKE 头起算）</label>
+                            <textarea id="ipse-hex" rows="6" placeholder="如 00000001000000002A…（IKEv2 头）或 D00D5EED00000007…（ESP 头）" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-primary" onclick="ipseRun()">开始解析</button>
+                        <button type="button" class="btn btn-secondary" onclick="ipseFillExample('ikev2')">示例：IKEv2 IKE_SA_INIT（SA+KE+Nonce）</button>
+                        <button type="button" class="btn btn-secondary" onclick="ipseFillExample('esp')">示例：ESP 头（SPI/Seq/IV）</button>
+                        <button type="button" class="btn btn-secondary" onclick="ipseClear()">清空</button>
+                    </div>
+                    <div class="input-group">
+                        <label>报文时间线与逐字段明细</label>
+                        <div class="result-area" id="ipse-out" style="min-height:120px;">上传抓包文件或粘贴 Hex 后点击「开始解析」</div>
+                    </div>
+                    <p class="tool-hint">💡 解析口径：ESP（RFC 4303）解析 SPI/Sequence/IV（AES-CBC 常见 16B）/密文+填充+PadLen+NextHeader+ICV 长度结构（无密钥不解密）；AH（RFC 4302）解析 NextHeader/PayloadLen/Reserved/SPI/Seq/ICV（总长=(PayloadLen+2)×4）。IKEv2（RFC 7296）28 字节头（发起方/响应方 SPI、版本 0x20、ExchangeType 34=IKE_SA_INIT/35=IKE_AUTH/36=CREATE_CHILD_SA/37=INFORMATIONAL、Flags、MessageID）+ 通用载荷 TLV 链：33=SA（提议/变换明细含 Key Length 属性）、34=KE（DH 组号译名：2/14/19/20/31…）、35=IDi/IDr、36=CERT、37=CERTREQ、38=AUTH（方法：1 RSA、2 PSK、10 ECDSA-SHA384（国密扩展同号 SM2 签名））、39=Nonce、40=Notify（14=NO_PROPOSAL_CHOSEN、16=INVALID_KE_PAYLOAD 等）、41=Delete、43/44=TSi/TSr 流量选择器。IKEv1（RFC 2408/2409）ISAKMP 头 + 载荷链基础译名（1=SA、4=KE、5=ID、8=Hash、10=Nonce、11=Notify、13=VendorID，ExchangeType 2=Identity Protection、4=Aggressive 等）。UDP 4500 首 4 字节全 0 的非 ESP 标记自动剥离（RFC 3948）。本地解析，不上传任何数据。</p>
+                </div>
+            </div>
 
     </main>
 
@@ -4515,10 +6500,17 @@
     <script src="js/lengthext.js"></script>
     <!-- 密码工具箱·运算工具页脚本（大数/取模/异或/字节逆序/移位，BigInt 纯本地计算） -->
     <script src="js/mathops.js"></script>
+    <!-- 运算工具：矩阵运算页（模 p 下 A×B / A⁻¹ / 解方程组，BigInt 分数与模域消元） -->
+    <script src="js/matrix.js"></script>
     <!-- 密码工具箱第五批：时间戳解析/随机数检测/PRF-PBKDF2 独立入口（依赖 asn1.js + kdf.js 全局助手，加载顺序在它们之后） -->
     <script src="js/tsparser.js"></script>
+    <!-- 协议解析组新增：HAR 文件本地解析（HAR 1.2 JSON，纯本地，无外部依赖） -->
+    <script src="js/har.js"></script>
     <script src="js/rndcheck.js"></script>
     <script src="js/prfpbk.js"></script>
+    <!-- 密钥派生组新增：TLS/TLCP 主密钥（master secret / EMS，RFC 5246 / RFC 7627）+ 会话密钥展开
+         （RFC 5246 §6.3 key_block 切分，TLCP GB/T 38636 同构；SM3/HMAC-SM3 走 sm-crypto + 自实现 HMAC） -->
+    <script src="js/tlskey.js"></script>
     <!-- 密码工具箱第六批：DSA 签名验签（BigInt 纯本地实现，复用 mathops.js 模幂/模逆） -->
     <script src="js/dsa.js"></script>
     <!-- 密码工具箱第十批：序列密码（RC4/ChaCha20 自研，RFC 8439 对拍） -->
@@ -4538,7 +6530,40 @@
     <!-- 密码工具箱第八批：抗量子 ML-KEM/ML-DSA（@noble/post-quantum 0.6.0 本地化，MIT，纯 JS 无 wasm） -->
     <script src="js/vendor/pqlib.bundle.js"></script>
     <script src="js/pqpage.js"></script>
+    <!-- 密码工具箱第十二批：抗量子 SLH-DSA 签名验签（@noble/post-quantum 0.8.1 本地化，MIT，纯 JS 无 wasm；
+         复用 pqpage.js 的 pqHexToBytes/pqBytesToHex/pqSetOut，必须在其后加载） -->
+    <script src="js/vendor/pqlib2.bundle.js"></script>
+    <script src="js/slhdsapage.js"></script>
+    <!-- PQMagic Aigis-Enc/Sig：bundle 为懒加载（按 KDF 版本动态注入 script），此处仅挂页面逻辑 -->
+    <script src="js/aigispage.js"></script>
+    <!-- 密码工具箱第十三批：抗量子 Falcon 签名验签（@noble/post-quantum 0.8.1 本地化，MIT，纯 JS 无 wasm；
+         复用 pqpage.js 的 pqHexToBytes/pqBytesToHex/pqSetOut，必须在其后加载） -->
+    <script src="js/falconpage.js"></script>
     <!-- 密码工具箱第九批：CSR 生成与自签发证书（PKCS#10/RFC 2986 + X.509 v3，Web Crypto + 手工 DER） -->
     <script src="js/csrpage.js"></script>
+    <!-- 密码工具箱第十一批：SM2 加密-K 分析（复用 sm2curve.js 点运算 + sm-crypto SM3/KDF）与 SM2 签名攻击演示（BigInt 模 n 代数恢复，曲线常量自校验） -->
+    <script src="js/sm2k.js"></script>
+    <script src="js/signattack.js"></script>
+    <!-- 密码分析与攻击批次：GCM nonce 重用 / 密钥流复用 / RSA 弱参数（WebCrypto + 自实现 GF(2^128) + BigInt，纯本地） -->
+    <script src="js/gcmreuse.js"></script>
+    <script src="js/keystream.js"></script>
+    <script src="js/rsaweak.js"></script>
+    <!-- 密码分析与攻击批次：证书替换攻击演示（复用 asn1.js/cert.js/sm2curve.js/sm-crypto/CryptoJS，须在其后加载）
+         与 SM2/SM4 密文结构分析（复用 asn1.js/sm2curve.js/sm-crypto） -->
+    <script src="js/certreplace.js"></script>
+    <script src="js/cipanalysis.js"></script>
+    <!-- 协议解析批次：pcap/pcapng 公共底座（分层+会话重组）与 TLS/TLCP 抓包解析页
+         （tlsparse 依赖 asn1.js/cert.js 的证书解析与 pcaplib.js 的会话重组，须在其后加载） -->
+    <script src="js/pcaplib.js"></script>
+    <script src="js/tlsparse.js"></script>
+    <!-- 协议解析批次：SSH 协议包解析 / IPsec·IKE 报文解析（均依赖 pcaplib.js 的会话重组，须在其后加载） -->
+    <script src="js/sshparse.js"></script>
+    <script src="js/ipseparse.js"></script>
+    <!-- 协议解析批次：UKey 通信包解析（复用 pcaplib.js 的 pcap/pcapng 解析与 USB 链路标记，须在其后加载）
+         与算法批量校验（复用 sm-crypto / CryptoJS / mac.js 的 macHmacSm3 / sm9lib，须在其后加载） -->
+    <script src="js/ukey.js"></script>
+    <script src="js/validate.js"></script>
+    <!-- 证书与签章批次：密码应用量化评估（密评，GB/T 39786-2021 测评单元打分工作表，localStorage 持久化） -->
+    <script src="js/scoring.js"></script>
 </body>
 </html>
