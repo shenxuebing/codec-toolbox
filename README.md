@@ -1,284 +1,105 @@
 # 增强版多功能编解码工具箱
 
-浏览器离线编解码/密码学辅助工具箱，左侧菜单栏（**🧰 密码工具箱**一级分组：国密算法 / 通用密码 / 证书与密钥 / 运算工具四个子分组——本工具密码类功能与自研运算工具；另设 🔄 编解码转换 / 📄 文档与图片 / ✏️ 文本处理 / 🎲 生成器 / 🌐 网络与运维 / 🧮 生活计算 / ☁️ 联网服务 七个一级分组——分类体系参照密码工具箱专业分组）+ 右侧内容区布局；所有分组可折叠，折叠状态持久化到 localStorage，共 53 个功能页面（**多 Section 页顶部页内 Tab 自动切换**——页面容器加 tabbed class 即可，单 Section 页自动跳过；可折叠两层菜单：🧰 密码工具箱一级分组内含 国密算法/通用密码/非对称扩展/证书与密钥/协议与报文/运算工具 六个子分组，状态记忆）。双击 `index.html` 即可使用，除 GitHub 热榜、文本翻译外全部功能无需联网。
-
-（功能分类：编码转换类 → 哈希/密码类 → 文本/开发类 → 生活/资讯类，共 25 页）
+浏览器离线编解码 / 密码学辅助工具箱。左侧**两层可折叠菜单**（🧰 密码工具箱 + 🛠️ 综合工具两大一级分组，密码类前置），右侧内容区；多 Section 页面自动生成页内 Tab。共 **92 个功能页面**，双击 `index.html` 即可使用；除 GitHub 热榜、文本翻译外全部功能无需联网，所有计算在本地完成，数据不离开本机。
 
 ## 🚀 使用方法
 
-双击打开 `index.html`（推荐 Chrome/Edge），通过左侧菜单切换功能页面。所有计算均在本地浏览器完成，数据不离开本机。
+双击打开 `index.html`（推荐 Chrome/Edge），左侧菜单切换功能页面。使用普通 `<script src>` 加载（非 ES modules），`file://` 协议直接运行；移动或分发时保持整个目录完整即可。
+
+## 📚 算法学习文档库
+
+内置 47 篇密码算法学习文档（14 个分类），全部为深度版内容：
+
+- **覆盖**：分组密码（概述/SM4/AES/工作模式/可鉴别加密）、SHA 系列、SM3、SM2、序列密码（含 ZUC/128-EEA3/EIA3）、MAC、数据填充、SM9、RSA、DSA、ECDSA、Ed25519、PKCS#7/CMS、数字证书格式（GB/T 20518）、密钥派生
+- **内容要素**：算法原理、数学定义、参数表、C/伪代码实现、标准测试向量（GB/T、GM/T、FIPS、RFC 官方向量逐字节对拍）、安全性分析、参考标准与工具跳转
+- **插图**：Feistel/SP 网络结构、SM4 机构图、AES 流程/状态矩阵/S 盒全表（GF(2⁸) 乘法逆+仿射程序实算）/Rcon、五种工作模式流程图（自绘 SVG，数据类图按标准程序实算生成）
+- **交互**：分类卡片网格导航；文档内工具名自动链接到对应工具页面；公式居中渲染、代码等宽块、数据表格
+
+## 🧰 密码工具箱
+
+### 编码与基础
+- **编码转换**：Hex ↔ Base64（含 Base64URL 变体、JWT 场景）
+- **ASN.1 / DER 解析**：缩进树形结构，OID→名称（内置国密 1.2.156.10197 全家族与 X.509/PKCS 常用 OID）、时间/OCTET 内嵌 DER 递归展开、错误字节定位
+- **数据填充**：PKCS#7 / ANSI X9.23 / ISO 10126 / ISO 7816-4 / ZERO / NO PADDING 加填与去填校验
+- **进制转换**（BigInt，2-62 进制）、**字符串编码**（UTF-8/GBK）、**URL 工具**、**Unicode 转换**、**HTML 实体**、**时间戳转换**、**ASCII 码表**
+
+### 对称密码
+- **分组密码综合页**：SM4 / AES-128/192/256 / DES / 3DES × ECB/CBC/CTR/OFB/CFB-128/XTS × PKCS7/ISO10126/ISO7816-4/X9.23/ZERO/TLS 等填充；生成密钥/IV、标准向量一键填入
+- **序列密码**：RC4、ChaCha20（RFC 8439 对拍）、ZUC 祖冲之（GB/T 33133）及 128-EEA3/128-EIA3 演示
+- **可鉴别加密**：AES-GCM（Tag 128 位、AAD、篡改即失败）
+- **EnDataUtil 加解密**：与 EnDataUtil.dll 封装格式互通（密钥派生链逐字节对拍，random 大小写自适应）
+
+### 哈希与 MAC
+- **哈希算法**：MD5 / SHA-1/224/256/384/512 / SM3，输入文本(UTF-8/GBK)/Hex/Base64，盐值与迭代
+- **MAC 算法**：HMAC-SM3（GB/T 15852.2 自实现）/ HMAC-SHA 系列 / HMAC-MD5 / SM4-CBC-MAC
+- **哈希算法猜测**：按摘要特征反推算法类型
+
+### 非对称算法
+- **SM2**：10 Tab（密钥与加解密/签名验签/密文互转/曲线参数/密钥运算/ZA 计算/私钥推导/协同签名/密钥协商），曲线常量经附录 A 向量对拍
+- **SM9**：标识密码全功能（GB/T 41889 / GM/T 0044，wasm 实现经官方 KAT 对拍）
+- **RSA**：密钥对生成、OAEP 与 PKCS#1 v1.5 加解密、RSASSA-PSS/PKCS1-v1_5 签名验签、CSR 生成（SM2/RSA 双支持）
+- **ECDSA / EdDSA / DSA**：P-256/P-384、Ed25519（RFC 8032）、DSA（FIPS 186）
+- **ECDH / DH**：双栏密钥协商一致性判定
+- **密钥格式转换 / 密钥工具**：PKCS#1↔#8、SPKI/JWK 导出、椭圆曲线点压缩解压（SM2/P-256/secp256k1）、PFX 结构查看、GM/T 0009/0016/0018 密钥格式
+- **PKCS#7 / CMS**：解析 + 组装（SignedData 封装签名/解封验签、EnvelopedData 数字信封多接收者、签名+信封组合、EncryptedData 口令基）
+
+### 密钥派生
+PBKDF2（Web Crypto）/ HKDF / SM3-KDF（GB/T 32918）/ TLS 1.2 PRF / **TLS/TLCP 密钥生成与 EMS**（主密钥标准与扩展双模式 + key expansion 六段切分明细）
+
+### 证书与签章
+X.509 证书查看、合规检查（密评规则分级）、CRL 解析、CSR 生成与签发、时间戳解析、OID 查询（130 条含国密 71 条）、**密码应用量化评估**（GB/T 39786 四等级条目表/得分率/雷达图/分数弥补）
+
+### 协议解析
+pcap/pcapng 公共解析底座（链路层剥离/IPv4v6/TCP 会话重组）+ APDU 指令解析、TLS/TLCP 抓包解析（record/handshake 分层、GM/T 0024 套件译码）、SSH 协议包解析（KEXINIT 协商结论）、IPsec/IKE 报文解析、UKey 通信包解析（APDU 提取/SW 译码/AID 识别）、HAR 文件本地解析（安全头归类）
+
+### 密码分析与攻击
+哈希长度扩展攻击、随机数检测（GM/T 0005 全 25 项：线性复杂度/块内最长游程/离散傅里叶等）、SM2 加密-K 分析、SM2 签名攻击演示（k 复用/k 线性/已知 k 等六式）、证书替换攻击演示、SM2/SM4 密文结构分析、GCM nonce 重用攻击（GF(2¹²⁸) 伪造）、密钥流复用分析、RSA 弱参数分析（共模/Wiener/Fermat 等六项）
+
+### 运算工具
+大数运算（BigInt）、取模/模逆/模幂、异或、字节逆序、移位运算、矩阵运算（整数与模 p 两域的乘法/求逆/解方程）、密码生成器、随机字节（Web Crypto）、UUID/NanoID/ULID
+
+### 抗量子算法
+ML-KEM、ML-DSA（NIST ACVP/Wycheproof 对拍）、SLH-DSA（FIPS 205 ACVP 456 例）、Falcon（round3 KAT 200 例）、Aigis-Enc、Aigis-Sig（PQMagic 官方 KAT 逐字节对拍）
+
+## 🛠️ 综合工具
+
+PDF 工具（预览/转图片/提取文本/转 Word 版面还原与图片版/页面操作/合并拆分/去水印/图片转 PDF/压缩）、文档扫描（五级检测降级链 + OpenCV）、图片 Base64 与压缩、二维码生成识别、文件工具（五哈希）、JSON / JSON↔CSV / 正则测试 / 文本批量处理 / 文本 Diff / SQL 格式化 / IP 子网计算 / Cron 解析 / HTTP-MIME 速查 / 年龄计算 / 人民币大小写 / GitHub 热榜（联网）/ 文本翻译（联网）
 
 ## 📁 项目结构
 
 ```
 编解码工具/
-├── index.html                      # 主入口（左侧菜单 + 功能页面）
-├── css/style.css                   # 全部样式
+├── index.html                  # 主入口（两层折叠菜单 + 92 个功能页面）
+├── css/style.css               # 全部样式
 ├── js/
-│   ├── vendor/                     # 第三方库（自旧单文件版提取或官方 dist 本地化）
-│   │   ├── crypto-js.js            # CryptoJS（MD5 等）
-│   │   ├── gbk.js                  # GBK 编解码库（23940 个 GBK 字符）
-│   │   ├── sm3.js                  # SM3 国密哈希
-│   │   ├── qrcode-generator.min.js  # 二维码生成库
-│   │   ├── jsqr.min.js             # 二维码识别库
-│   │   ├── sm-crypto.js            # 国密算法库（SM2/SM3/SM4，本地化打包含 jsbn）
-│   │   ├── docx.umd.min.js         # docx 8.5.0（PDF 转 Word 图片版生成真 OOXML .docx）
-│   │   ├── cronstrue.min.js        # Cron 中文描述库
-│   │   ├── sql-formatter.min.js    # SQL 格式化库
-│   │   ├── pdfjs.min.js / pdfjs-worker.min.js  # PDF 渲染（pdf.js 3.11）
-│   │   ├── pdf-lib.min.js          # PDF 生成与页面操作
-│   │   ├── fflate.umd.js           # ZIP 打包
-│   │   └── opencv.js               # OpenCV.js 4.10（文档扫描 V5 检测）
-│   ├── app.js                      # 主逻辑（编码转换/哈希/文件工具/URL/Unicode/随机 + 页面切换）
-│   ├── timestamp.js                # 时间戳转换
-│   ├── jwt.js                      # JWT 解码/签发/验证
-│   ├── ascii.js                    # ASCII 码对照表
-│   ├── jsontool.js                 # JSON 工具
-│   ├── imgtool.js                  # 图片 ↔ Base64 互转
-│   ├── imgcompress.js              # 图片压缩/缩放（canvas）
-│   ├── scan.js                     # 文档扫描（V1~V5 五级检测降级链）
-│   ├── age.js                      # 年龄计算器
-│   ├── qrcode.js                   # 二维码生成/识别
-│   ├── asn1.js                     # ASN.1 查看器（DER 解析 + 国密 OID 映射）
-│   ├── cert.js                     # X.509 证书查看器（国密证书支持）
-│   ├── keytool.js                  # 密钥工具（PKCS#1↔#8/P12 查看/GM/T 0009 信封/0016-0018 Blob）
-│   ├── oidtool.js                  # OID 查询（国密/PKI OID 库 130 条 + Hex↔OID 互转）
-│   ├── radix.js                    # 进制转换（BigInt 大整数，2-62 进制）
-│   ├── uuid.js                     # UUID v4/v7 生成器
-│   ├── passgen.js                  # 密码生成器（熵评估/排除易混淆字符）
-│   ├── regex.js                    # 正则测试器（匹配高亮/分组捕获/替换预览/常用速查）
-│   ├── diff.js                     # 文本 Diff 对比（LCS 逐行差异）
-│   ├── ipcalc.js                   # IP 子网计算器（IPv4 CIDR/掩码）
-│   ├── cron.js                     # Cron 表达式解析（中文描述 + 下次执行推算）
-│   ├── httpref.js                  # HTTP 状态码 / MIME 类型速查
-│   ├── csvtool.js                  # JSON ↔ CSV 互转（RFC 4180）
-│   ├── hmac.js                     # HMAC 计算（SHA-1/256/384/512）
-│   ├── htmlentity.js               # HTML 实体编解码
-│   ├── textkit.js                  # 文本批量处理（去重/排序/大小写/统计）
-│   ├── sql.js                      # SQL 格式化（sql-formatter 本地化）
-│   ├── gmsm.js                     # 国密 SM2/SM4 + EnDataUtil 格式兼容
-│   ├── github.js                   # GitHub 热榜（联网功能）
-│   ├── translate.js                # 文本翻译（联网功能，MyMemory/微软可切换）
-│   └── rmb.js                      # 人民币大小写互转（银行票据规范，本地计算）
-└── 增强版编解码工具-单文件版.html   # 旧版单文件（保留备用）
+│   ├── vendor/                 # 第三方库（官方 dist 本地化，Apache-2.0/MIT 许可入库）
+│   │   ├── crypto-js.js        # CryptoJS 4.2.0（AES/DES/MD5 等）
+│   │   ├── sm-crypto.js        # 国密 SM2/SM3/SM4
+│   │   ├── sm9lib.*.js         # SM9 wasm 库（GM/T 0044 对齐）
+│   │   ├── pqlib.bundle.js     # noble/post-quantum（ML-KEM/ML-DSA）
+│   │   ├── pqlib2.bundle.js    # noble/post-quantum 0.8.1（+SLH-DSA/Falcon）
+│   │   ├── pqmagic-aigis*.bundle.js  # PQMagic wasm（Aigis-Enc/Sig，双 KDF）
+│   │   ├── pdfjs / pdf-lib / fflate / docx  # PDF 工具链
+│   │   ├── opencv.js           # OpenCV.js 4.10（文档扫描）
+│   │   └── gbk / jsqr / qrcode-generator / cronstrue / sql-formatter ...
+│   ├── pcaplib.js              # pcap/pcapng 解析底座（协议解析组共享）
+│   ├── learning*.js            # 算法学习文档库（引擎 + 三数据分片 47 篇）
+│   ├── learning-img/           # 学习文档插图（自绘 SVG/程序生成）
+│   ├── asn1.js / cert.js / keytool.js / oidtool.js ...
+│   ├── blockcipher.js / streamcipher.js / gcm.js / gmsm.js ...
+│   ├── sm2k.js / signattack.js / certreplace.js / cipanalysis.js ...
+│   ├── gcmreuse.js / keystream.js / rsaweak.js / tlskey.js / matrix.js ...
+│   ├── tlsparse.js / sshparse.js / ipseparse.js / ukey.js / har.js ...
+│   ├── validate.js / scoring.js / aigispage.js ...
+│   └── （按页面拆分的其余实现文件）
+└── 启动服务.bat / 停止服务.bat   # 本地 HTTP 服务（可选，供局域网访问）
 ```
 
-> 说明：使用普通 `<script src>` 标签加载（非 ES modules），file:// 协议下双击即可运行。移动或分发时请保持整个目录完整。
+> 说明：普通 `<script src>` 全局作用域（非 ES modules），`file://` 协议双击运行；wasm 库已 base64 内嵌或本地化，无需联网加载。新页面按「js/xxx.js + 菜单项 + page 容器」模式扩展，元素 ID 全站唯一。
 
-## 📋 功能特性
+## ✅ 质量验证
 
-### 🔄 Base64 / Hex 转换
-- Hex ↔ Base64 互转，自动识别输入格式
-- 兼容 Base64URL 变体（`-`/`_` 字符、省略 `=` 填充，JWT 等场景）
-
-### 🔤 字符串编码转换
-- 字符串 ↔ Hex / Base64 双向转换，支持 UTF-8 和 GBK 编码
-- 二进制数据保护：检测到 U+FFFD 替换符（数据不是合法文本）时显示黄色警告；"保存原始字节(.bin)"按钮可无损保存解码字节
-- 大数组分块处理，超长输入不爆栈
-
-### 🔗 URL 工具
-- URL 编码/解码：encodeURIComponent（参数模式）与 encodeURI（整URL模式）
-- URL 参数解析：自动拆解 query 参数表格（参数名/解码值/原始值）
-
-### 🇺🇳 Unicode 转换
-- 字符串 ↔ `\uXXXX` 转义序列互转（emoji 等增补平面字符正确往返）
-
-### 🎲 随机字节生成
-- Web Crypto 密码学安全随机字节（1 ~ 1048576 字节，超 65536 自动分批）
-- 同时输出大写 Hex 与 Base64，适合生成密钥/盐/IV
-
-### 🔒 哈希计算
-- MD5、SHA-1、SHA-256、SHA-512、SM3（国密），每种算法同时输出 Hex 和 Base64
-- 输入格式支持文本（UTF-8/GBK）/Hex/Base64
-
-### 🧬 ASN.1 查看器
-- 粘贴 PEM/纯 Base64/Hex 或上传 .cer/.der 文件，解析为缩进树形结构
-- 每节点显示 Tag 名、偏移、头长度/内容长度、智能预览（OID→点分+名称、UTCTime→格式化时间、INTEGER→十进制+Hex、BIT STRING 未用位数等）
-- 内置国密 OID 映射（SM2 曲线/SM3/SM4/SM2-with-SM3，1.2.156.10197 分支自动标注"国密"）与常用 X.509/PKCS OID 名称
-- OCTET STRING 内容恰好为合法内嵌 DER 时自动递归展开（PKCS#8/信封常见）；点击节点复制完整 Hex
-- 错误定位到"第 N 字节附近"，多字节 Tag 与 DER 不定长（0x80）拒绝等边界均有处理
-
-### 🗝️ 密钥工具
-- **私钥查看与 PKCS#1 ↔ PKCS#8 互转**（RSA / ECC / SM2 通吃）：自动识别 RSA PKCS#1、ECC SEC1、PKCS#8、加密 PKCS#8 四种形态；互转结果可被 OpenSSL/Node 直接导入（实钥往返对拍验证）
-- **PKCS#12 / PFX 结构查看**：版本、MAC、内容类型链、证书个数（openssl 生成实测）
-- **GM/T 0009 加密密钥对解密**：SM2 数字信封（SM2 加密的对称密钥 + SM4 加密的私钥），头部 1B/1B/1B 与 1B/3B/4B 两种实现口径自适应；SM2 密文三种形态（裸 C1C3C2/C1C2C3/DER）自适应试解；解出私钥自动转 PKCS#8 PEM
-- **GM/T 0009 密钥对生成**：私钥 + 公钥 → 标准保护格式（生成/解密回环验证）
-- **GM/T 0016/0018 密钥（ENVELOPEDKEYBLOB）**：解析/解密/生成/与 GM/T 0009 信封双向互转——字节布局严格按 SKF/SDF 头文件（小端 ULONG，固定头 372B + 变长 C2），SGD 算法标识（SM1/SSF33/SM4 系列）名称映射；SM2 解信封三形态 + Hex 文本/原始字节/array 出口三口径自适应（兼容真实设备导出）；SM4 密文 48/32/64 字节边界自适应；坐标定长 64 字节右对齐探测；生成侧自回环校验
-
-### 🪪 X.509 证书查看器
-- 粘贴 PEM/Base64/Hex 或上传证书文件，结构化展示版本/序列号/签名算法/Issuer/Subject DN/有效期/公钥/扩展项/签名值
-- 有效期状态实时判断（未生效/有效期内含剩余天数/已过期），红绿标注
-- 公钥智能解析：RSA 模长位数、EC/SM2 曲线名与未压缩点
-- 扩展项结构化：keyUsage 启用位、basicConstraints CA 与 pathLen、subjectAltName 各类名称
-- 国密证书支持（SM2 曲线/SM2-with-SM3 签名 OID 命中）；可一键跳转 ASN.1 查看器看原始树
-
-### 🧭 OID 查询（PKI / 密码）
-- 内置 130 条精选 OID，其中国密 71 条按 **GM/T 0006-2023《密码应用标识规范》** 及 **GM/T 0009（SM2 使用规范）/ GM/T 0010（加密签名消息语法，含 sm2SignedData 等六类内容类型）/ GM/T 0092（证书申请语法）/ GM/T 0093（证书与密钥交换格式）** 全量补齐：SM2/SM3/SM4/SM9/ZUC/SM1/SM7 全家族（含 SM4 全部 13 种工作模式、SM2 无证书/隐式证书/协同签名、SM9 IBC 全套、组合运算机制、密码服务机构与标准体系），出处标注 GM/T 0006/0009/0010/0092/0093 及 GB/T 32918·32907·32905 等对应国标；另有 RSA/PKCS、ECC/NIST、X.509 与 DN、EKU 与 AIA 四大分类，每条含中英文名/分类/出处标准/说明
-- 查询：点分 OID 精确命中、Hex（自动剥离 06 TLV 头）解码查询、名称关键字模糊搜索
-- 未收录 OID 显示分支归属提示（国密分支/RSA/PKCS/SEC ECC/X.500/IANA）
-- Hex ↔ OID 双向互转（base-128 编解码，支持 ≥128 的大弧度值，双向一致性验证）
-- 库浏览表分类过滤 + 实时搜索
-
-### 🔢 进制转换
-- 2/8/10/16/36/62 进制互转，任意长度大整数（BigInt）
-- 支持 0b/0x/0o 前缀、负号、千分位逗号输入；非法字符报出位置
-- 62 进制数字表 0-9 a-z A-Z
-
-### 🆔 ID 生成器（UUID / NanoID / ULID）
-- UUID v4（随机）与 v7（时间戳有序，RFC 9562）两种版本，基于 Web Crypto
-- NanoID（默认 21 位，64 字符表）与 ULID（26 位 Crockford Base32，时间戳单调递增）
-- 批量生成 1-1000 个，大小写与去连字符选项
-
-### 🔑 密码生成器
-- 长度滑块 4-128，四类字符集勾选（大写/小写/数字/符号）
-- 排除易混淆字符（0O1lI）、保证每类至少 1 个、批量 1-100 个
-- 强度按信息熵估算五档显示（非常弱~非常强），每个密码独立复制按钮
-
-### 🔁 正则测试器
-- 实时匹配（防抖 400ms），匹配片段黄色高亮，统计匹配数/分组数/耗时
-- 分组捕获表格（含命名组）、替换预览（$1 引用）、常用正则速查一键填入
-- 零宽匹配防死循环保护，非法正则显示引擎原始错误
-
-### 📊 文本 Diff 对比
-- 经典 LCS 逐行差异（2000 行内），统一视图左右行号 + =/−/+ 标记
-- 新增绿底/删除红底高亮，统计新增/删除/相同行数
-- 可选忽略行首尾空白、忽略大小写，一键交换左右文本
-
-### 🌐 IP 子网计算器（IPv4）
-- 支持 CIDR（a.b.c.d/nn）与 IP+点分掩码两种输入，掩码连续性校验
-- 输出网络地址/广播地址/掩码/反掩码/可用主机范围与数量/IP 类型（私有/公网/环回等）二进制表示
-- /31 与 /32 按 RFC 3021 特殊口径处理；段越界、前缀超范围等错误定位到段
-
-### 🔏 HMAC 计算
-- 一次性计算 HMAC-SHA1/SHA-256/SHA-384/SHA-512，基于 Web Crypto
-- 密钥支持文本/Hex/Base64 三种输入格式，输出 Hex/Base64
-
-### 🔐 AES 加解密
-- ECB/CBC 模式 × PKCS7/无填充，密钥 128/192/256 位（Hex 或文本输入，随机生成）
-- 输入文本/Hex/Base64，输出 Base64/Hex；与 Node crypto 逐字节对拍一致
-- PBKDF2-SHA256 口令派生密钥（自定义盐与迭代次数，Web Crypto）
-
-### 🔐 RSA 工具
-- 密钥对生成（2048/3072/4096/1024，加密用途与签名用途各一份 PKCS#8）
-- 加解密：RSA-OAEP-SHA256/SHA1（含手写 PKCS1v1.5 大数实现）；与 Node crypto 双向交叉对拍一致
-- 签名验签：RSASSA-PKCS1-v1_5（SHA256/384/512）、RSA-PSS（salt=32）
-- **CSR 生成（PKCS#10）**：SM2（ecPublicKey+SM2 曲线双 OID 标准形态，openssl 可解析识别 SM2-with-SM3）与 RSA-2048（openssl req -verify 验签通过）；DN 类型规范（CN/OU/O=UTF8String、C=PrintableString、E=IA5String），附对应私钥 PEM
-
-### 📕 PDF 工具
-- 信息与预览：页数/加密状态/元数据/页尺寸 + 前 3 页缩略图（pdf.js 本地化 + worker）
-- **转图片**：页范围（1-3,5 语法）/DPI 96·150·300/JPEG·PNG，单页下载或 ZIP 打包（fflate）
-- **提取文本**：分页标注导出 .txt / 纯文本伪 .doc
-- **转 Word（版面还原）**：按 PDF 内部坐标逐行绝对定位重建版面（HTML 伪 .doc），保留段落位置/字号/行序，文字可编辑；worker 冻结自动降级主线程解析（8 秒竞速）与启动看门狗提示
-- **转 Word（图片版 .docx）**：每页 2x 渲染整图经 docx.js 生成**真 OOXML .docx**（纸张/零边距/图片 drawing 显式锚定），版面像素级保真；并发渲染 + 防重入
-- **页面操作**：全页旋转 90/180/270、删除指定页、提取指定页为新 PDF、倒序（pdf-lib）
-- **合并/拆分**：多 PDF 顺序合并；每页拆分为单页 PDF ZIP 包
-- **去水印（安全途径）**：页边裁剪（CropBox）与白色矩形覆盖两法，页面诚实标注局限（内容流水印浏览器端不可去除）
-- **图片转 PDF**：多图批量成页（JPEG/PNG 魔数直嵌零损耗，其他格式 canvas 归一 PNG），按图片尺寸或 A4 居中排版，支持列表排序
-- **PDF 压缩（栅格化重编码）**：按质量（滑块 + DPI 96~200）或按目标大小（二分质量自动寻优，如 5MB→3MB）；压缩后文本不可选中（页面明确标注此代价）；加密 PDF 明确提示
-
-### 🛡️ 国密算法（SM2 / SM4 / EnDataUtil）
-- SM4 加解密：ECB/CBC × PKCS7/无填充，输入支持文本(UTF-8)/Hex/Base64，输出 Hex/Base64，随机密钥/IV 生成
-- SM3 摘要：支持文本/Hex 输入
-- SM2 密钥对生成、PKCS#8 PEM/Base64 私钥提取（自动定位 32 字节私钥段）、**私钥转 PKCS#8 PEM 生成**（与 GmSSL/OpenSSL 兼容，结构经 1.key 实样字节级对拍）
-- SM2 加解密（C1C3C2 新国标 / C1C2C3 旧标准）与签名验签（SM3 预处理、DER 编码、UserId 可配）
-- **SM2 密文格式互转**：裸 C1C3C2/C1C2C3 ↔ DER/ASN.1（GM/T 0010 SM2Cipher），打通 sm-crypto 与 GmSSL 密文互通；DER INTEGER 符号零与坐标定长还原均正确处理
-- **EnDataUtil 格式兼容**：与 EnDataUtil.dll 的 SM4EnData/SM4DeData 封装格式完全互通（固定 yKey + 随机数经 SM3对折→取反→MD5→对折→SM3→MD5 派生密钥），解密支持 random 大小写自适应，已用样例逐字节对拍验证
-
-### 🏷️ HTML 实体编解码
-- 基础五保留字（& < > " '）与全量非 ASCII（&#xNNNN;）两种编码范围
-- 解码用浏览器原生 textarea 实体机制，支持全部命名/数字实体；附常用实体速查表
-
-### 🧹 文本批量处理
-- 去行首尾空白、删空行、行去重（保持首次出现）、排序（可降序）、转小写/转大写（互斥）
-- 处理前后字符/行数对比统计，UTF-8 字节数统计，结果可下载
-
-### 📄 文档扫描
-- 五级检测降级链：**V5 OpenCV（Canny+轮廓+四边形逼近，主力算法，营业执照实测 84% 大轮廓四角命中）** → V3 Hough 直线（低对比度）→ V4 RANSAC 边缘拟合（文字密集/边缘弯曲）→ V2 连通域+凸包（高对比度倾斜）→ V1 行列投影（兜底），通知栏标注当前方式
-- 透视矫正（单应变换逆映射 + 双线性插值）+ 四角可拖拽微调
-- 扫描增强：自动增强（直方图拉伸，白底拉白文字压黑、保留色彩）与黑白文档二值化两种模式
-- 输出 JPEG/PNG 下载；大图自动降采样处理保证性能
-
-### 🗜️ 图片压缩/缩放
-- canvas 本地压缩，目标格式 JPEG/WebP/PNG，质量滑块（10-100）与最长边缩放
-- 压缩率带颜色提示（变小绿/变大红），一键下载
-
-### 🗄️ SQL 格式化
-- 基于 sql-formatter（本地化内置），支持标准 SQL/MySQL/PostgreSQL/SQLite/PL-SQL/T-SQL 方言
-- 缩进 2/4/Tab，关键字大写或保持原样；压缩为一行功能
-
-### 📁 文件工具
-- 拖拽或点击选择文件，计算五种哈希（与文本页签结果一致）
-- 文件 → Base64 / Hex，超 10 万字符界面截断 + 一键下载完整结果
-
-### 🕐 时间戳转换
-- 实时显示当前秒级/毫秒级时间戳
-- 时间戳 → 日期（10/13 位自动识别）：本地时间、UTC、ISO 8601、相对描述
-- 日期 → 时间戳（datetime-local 选择，秒级/毫秒级输出）
-
-### 🔑 JWT 工具
-- 解码：任意算法 JWT 展示 header/payload/签名（Base64URL + Hex），exp/iat/nbf 时间字段人性化显示并标注是否过期
-- 签发：HS256（HMAC-SHA256，Web Crypto），payload 模板 + 密钥
-- 验证：HS256 签名比对 + 过期检查；签发→验证闭环测试与 jwt.io 官方示例对拍一致
-
-### 📋 ASCII 码对照表
-- 0-127 标准区 / 128-255 扩展区（Latin-1 + CP1252 重排说明）
-- 十进制/十六进制/八进制/字符/中文名称五列，支持搜索过滤，点击行复制
-
-### 🗂️ JSON 工具
-- 格式化（缩进 2/4/8 可选）与压缩
-- 校验：错误信息附带行列定位
-- 中文转 `\uXXXX` 转义显示开关
-- 转义为字符串字面量 / 去转义（代码嵌入场景）
-
-### 🖼️ 图片 Base64
-- 图片 → Base64：拖拽/点击选择，实时预览与宽高信息，输出完整 Data URI 或纯 Base64，附 CSS/HTML 用法示例
-- Base64 → 图片：粘贴 Base64/Data URI 或直接 Ctrl+V 粘贴图片，即时预览并可下载还原图片文件
-
-### 📡 二维码工具
-- 生成：文本 → 二维码（尺寸 128/256/384、纠错级别 L/M/Q/H），支持下载 PNG 与 SVG
-- 识别：拖拽/粘贴二维码图片 → 还原文本（URL 自动生成可点击链接），过小图片自动放大提高识别率
-
-### 🎂 年龄计算
-- 周岁（日历逐月借位精确到 X 岁 Y 个月 Z 天）、总天数/小时/分钟
-- 下次生日倒计时与星期、生肖、星座、出生当天星期（闰年 2/29 生日按 3/1 修正并注明）
-- 农历信息：出生日期的农历表示（含闰月注明）、下次农历生日的公历日期与倒计时（支持 1900-2049，出生在闰月/三十等边界场景自动降级并注明）
-
-### 🌐 文本翻译（联网功能）
-- 默认使用 **MyMemory** 免费翻译 API：免 Key、浏览器直连；匿名约 5,000 字符/天，填写有效邮箱可提升到约 50,000 字符/天；长文本自动分段。
-- 可切换 **微软 Azure Translator**：需自备 Key，F0 免费层每月 200 万字符；支持 Region/Endpoint 配置；Key 仅保存在本机浏览器 localStorage。
-- 仅点击“翻译”时发起请求；输入文本会发送到所选第三方服务，请勿粘贴敏感信息。
-
-### 🧮 密码工具箱 · 运算工具（第一批自研复刻）
-- **大数运算**：BigInt 任意精度加减乘除（商/余）/取模/幂，十进制与十六进制双显
-- **取模运算**：a mod m / 模逆（扩展欧几里得，不互质报错）/ 模幂（快速幂边乘边模，指数任意大）
-- **异或运算**：等长 / 循环密钥两种模式，输入输出 Hex/文本/Base64 可选
-- **字节逆序**：整段反转 / N 字节分组反转 / 16/32/64 位字大小端交换
-- **移位运算**：单个数值（8~128 位宽，循环/逻辑两型，十六进制容忍 0x 前缀）与 Hex 字节序列位流整体移位
-- 全部 BigInt/字节数组本地计算；JS 实现与 Python 交叉对拍一致（模逆/模幂/异或/逆序）
-
-### 🔐 密码工具箱第二批（KDF / ECDSA / ECDH / AES-GCM / 数据填充 / APDU）
-- **密钥派生**：PBKDF2（Web Crypto，SHA-256/384/512）/ HKDF（提取-展开）/ SM3-KDF（GB/T 32918 计数器迭代，复用 sm-crypto）/ TLS 1.2 PRF（RFC 5246 HMAC 迭代）四口径
-- **ECDSA 签名验签**：Web Crypto P-256/P-384，支持外部 d/x/y 密钥导入，P1363 裸签名输出
-- **ECDH 密钥协商**：双栏 A/B 各生成密钥对互导公钥，共享密钥一致性自动判定（协商数学演示）；串行执行修复并行启动互读空公钥问题
-- **AES-GCM 可鉴别加密**：IV/AAD 可选，Tag 128 位；解密篡改即失败（OperationError 译为「鉴别失败」语境）；显式 undefined additionalData 被 Chrome reject 的坑已修
-- **数据填充**：PKCS#7 / ANSI X9.23 / ISO 10126（crypto.getRandomValues）/ ISO 7816-4 加填与去填校验
-- **APDU 报文解析**：ISO 7816-4 短/扩展长度命令逐字段 + 常见 SW 释义 30+ 条（密评 UKey/COS 排查）
-- 标准向量验证：PBKDF2 password/salt/4096/SHA-256 = c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a；ECDSA 端到端签名 64 字节验签通过；ECDH 双方共享密钥一致；PKCS7 加填去填回环
-
-### 💴 人民币大小写互转（第 40 页）
-- 数字 → 大写：银行票据规范（零壹贰叁肆伍陆柒捌玖拾佰仟万亿元角分整），支持千分位逗号/负数，最多 2 位小数
-- 规则细节：连续零合并、段末零不写、跨组只补一个零、有分不写整、元分之间缺角补零、不足壹元不写零元（0.06 → 陆分）
-- 大写 → 数字：分级解析（亿/万组乘数），小数位不经浮点（字符串拼接，15 位大数分位零失真）
-- 大写数字对照表：48px 大字（用户要求）+ 单位说明；本地计算不上传
-
-### 🔥 GitHub 热榜（联网功能）
-- 按创建时间 + 星数近似热榜（最近 1/7/30 天）或总榜，语言筛选，Top 25
-- 请求固定发往 api.github.com（HTTPS），未认证限额每小时 60 次；离线时友好提示，不影响其他功能
-
-## 🎨 用户界面
-- 左侧固定菜单栏 + 右侧内容区，窗口小于 900px 时自动变为顶部横向菜单
-- 所有结果区均带一键复制，保存类操作使用浏览器原生保存对话框
-
-## 🔧 技术实现
-- 纯原生 HTML/CSS/JavaScript，无构建步骤、无外部依赖、完全离线
-- Web Crypto API（SHA 系列、HMAC、随机数）+ CryptoJS（MD5）+ 内嵌 SM3/GBK 实现
+- 每个算法模块带**锚点对拍**：国标/官方测试向量（GB/T、GM/T、FIPS、RFC、NIST CAVP/ACVP/Wycheproof、PQMagic KAT）、往返自洽、Node crypto 独立校验端交叉
+- 全站一致性审计：菜单 ↔ page 容器双向映射、onclick 引用函数全量定义、元素 ID 全站唯一性、骨架占位残留检查
+- 全站 92 页逐页点击遍历回归：无缺失容器、无 JS 运行错误
+- 期望值一律由程序实算生成或取自标准原文，绝不手抄
